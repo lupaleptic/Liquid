@@ -42,6 +42,7 @@ console.log(`brandbook/index.html · ${(html.length / 1024).toFixed(0)} KB`);
 const siteSrc = join(here, "..", "site", "src", "index.html");
 const site = readFileSync(siteSrc, "utf8")
   .replace("{{ART_JS}}", () => readFileSync(join(here, "..", "site", "src", "art.js"), "utf8"))
+  .replace("{{THREAD_JS}}", () => readFileSync(join(here, "..", "site", "src", "thread.js"), "utf8"))
   .replace(/\{\{(\w+)\}\}/g, (m, k) => {
   if (k === "BOOK") return m;
   if (!(k in tokens)) throw new Error(`Unknown token ${m} in site`);

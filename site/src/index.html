@@ -91,8 +91,8 @@ nav .r{margin-left:auto;display:flex;gap:8px}
 .cells h3{font:400 clamp(22px,2vw,28px)/1.12 var(--serif);letter-spacing:-.02em;font-variation-settings:"opsz" 48}
 .cells>*>p{font-size:13.5px;line-height:1.5;color:var(--mute)}
 .cells .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:900px){.cells,#deckall{grid-template-columns:1fr 1fr!important}}
-@media(max-width:600px){.cells,#deckall{grid-template-columns:1fr!important}.cells .w2{grid-column:auto}}
+@media(max-width:900px){.cells{grid-template-columns:1fr 1fr!important}}
+@media(max-width:600px){.cells{grid-template-columns:1fr!important}.cells .w2{grid-column:auto}}
 
 /* identity pieces */
 .a-word{background:var(--blue)!important;color:#fff}.a-word svg{width:62%}
@@ -133,32 +133,88 @@ nav .r{margin-left:auto;display:flex;gap:8px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(max-width:860px){.prin{grid-template-columns:1fr}.prin .txt{border-right:0;border-bottom:1px solid var(--line)}.prin .board{min-height:0;display:flex;flex-direction:column;gap:30px;padding:48px 28px}.chipx{position:relative;left:auto!important;top:auto!important;align-self:flex-start}.chipx:nth-child(even){align-self:flex-end}}
 
-/* decks */
-.seg{display:inline-flex;border:1px solid var(--line)}
-.seg button{border:0;border-right:1px solid var(--line);background:#fff;min-height:40px;padding:0 18px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.seg button:last-child{border-right:0}
-.seg button i{width:10px;height:10px;box-shadow:0 0 0 1px #0710192a}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.deck{display:grid;grid-template-columns:2fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.deck>div{background:#fff;padding:clamp(14px,2vw,24px)}
-.deck .main{grid-row:span 2;display:flex}
-.deck .main .sl{aspect-ratio:auto;flex:1;min-height:100%}
-@media(max-width:860px){.deck{grid-template-columns:1fr}.deck .main{grid-row:auto}.deck .main .sl{aspect-ratio:16/9}}
-.sl{aspect-ratio:16/9;overflow:hidden;container-type:inline-size;position:relative;box-shadow:0 0 0 1px #0710191a}
-.sl .in{position:absolute;inset:0;padding:6cqw 6.5cqw;display:flex;flex-direction:column;justify-content:space-between}
-.sl .t1{font:350 8.4cqw/1 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72}
-.sl .t1 em,.sl .t2 em{font-style:italic}
-.sl .t2{font:350 6.4cqw/1.02 var(--serif);letter-spacing:-.03em;font-variation-settings:"opsz" 72}
-.sl .t3{font:400 2.4cqw/1.4 var(--sans);max-width:60%;opacity:.75}
-.sl .mn{font:500 1.5cqw var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.75;display:flex;justify-content:space-between;align-items:center}
-.sl .wmk{width:13cqw}
-.sl .num{font:350 22cqw/.85 var(--serif);letter-spacing:-.05em;font-variation-settings:"opsz" 72}
-.sl .side{position:absolute;right:0;top:0;bottom:0;width:48%;display:grid;place-items:center;overflow:hidden}
-.sl .side>svg{width:100%;height:100%}
-.sl .bars{display:flex;gap:2cqw;align-items:flex-end;height:26cqw}
-.sl .bars i{flex:1}
-.sl .q{position:absolute}
-.sl .grid{position:absolute;inset:0;background-image:radial-gradient(circle,#2d5bd1 .12cqw,transparent .16cqw);background-size:2.4cqw 2.4cqw}
+/* thread: 16:9 frames joined by one line, scrolled sideways */
+.thread{position:relative}
+.thread .pin{position:sticky;top:64px;height:calc(100vh - 64px);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.thread .track{display:flex;will-change:transform;padding:0 var(--side)}
+.ts{flex:none;width:var(--sw);aspect-ratio:16/9;position:relative;container-type:inline-size;overflow:hidden;color:var(--ink)}
+.ts+.ts{box-shadow:-1px 0 0 #0710191a}
+.ts.paper{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.ts.navy{background:var(--night);color:#fff}.ts.blue{background:var(--blue);color:#fff}
+.ts.navy::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#2d5bd1 .12cqw,transparent .16cqw);background-size:2.5cqw 2.5cqw;opacity:.6}
+.tsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tsv *{vector-effect:non-scaling-stroke}
+.thr{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--pour)}
+.navy .thr{stroke:#6ea2ff}.blue .thr{stroke:#fff}
+.ta{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s var(--pour) .7s}
+.paper .ta{stroke:var(--blue)}
+.ta.dash{stroke:var(--signal);stroke-dasharray:.006 .012;stroke-dashoffset:0;opacity:0;transition:opacity .6s .9s}
+.ta.thin,.thin{stroke-width:1;fill:none;stroke:currentColor;opacity:.35}
+.paper .thin{stroke:var(--blue)}
+.tf{opacity:0;transform:translateY(14px);transition:opacity .8s var(--pour),transform .8s var(--pour);transition-delay:calc(.9s + var(--i,0)*.25s);transform-box:fill-box}
+.tl{font:500 15px var(--sans);letter-spacing:.16em;text-transform:uppercase;fill:currentColor}
+.paper .tl{fill:var(--blue)}.tl.mu{opacity:.55}.paper .tl.mu{fill:var(--ink)}.tl.sg,.paper .tl.sg{fill:var(--signal)}
+.tm{font:400 30px var(--serif);fill:var(--ink)}
+.sg{fill:var(--signal)}
+.fillw{fill:#ffffff26}
+.node{fill:#fff;stroke:var(--blue);stroke-width:1.6}.nodein{fill:var(--blue)}
+.card{fill:var(--soft);stroke:var(--line)}
+.ring0{fill:none;stroke:#ffffff1f;stroke-width:22}
+.ringp{stroke:#6ea2ff!important;stroke-width:22;transition-duration:2.6s!important}
+.ts.on .ringp{stroke-dashoffset:.25!important}
+.tick{stroke:#ffffff80;stroke-width:1.4}
+.tbig{font:350 120px var(--serif);fill:#fff;letter-spacing:-4px}
+.track{stroke:#ffffff40;stroke-width:3}.trackon{stroke:#fff;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--pour);transition-delay:calc(1.1s + var(--i,0)*.25s)}
+.knob{fill:#fff}
+.bar{fill:var(--tint);stroke:var(--line)}.bar.on{fill:var(--blue);stroke:var(--blue)}
+.qend{fill:#ffffff}.fillq{fill:#6ea2ff2e}
+.ts.on .thr,.ts.on .ta,.ts.on .trackon{stroke-dashoffset:0}.ts.on .ta.dash{opacity:1}
+.ts.on .tf{opacity:1;transform:none}
+.tin{position:absolute;inset:0;padding:4.4cqw 6.8cqw;display:flex;flex-direction:column}
+.ttop,.tbot{display:flex;justify-content:space-between;align-items:center;font:500 .95cqw var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.paper .ttop span{color:var(--blue)}
+.twm{width:8cqw}.paper .twm{color:var(--blue)}
+.th{font:350 6.2cqw/1.02 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-top:5.6cqw;max-width:52%}
+.th em{font-style:italic;color:var(--blue)}.navy .th em{color:#6ea2ff}.blue .th em{color:#fff;opacity:.75}
+.th .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.th .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--pour);transition-delay:calc(.15s + var(--k)*.06s)}
+.ts.on .th .w>span{transform:none}
+.tbot{margin-top:auto}
+.tbar{display:flex;align-items:center;gap:18px;padding:22px var(--side) 0;font:500 9.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+.tbar .prog{flex:1;height:1px;background:var(--line);position:relative}
+.tbar .prog i{position:absolute;left:0;top:-1px;height:3px;background:var(--blue);width:0}
+.tbar button{border:1px solid var(--line);background:#fff;width:36px;height:36px;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.tbar button:hover{background:var(--tint)}
+.tbar button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+
+/* animate everything */
+.sec::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--blue);transform:scaleX(0);transform-origin:left;z-index:2}
+.sec.lit::before{animation:rule 1.8s var(--pour) forwards}
+@keyframes rule{0%{transform:scaleX(0);opacity:1}65%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--pour);transition-delay:calc(var(--k)*.05s)}
+.split.in .w>span{transform:none}
+.cells .rv{transition-delay:calc(var(--n,0)*.08s)}
+.rv .a-word svg{transform:translateY(30%);opacity:0;transition:transform 1.2s var(--pour) .2s,opacity 1.2s var(--pour) .2s}.rv.in .a-word svg{transform:none;opacity:1}
+.rv .phone .scr i{transform:scale(0);transition:transform .6s var(--pour);transition-delay:calc(.3s + var(--j)*.04s)}.rv.in .phone .scr i{transform:scale(1)}.rv.in .phone .scr i.me{transform:scale(1.25);animation:pulse 2.8s ease-in-out 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 10px #00103a59,0 0 0 0 #004fff66}50%{box-shadow:0 4px 10px #00103a59,0 0 0 10px #004fff00}}
+.rv .bc{transition:transform 1.3s var(--pour) .3s}.rv:not(.in) .bc{transform:none!important}
+.rv .badge,.rv .lan{animation:swing 5s ease-in-out infinite;transform-origin:50% 0}
+.rv .badge{transform-origin:50% -40%}
+@keyframes swing{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
+.a-assist .glow i{animation:drift 9s ease-in-out infinite alternate}.a-assist .glow i+i{animation-duration:7s;animation-direction:alternate-reverse}
+@keyframes drift{to{translate:-18% 12%}}
+.rv .a-sign .sg{transform:translateY(-30px);opacity:0;transition:transform 1.2s var(--settle,cubic-bezier(.3,1.3,.45,1)) .3s,opacity .8s .3s}.rv.in .a-sign .sg{transform:none;opacity:1}
+.rv .a-print img{transform:translateY(40px);opacity:0;transition:transform 1.2s var(--pour),opacity 1s}.rv .a-print img+img{transition-delay:.18s}.rv.in .a-print img{transform:none;opacity:1}
+.board{animation:dots 30s linear infinite}
+@keyframes dots{to{background-position:33px 77px}}
+.bgart>svg{transition:transform 1.2s var(--pour);animation:kb 16s ease-in-out infinite alternate;transform-origin:60% 50%}
+@keyframes kb{to{transform:scale(1.08) translate(-1.5%,1%)}}
+.bgart .ph{animation:ph 6s ease-in-out infinite}
+@keyframes ph{50%{translate:0 -8px}}
+.dr{transition:stroke-dashoffset 1.6s var(--pour),opacity .8s}
+.kit tbody tr{opacity:0;transform:translateY(10px);transition:opacity .7s var(--pour),transform .7s var(--pour);transition-delay:calc(var(--n)*.08s)}
+.kit.in tbody tr{opacity:1;transform:none}
+.stats b{font-variant-numeric:tabular-nums}
 
 /* backgrounds */
 .cells .bgart{aspect-ratio:16/10;background:#000}
@@ -193,7 +249,7 @@ footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;p
 .toast.show{transform:translate(-50%,0)}
 .rv{opacity:0;transform:translateY(16px);transition:opacity .8s var(--pour),transform .8s var(--pour)}
 .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.split .w>span,.th .w>span{transform:none!important}.tf{opacity:1!important;transform:none!important}.thr,.ta,.trackon{stroke-dashoffset:0!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -224,7 +280,7 @@ footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;p
 </div></header>
 
 <section class="sec"><div class="wrap stats">
-<div><b>9</b><span>Animations</span></div><div><b>21</b><span>Templates at real size</span></div><div><b>9</b><span>Backgrounds</span></div><div><b>4</b><span>Deck styles</span></div>
+<div><b>9</b><span>Animations</span></div><div><b>21</b><span>Templates at real size</span></div><div><b>9</b><span>Backgrounds</span></div><div><b>10</b><span>Thread frames</span></div>
 </div></section>
 
 <section class="sec" id="identity"><div class="wrap">
@@ -260,10 +316,12 @@ footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;p
 
 <section class="sec" id="decks"><div class="wrap">
 <span class="tab">Decks</span>
-<div class="shead"><div><h2 class="d2">Four deck <em>styles.</em></h2><div class="acts"><div class="seg" role="group" aria-label="Deck style" id="tabs"></div></div></div><p class="small">Blue for big moments, Paper for detail, Night for the stage and Sky for guides. One grid, four moods.</p></div>
-<div class="deck" id="deck"></div>
-<div class="cells" id="deckall" style="grid-template-columns:repeat(4,1fr);border-top:0;margin-top:0"></div>
-</div></section>
+<div class="shead"><h2 class="d2">Decks as <em>threads.</em></h2><p class="small">Every frame is 16:9, and one blue line runs through all of them. Where a frame leaves off, the next picks up. Scroll to follow it.</p></div>
+</div>
+<div class="thread" id="thread"><div class="pin"><div class="track" id="track"></div>
+<div class="tbar"><span id="tcount">01 / 10</span><span class="prog"><i id="tprog"></i></span><button id="tprev" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="tnext" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</div></div>
+</section>
 
 <section class="sec" id="backgrounds"><div class="wrap">
 <span class="tab">Backgrounds</span>
@@ -298,7 +356,10 @@ footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;p
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {{ART_JS}}
+{{THREAD_JS}}
 {
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const countUp=(el,to,suf,dur=1600,delay=0)=>{if(RM){el.textContent=to+suf;return}const t0=performance.now()+delay;const step=n=>{const k=Math.min(1,Math.max(0,(n-t0)/dur));el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(step)};el.textContent='0'+suf;requestAnimationFrame(step)};
 const $=id=>document.getElementById(id);
 const DL='<svg aria-hidden="true"><use href="#dlg"/></svg>';
 const toastEl=$('toast');let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2600)};
@@ -322,36 +383,27 @@ $('board').innerHTML=CH.map(([ic,t,x,y],i)=>`<span class="chipx" style="left:${x
 // ---------- illustration
 $('scenes').innerHTML=Object.entries(SCENES).map(([k,s],i)=>`<div class="rv"><span class="lbl">Fig. ${String(i+1).padStart(2,'0')}</span><div class="art" style="aspect-ratio:400/260">${scene(k)}</div><h3>${s.t}</h3><p>${s.d}</p><div class="row"><span></span><span style="display:flex;gap:6px"><button class="dl" data-scene="${k}" data-f="svg">${DL}SVG</button><button class="dl" data-scene="${k}" data-f="png">${DL}PNG</button></span></div></div>`).join('');
 
-// ---------- decks
-const W='<svg class="wmk lg" viewBox="0 0 846 186.69"><use href="#wmg"/></svg>';
-const Qs=st=>`<svg class="q lg" viewBox="201.3 0 183.36 186.69" style="${st}"><use href="#qg"/></svg>`;
-const sideArt=(k,bgc)=>`<div class="side" style="background:${bgc}">${scene(k).replace('<svg ','<svg preserveAspectRatio="xMidYMid meet" ').replace('<rect width="400" height="260" fill="#FAFCFF"/>','')}</div>`;
-const DECKS={
- blue:{n:'Blue',sw:'#004fff',bg:'#004fff',fg:'#fff',
-  cover:()=>`${Qs('height:100%;right:-26%;top:0;color:#ffffff')}<div class="in"><span class="mn"><span>Investor update</span></span><p class="t1">Access to money,<br><em>with control.</em></p><span class="mn"><span>${W}</span><span>Q4 2026</span></span></div>`,
-  two:()=>`<div class="in"><span class="mn"><span>Traction</span><span>04</span></span><div><p class="num">87%</p><p class="t3">of employees with access used it in their first month.</p></div></div>`,
-  three:()=>`${sideArt('flow','#FAFCFF')}<div class="in" style="right:48%"><span class="mn"><span>How it works</span></span><p class="t2">Request,<br>approve,<br><em>funded.</em></p><span class="mn"><span>07</span></span></div>`},
- paper:{n:'Paper',sw:'#fff',bg:'#fff',fg:'#071019',
-  cover:()=>`${Qs('height:70%;right:8%;top:15%;color:#004fff')}<div class="in"><span class="mn"><span style="color:#004fff">${W}</span><span>Product overview</span></span><p class="t1">Liquid<br><em style="color:#004fff">Assist</em></p><span class="mn"><span>For people teams</span><span>2026</span></span></div>`,
-  two:()=>`<div class="in"><span class="mn"><span>Repayments</span><span>12</span></span><div><div class="bars">${[100,84,68,52,36,20,6].map((h,i)=>`<i style="height:${h}%;background:${i?'#e7f1ff':'#004fff'};outline:1px solid ${i?'#b9cff5':'#004fff'}"></i>`).join('')}</div><p class="t3" style="margin-top:2cqw">Paid back from salary, step by step.</p></div></div>`,
-  three:()=>`${sideArt('limit','#FAFCFF')}<div class="in" style="right:48%"><span class="mn"><span>The idea</span></span><p class="t2">You set<br><em style="color:#004fff">the limit.</em></p><span class="mn"><span>03</span></span></div>`},
- night:{n:'Night',sw:'#030b18',bg:'#030b18',fg:'#fff',
-  cover:()=>`<div class="grid"></div><div style="position:absolute;inset:0;filter:blur(6cqw)"><i style="position:absolute;width:50%;height:70%;right:-6%;bottom:-20%;border-radius:50%;background:#004fff;opacity:.85"></i></div><div class="in"><span class="mn"><span>Keynote</span><span>2026</span></span><p class="t1">Money that knows<br><em style="color:#6ea2ff">its limit.</em></p><span class="mn"><span>${W}</span></span></div>`,
-  two:()=>`<div class="grid"></div><div class="in"><span class="mn"><span>Scale</span><span>09</span></span><div><p class="num" style="color:#6ea2ff">300</p><p class="t3">people at the largest company on Liquid today.</p></div></div>`,
-  three:()=>`<div class="grid"></div>${Qs('height:80%;right:6%;top:10%;color:#004fff')}<div class="in" style="right:48%"><span class="mn"><span>The mark</span></span><p class="t2">Contained<br><em style="color:#6ea2ff">flow.</em></p><span class="mn"><span>14</span></span></div>`},
- sky:{n:'Sky',sw:'linear-gradient(#77aff2,#2165cd)',bg:'linear-gradient(170deg,#ffffff 0%,#e7f1ff 40%,#77aff2 100%)',fg:'#071019',
-  cover:()=>`${Qs('height:76%;right:6%;top:12%;color:#ffffff')}<div class="in"><span class="mn"><span style="color:#004fff">${W}</span><span>Employee guide</span></span><p class="t1">Better days,<br><em style="color:#004fff">on demand.</em></p><span class="mn"><span>For your team</span></span></div>`,
-  two:()=>`<div class="in"><span class="mn"><span>Steps</span><span>05</span></span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw">${['Request','Approve','Repay'].map((t,i)=>`<div style="border-top:.2cqw solid currentColor;padding-top:2cqw"><p style="font:500 1.6cqw var(--sans);letter-spacing:.16em;color:#004fff">0${i+1}</p><p class="t2" style="font-size:4.4cqw;margin-top:1.4cqw">${t}</p></div>`).join('')}</div></div>`,
-  three:()=>`${sideArt('payroll','#ffffffaa')}<div class="in" style="right:48%"><span class="mn"><span>Repayment</span></span><p class="t2">Paid back<br><em style="color:#004fff">with salary.</em></p><span class="mn"><span>08</span></span></div>`}
-};
-const slide=(d,k)=>`<div class="sl" style="background:${d.bg};color:${d.fg}">${d[k]()}</div>`;
-let cur='blue';
-const drawDeck=()=>{const d=DECKS[cur];$('deck').innerHTML=`<div class="main">${slide(d,'cover')}</div><div>${slide(d,'two')}</div><div>${slide(d,'three')}</div>`;$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===cur))};
-$('tabs').innerHTML=Object.entries(DECKS).map(([k,d])=>`<button data-d="${k}"><i style="background:${d.sw}"></i>${d.n}</button>`).join('');
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.d;drawDeck()}};
-drawDeck();
-$('deckall').innerHTML=Object.entries(DECKS).map(([k,d])=>`<div class="rv"><span class="lbl">${d.n}</span>${slide(d,'cover')}<div class="row"><h3 style="font-size:20px">${d.n}</h3><button class="dl" data-d2="${k}">View</button></div></div>`).join('');
-$('deckall').onclick=e=>{const b=e.target.closest('[data-d2]');if(b){cur=b.dataset.d2;drawDeck();$('tabs').scrollIntoView({block:'center'})}};
+// ---------- the thread: vertical scroll moves the frames sideways
+const tr=$('track'),thr=$('thread');
+tr.innerHTML=THREAD.map((s,i)=>threadSlide(s,i,THREAD.length)).join('');
+const frames=[...tr.children];
+const tTop=()=>thr.getBoundingClientRect().top+scrollY;
+let tMax=0,tPin=0;
+function tSize(){const pin=thr.querySelector('.pin');const h=pin.clientHeight-90;const sw=Math.min(innerWidth*.82,h*16/9);thr.style.setProperty('--sw',sw+'px');thr.style.setProperty('--side',Math.max(20,(innerWidth-sw)/2)+'px');
+  tMax=tr.scrollWidth-innerWidth;thr.style.height=(pin.clientHeight+tMax+64)+'px';tMove()}
+function tMove(){const p=Math.min(1,Math.max(0,(scrollY+64-tTop())/(tMax||1)));tr.style.transform=`translateX(${-p*tMax}px)`;$('tprog').style.width=p*100+'%';
+  const c=innerWidth/2;let best=0,bd=1e9;frames.forEach((f,i)=>{const r=f.getBoundingClientRect();const d=Math.abs(r.left+r.width/2-c);if(d<bd){bd=d;best=i}if(r.left<innerWidth*.72&&r.right>innerWidth*.2)f.classList.add('on')});
+  $('tcount').textContent=`${String(best+1).padStart(2,'0')} / ${frames.length}`;tCur=best}
+let tCur=0;
+const tGo=i=>{i=Math.max(0,Math.min(frames.length-1,i));const p=frames.length>1?i/(frames.length-1):0;scrollTo({top:tTop()-64+p*tMax,behavior:'smooth'})};
+$('tprev').onclick=()=>tGo(tCur-1);$('tnext').onclick=()=>tGo(tCur+1);
+addEventListener('keydown',e=>{const r=thr.getBoundingClientRect();if(r.top<=70&&r.bottom>innerHeight*.5){if(e.key==='ArrowRight'){e.preventDefault();tGo(tCur+1)}if(e.key==='ArrowLeft'){e.preventDefault();tGo(tCur-1)}}});
+addEventListener('scroll',()=>requestAnimationFrame(tMove),{passive:true});addEventListener('resize',tSize);
+// headline words rise in each frame
+frames.forEach(f=>{const h=f.querySelector('.th');let k=0;h.innerHTML=h.innerHTML.split(/(<br>|<em>|<\/em>)/).map(part=>/^</.test(part)?part:part.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w"><span style="--k:${k++}">${w}</span></span>`).join('')).join('')});
+// counters inside frames
+const tCount=new MutationObserver(ms=>ms.forEach(m=>{const f=m.target;if(f.classList.contains('on')&&!f.dataset.counted){f.dataset.counted=1;f.querySelectorAll('[data-count]').forEach(el=>countUp(el,+el.dataset.count,el.dataset.suf||'',2600,900))}}));
+frames.forEach(f=>tCount.observe(f,{attributes:true,attributeFilter:['class']}));
 
 // ---------- backgrounds
 $('bgs').innerHTML=Object.entries(BGS).map(([k,b])=>`<div class="rv"><span class="lbl">${b.d}</span><div class="art bgart">${bg(k,1600,1000)}<div class="ph">${bg(k,390,845)}</div></div><div class="row"><h3>${b.t}</h3><span style="display:flex;gap:6px"><button class="dl" data-bg="${k}" data-sz="d">${DL}Desktop</button><button class="dl" data-bg="${k}" data-sz="p">${DL}Phone</button></span></div></div>`).join('');
@@ -408,6 +460,24 @@ document.querySelectorAll('.rv').forEach(el=>ro.observe(el));
 const links=[...document.querySelectorAll('#navlinks a')];
 const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('section[id]').forEach(s=>so.observe(s));
+
+// ---------- animate everything: headlines rise word by word, rules sweep, numbers count, lines draw
+const splitWords=h=>{let k=0;h.innerHTML=h.innerHTML.split(/(<br>|<em>|<\/em>|<span class="fade">|<\/span>)/).map(part=>/^</.test(part)?part:part.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w"><span style="--k:${k++}">${w}</span></span>`).join('')).join('');h.classList.add('split')};
+document.querySelectorAll('h1.d1,h2.d2,.big h2').forEach(splitWords);
+const ho=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ho.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.split').forEach(h=>ho.observe(h));
+const lo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('lit');lo.unobserve(e.target)}}),{rootMargin:'0px 0px -30% 0px'});
+document.querySelectorAll('.sec').forEach(s=>lo.observe(s));
+const no=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){no.unobserve(e.target);e.target.querySelectorAll('b').forEach((b,i)=>{const m=b.textContent.match(/^(\d+)(.*)$/);if(m)countUp(b,+m[1],m[2],1400,i*120)})}}),{threshold:.4});
+document.querySelectorAll('.stats').forEach(s=>no.observe(s));
+// figures: every solid stroke draws itself in when its cell arrives
+const drawIn=root=>{if(RM)return;root.querySelectorAll('path,line,polyline,circle,rect,ellipse').forEach(el=>{const sw=el.getAttribute('stroke');if(!sw||sw==='none'||el.getAttribute('stroke-dasharray'))return;let L;try{L=el.getTotalLength()}catch{return}if(!L||L>6000)return;el.classList.add('dr');el.style.strokeDasharray=L;el.style.strokeDashoffset=L;el.getBoundingClientRect();requestAnimationFrame(()=>{el.style.transitionDelay=(Math.random()*.5).toFixed(2)+'s';el.style.strokeDashoffset=0})})};
+const fo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fo.unobserve(e.target);drawIn(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+document.querySelectorAll('#scenes .art').forEach(a=>fo.observe(a));
+document.querySelectorAll('.cells').forEach(c=>[...c.children].forEach((x,i)=>x.style.setProperty('--n',i%4)));
+document.querySelectorAll('.kit').forEach(k=>{[...k.querySelectorAll('tbody tr')].forEach((r,i)=>r.style.setProperty('--n',i));ro.observe(k)});
+document.querySelectorAll('.phone .scr i').forEach((x,j)=>x.style.setProperty('--j',j));
+tSize();
 }
 </script>
 </body>
