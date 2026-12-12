@@ -5,22 +5,44 @@ const STORIES = (() => {
   const BIG = 60;
   const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
 
-  /* 15 · Salary advance: the month fills a pool; before payday part of it lifts out and flows to you */
-  const advance = { dur: 11, frame(t) {
-    const P = presence(t, 11), m = seg(t, .6, 10.2);
-    const lv = lerp(27, -14, m) + 7 * ease(seg(t, 4.1, 5.0));   // level (y down); dips when the advance leaves
-    const q = ease(seg(t, 4.1, 5.7)), dx = lerp(-12, 22, q), dy = lerp(lv - 2, 5, q) - 24 * Math.sin(Math.PI * q);
-    const dr = 4.6 * seg(t, 4.0, 4.3) * (1 - seg(t, 5.6, 5.8)), you = 8.6 * pour(seg(t, 5.4, 6.8));
+  /* 15 · Salary advance. Big open vessel = your month. Week marks on its side. The level rises with the days;
+     before payday a body of liquid lifts off the surface, arcs over and fills your own vessel, and the
+     month's level drops by exactly that volume. Then the month carries on to payday. */
+  const U = (x, y, cx, hx, bot, top, r) => {            // distance to an open-topped vessel wall (a U)
+    if (y < top) return Math.min(Math.hypot(x - cx + hx, y - top), Math.hypot(x - cx - hx, y - top));
+    return Math.abs(box(x, y, cx, (bot - 60) / 2, hx, (bot + 60) / 2, r));
+  };
+  const A = { mx: -30, mh: 21, yx: 44, yh: 13, bot: 36, mtop: -30, ytop: 8, ins: 2.8 };
+  const A_EMPTY = A.bot - A.ins, A_FULL = -26, A_D = 7.5;                       // dip height in the month vessel
+  const A_W = 2 * (A.mh - A.ins), A_YW = 2 * (A.yh - A.ins);
+  const A_H = A_D * A_W / A_YW, A_R = Math.sqrt(A_D * A_W / Math.PI);        // same volume: your fill, drop radius
+  const advance = { dur: 15, bounds: [-80, 80, -54, 47], frame(t) {
+    const P = presence(t, 15, 1.4, 1.4), m = seg(t, 1.2, 13.2);
+    const form = ease(seg(t, 8.6, 9.6)), q = seg(t, 9.5, 10.9), land = ease(seg(t, 10.6, 11.6));
+    const L = lerp(A_EMPTY, A_FULL, m) + A_D * form;                            // month level (y down)
+    const YL = A_EMPTY + 2 - (A_H + 2) * land;                                           // your level
+    // the lifted body: grows out of the surface, rises above the rim, arcs over, melts into your vessel
+    const r = A_R * Math.sqrt(Math.max(form - land, 0) + 1e-6);
+    let bx = A.mx, by = lerp(L + 1, -41, ease(seg(t, 8.8, 9.6)));
+    if (q > 0) { bx = lerp(A.mx, A.yx, pour(q)); by = lerp(-41, Math.min(YL, A_EMPTY) - .8 * r, Math.pow(q, 3)) - 5 * Math.sin(Math.PI * Math.min(1, q * 1.6)); }
+    const live = form > .01 && land < .995;
+    const marks = [1, 2, 3, 4].map((k) => lerp(A_EMPTY, A_FULL, k / 4));
     return {
-      warp: (x, y) => .45 + .9 * bump(t, 3.9, 6.4) + (1 - P) * 3,
+      levels: [0, -2.3, -4.8], glevels: [0], bg: .85, bgLevels: [.52], bgfreq: .018, bgClear: 16,
+      wfreq: .03, detail: 0, flow: .07,
+      warp: (x, y) => .55 + 1.1 * (live ? Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / 300) : 0) + (1 - P) * 9,
       f: (x, y) => {
-        const wall = ring(box(x, y, -20, 4, 11, 24, 7), .45);
-        const liquid = Math.max(box(x, y, -20, 4, 9.4, 22.4, 5.4), lv + .9 * Math.sin(x * .5 + t * 2.6) - y);
-        const youWall = ring(circle(x, y, 22, 5, 11), .45);
-        let liq = smin(liquid, dr > .05 ? circle(x, y, dx, dy, dr) : BIG, 5);
-        liq = smin(liq, fillCircle(x, y, 22, 5, you), 4);
-        let ticks = BIG; for (let i = 0; i < 4; i++) { const yy = -14 + i * 12; ticks = Math.min(ticks, capsule(x, y, -38, yy, -34.5, yy, .35)); }
-        return Math.min(wall, youWall, ticks, liq) + (1 - P) * 40;
+        const wave = .5 * Math.sin(x * .22 + t * 1.6);
+        let liq = Math.max(box(x, y, A.mx, -12, A.mh - A.ins, 48 - A.ins, 9), L + wave - y);
+        const you = Math.max(box(x, y, A.yx, -12, A.yh - A.ins, 48 - A.ins, 7), YL + wave - y);
+        if (live) liq = smin(liq, circle(x, y, bx, by, r), q > 0 ? 3 : 7);
+        liq = smin(liq, you, land > 0 && land < 1 ? 4 : .01);
+        return liq + (1 - P) * 60;
+      },
+      g: (x, y) => {
+        let d = Math.min(U(x, y, A.mx, A.mh, A.bot, A.mtop, 11) - 1, U(x, y, A.yx, A.yh, A.bot, A.ytop, 8) - 1);
+        for (let k = 0; k < 4; k++) d = Math.min(d, capsule(x, y, A.mx - A.mh - 9 - (k === 3 ? 3 : 0), marks[k], A.mx - A.mh - 4.5, marks[k], .9));
+        return d + (1 - P) * 60;
       } };
   } };
 

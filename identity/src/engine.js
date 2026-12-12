@@ -39,21 +39,24 @@ const LQ = (() => {
   function mount(canvas, scene, theme = {}) {
     const ctx = canvas.getContext("2d");
     const bg = theme.bg || "#004fff", ink = theme.ink || "#061033", gapU = theme.gap || 2.5;
-    let F = null, G = null, nx = 0, ny = 0;
+    let F = null, G = null, Hf = null, nx = 0, ny = 0;
     function render(t) {
       const W = canvas.clientWidth || 1600, H = canvas.clientHeight || 900, dpr = Math.min(2, devicePixelRatio || 1);
       if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
-      const u = Math.min(W, H) / 90, X = W / 2 / u, Y = H / 2 / u;
+      const bd = scene.bounds || [-45, 45, -45, 45], u = Math.min(W / (bd[1] - bd[0]), H / (bd[3] - bd[2]));
+      const ox = (bd[0] + bd[1]) / 2, oy = (bd[2] + bd[3]) / 2, X = W / 2 / u, Y = H / 2 / u;
       const st = scene.frame(t, X, Y);
-      const cell = Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
-      if (cx !== nx || cy !== ny) { nx = cx; ny = cy; F = new Float32Array(nx * ny); G = new Float32Array(nx * ny); }
-      const warp = st.warp ?? .6, wf = typeof warp === "function", ts = t * (st.flow ?? .12);
+      const cell = scene.cell || Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
+      if (cx !== nx || cy !== ny) { nx = cx; ny = cy; F = new Float32Array(nx * ny); G = new Float32Array(nx * ny); Hf = new Float32Array(nx * ny); }
+      const LVmax = st.levels ? Math.max(...st.levels) : 0, BGC = st.bgClear ?? 8, warp = st.warp ?? .6, wf = typeof warp === "function", ts = t * (st.flow ?? .12), wq = st.wfreq ?? .07, dq = st.detail ?? .16, bq = st.bgfreq ?? .028;
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-        const x = (i * cell - W / 2) / u, y = (j * cell - H / 2) / u, a = wf ? warp(x, y) : warp;
+        const x = (i * cell - W / 2) / u + ox, y = (j * cell - H / 2) / u + oy, a = wf ? warp(x, y) : warp;
         let wx = x, wy = y, det = 0;
-        if (a > 0) { wx += a * noise(x * .07 + ts, y * .07 - ts * .6); wy += a * noise(x * .07 + 17.3 - ts * .7, y * .07 + ts); det = a * .16 * noise(x * .26 - ts * 2, y * .26 + ts * 1.6); }
+        if (a > 0) { wx += a * noise(x * wq + ts, y * wq - ts * .6); wy += a * noise(x * wq + 17.3 - ts * .7, y * wq + ts); if (dq) det = a * dq * noise(x * .26 - ts * 2, y * .26 + ts * 1.6); }
         F[j * nx + i] = st.f(wx, wy) + det;
-        G[j * nx + i] = noise(x * .028 + ts * .25 + 50, y * .028 - ts * .2);
+        if (st.g) Hf[j * nx + i] = st.g(wx, wy) + det;
+        G[j * nx + i] = noise(x * bq + ts * .25 + 50, y * bq - ts * .2);
+        if (st.levels) { const near = Math.min(F[j * nx + i], st.g ? Hf[j * nx + i] : 1e9) - LVmax; G[j * nx + i] -= 1.4 * ease(1 - near / BGC); }
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       const gap = (st.gap ?? gapU), kin = st.kin ?? 5, kout = st.kout ?? 3, gx = cell;
@@ -73,18 +76,21 @@ const LQ = (() => {
           else arr.push(p[0], p[1], p[6], p[7], p[2], p[3], p[4], p[5]);
         }
       };
-      const far = (kout + 1.5) * gap, bgOn = st.bg ?? .6, bgL = [.46, .52];
+      const GL = st.glevels || [0], gp = [], LV = st.levels || null, far = LV ? Math.max(...LV) + (st.bgClear ?? 5) : (kout + 1.5) * gap, bgOn = st.bg ?? .6, bgL = st.bgLevels || [.46, .52];
       for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
         const k0 = j * nx + i, a = F[k0], b = F[k0 + 1], c = F[k0 + nx + 1], d = F[k0 + nx];
-        const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
-        const ks = Math.max(-kin, Math.ceil(lo / gap)), ke = Math.min(kout, Math.floor(hi / gap));
-        for (let k = ks; k <= ke; k++) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, k * gap, i, j); }
-        if (bgOn > 0 && lo > far) { const ga = G[k0], gb = G[k0 + 1], gc = G[k0 + nx + 1], gd = G[k0 + nx]; for (const L of bgL) add(bgp, ga, gb, gc, gd, L, i, j); }
+        let lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+        if (st.g) { const ha = Hf[k0], hb = Hf[k0 + 1], hc = Hf[k0 + nx + 1], hd = Hf[k0 + nx]; for (const L of GL) if (Math.min(ha, hb, hc, hd) < L && Math.max(ha, hb, hc, hd) > L) add(gp, ha, hb, hc, hd, L, i, j); lo = Math.min(lo, ha, hb, hc, hd); }
+        if (LV) { for (let k = 0; k < LV.length; k++) if (LV[k] > lo && LV[k] < hi) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, LV[k], i, j); } }
+        else { const ks = Math.max(-kin, Math.ceil(lo / gap)), ke = Math.min(kout, Math.floor(hi / gap));
+        for (let k = ks; k <= ke; k++) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, k * gap, i, j); } }
+        if (bgOn > 0 && (LV || lo > far)) { const ga = G[k0], gb = G[k0 + 1], gc = G[k0 + nx + 1], gd = G[k0 + nx]; for (const L of bgL) add(bgp, ga, gb, gc, gd, L, i, j); }
       }
       ctx.strokeStyle = ink; ctx.lineWidth = theme.lw || 1.25; ctx.lineCap = "round";
       const stroke = (arr, alpha) => { if (!arr.length) return; ctx.globalAlpha = alpha; ctx.beginPath(); for (let q = 0; q < arr.length; q += 4) { ctx.moveTo(arr[q], arr[q + 1]); ctx.lineTo(arr[q + 2], arr[q + 3]); } ctx.stroke(); };
-      for (const [k, arr] of paths) stroke(arr, k > 0 ? 1 - (k / (kout + 1)) * .75 : 1);
-      stroke(bgp, .32 * bgOn);
+      for (const [k, arr] of paths) stroke(arr, LV ? 1 : k > 0 ? 1 - (k / (kout + 1)) * .75 : 1);
+      stroke(gp, 1);
+      stroke(bgp, (LV ? 1 : .32) * bgOn);
       ctx.globalAlpha = 1;
     }
     return { render, dur: scene.dur };
