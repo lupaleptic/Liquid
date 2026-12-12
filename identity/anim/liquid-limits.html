@@ -146,8 +146,9 @@ const STORIES = (() => {
 
   /* 15 · Salary advance. A fast seamless loop in constant motion: from clean blue, banknotes blow in tumbling; a hand
      swoops up, lunges and misses (the note flips away), lunges again and snatches the next one, crumpling it in its
-     fist, and carries it out of frame. Drawn as a topographic map: the shapes are a height field with a few contour
-     levels, and every shape sends contour ripples flowing outward until the whole frame is busy with lines. */
+     fist, and carries it out of frame, while random blobs swell up and dissolve around them. Drawn as a topographic
+     map: the shapes are a height field with a few contour levels, and every shape sends contour ripples flowing
+     outward until the whole frame is busy with lines. */
   const N = LQ.noise;
   const soft = (d, s) => 1 / (1 + Math.exp(d / s));
   // smooth motion through keyframes [t, ...values] (Catmull-Rom): passes through every key without stopping on it
@@ -175,10 +176,18 @@ const STORIES = (() => {
     const a = lerp(lerp(.35, .72, open), -1.45, curl), by = lerp(-12, -18, curl);
     return { f, t: [11, by, 11 + Math.sin(a) * 13, by - Math.cos(a) * 13] };
   };
-  const HS = 1.25, SP = 1.9, DUR = 7.6 / SP, RG = 2.6, RK = 50, RMAX = RG * RK;
+  const HS = 1.25, SP = 1.35, DUR = 7.6 / SP, RG = 2.6, RK = 50, RMAX = RG * RK;
   const flutter = (t, ph, k = 1) => [2.5 * k * Math.sin(t * 2.2 + ph), .42 * k * Math.sin(t * 1.6 + ph), 4 * k * Math.sin(t * 2.9 + ph)];
+  // random shapes: irregular puddles (a radius that wanders with the angle, from noise, and slowly morphs) that swell
+  // up out of nothing, drift, send out their own ripples and dissolve again, all within the loop. Each is a single
+  // hill with scaled copies of its outline nested inside.
+  //               x    y    R   vx  vy  from  to  morph
+  const BLOBS = [[80, -30, 13, -8, 5, .08, .52, .5], [-58, 38, 10, 6, -4, .12, .6, -.6], [84, 28, 11, -6, -6, .3, .86, .4],
+    [-18, 43, 8, 8, 0, .22, .7, -.8], [22, -41, 10, -6, 4, .44, .94, .7], [-64, -34, 12, 6, 6, .55, .97, -.5],
+    [88, 4, 9, -6, 2, .64, .97, .6], [-44, -6, 7, 5, -5, .1, .42, .9]];
+  const NT = 72;
   const advance = { dur: DUR, bounds: (W, H) => (W < H ? [-54, 58, -45, 45] : [-80, 80, -45, 45]), cell: 6, frame(tr, X, Y) {
-    const t = tr * SP;                                                           // story time runs 1.9× real time
+    const t = tr * SP;                                                           // story time runs 1.35× real time
     const OX = X + 45, OY = Y + 85;                                              // just outside the visible frame
     //       t      x     y        angle  open  curl
     const [hx, hy, ha, op, cu] = path([[0.9, 64, OY + 12, -.04, .8, .3], [1.9, 38, 50, -.38, 1, 0], [2.45, 45, 60, -.22, 1.05, .1],
@@ -207,7 +216,17 @@ const STORIES = (() => {
     const NQ = [A1, B1, C1, D1].map((q) => ({ x: q[0], y: q[1], c: Math.cos(q[2]), s: Math.sin(q[2]), k: 1 / q[5], bend: q[4], f: Math.max(.1, Math.abs(Math.cos(q[3]))), sc: q[5] }));
     // ripples: contour rings at a fixed spacing that flow outward from every shape; they spread in from nothing at the
     // start of the loop and fade at its end, so the loop opens and closes on clean blue
-    const phase = RG * ((tr / DUR * 14) % 1), reach = RMAX * pour(seg(tr, 0, 1.1)), fadeEnd = 1 - ease(seg(tr, DUR - .4, DUR));
+    const phase = RG * ((tr / DUR * 16) % 1), reach = RMAX * pour(seg(tr, 0, 1.3)), fadeEnd = 1 - ease(seg(tr, DUR - .5, DUR));
+    const u = tr / DUR, BL = [];
+    for (const [x0, y0, R, vx, vy, a, b, sp] of BLOBS) {
+      const life = pour(seg(u, a, a + .14)) * (1 - ease(seg(u, b - .14, b)));
+      if (life < .02) continue;
+      const tab = new Float32Array(NT + 1), zx = x0 * .37, zy = y0 * .41 + sp * tr * .5;
+      for (let k = 0; k <= NT; k++) { const an = (k / NT) * Math.PI * 2; tab[k] = 1 + .24 * N(Math.cos(an) * .62 + zx, Math.sin(an) * .62 + zy) + .05 * N(Math.cos(an) * 1.4 - zy, Math.sin(an) * 1.4 + zx); }
+      // while a blob is small its ripples are pushed far out, so they swell in from faint to full instead of popping
+      // a blob rises out of the surface and sinks back: its height carries the rings, so they appear and drain one at a time
+      BL.push({ cx: x0 + vx * (u - a), cy: y0 + vy * (u - a), R: 1.25 * R * (.55 + .45 * life), H: .92 * life, life, tab, inf: (1 - life) * 140 });
+    }
     let gv = BIG;
     return {
       levels: [.16, .33, .48, .7], bg: 0, wfreq: .04, flow: .14, detail: 0, warp: 1.15,
@@ -220,7 +239,10 @@ const STORIES = (() => {
           const bx = lx > 29.9 ? 1.15 : lx < -29.9 ? -1.15 : lx / 26, ly = (q.c * ey - q.s * ex) * q.k - q.bend * (bx * bx - .3);
           const d = box(lx, ly, 0, 0, 26, 12 * q.f, 3 * q.f), sil = d * q.sc;
           ns = i ? smin(ns, sil, 6) : sil;
-          const e = d < 2 && q.f > .45 ? Math.max(d, -ring(circle(lx, ly / q.f, 0, 0, 6), .9 * q.f)) * q.sc : sil;
+          if (d > 6) continue;
+          // the relief is drawn face-on and squashed by the tumble, so a note seen edge-on keeps every ring, just thinner
+          const sy = ly / q.f, dF = box(lx, sy, 0, 0, 26, 12, 3);
+          const e = (dF < 2 && q.f > .4 ? Math.max(dF, -ring(circle(lx, sy, 0, 0, 6), .9)) : dF) * q.sc;
           if (e < nd) nd = e;
         }
         const ex = x - hx, ey = y - hy, lx = (hc * ex + hn * ey) * ix, ly = (hc * ey - hn * ex) * iy;
@@ -228,8 +250,17 @@ const STORIES = (() => {
         for (let k = 0; k < 4; k++) { const s = pose.f[k]; h = Math.min(h, capsule(lx, ly, s[0], s[1], s[2], s[3], 3.7)); }
         h *= HS;
         const th = HS * capsule(lx, ly, pose.t[0], pose.t[1], pose.t[2], pose.t[3], 4.2);
-        gv = smin(ns, Math.min(h, th), 5);
-        return Math.max(nd < 14 ? .58 * soft(nd, 1.9) : 0, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0);
+        let bs = BIG, hb = 0;
+        for (let i = 0; i < BL.length; i++) {
+          const b = BL[i], ex = x - b.cx, ey = y - b.cy, r = Math.sqrt(ex * ex + ey * ey), wgt = 1 - (r - 1.5 * b.R) / 30;
+          let rr = b.R;                                                            // far away the rings round off into circles
+          if (wgt > 0) { const fk = (Math.atan2(ey, ex) / (Math.PI * 2) + .5) * NT, k = Math.min(NT - 1, fk | 0); rr = b.R * (1 + (lerp(b.tab[k], b.tab[k + 1], fk - k) - 1) * Math.min(1, wgt)); }
+          if (r < rr) hb = Math.max(hb, b.H * (1 - r / rr));                       // each blob is a hill: rings nested inside
+          const d = b.R * (r / rr - b.life) + b.inf;                                // scaled copies of the outline, never stars
+          if (d < bs) bs = d;
+        }
+        gv = smin(smin(ns, Math.min(h, th), 5), bs, 5);
+        return Math.max(nd < 14 ? .58 * soft(nd, 1.9) : 0, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0, hb);
       },
       g: () => gv - phase,
     };
