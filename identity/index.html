@@ -80,7 +80,10 @@ const LQ = (() => {
       const W = canvas.clientWidth || 1600, H = canvas.clientHeight || 900, dpr = Math.min(2, devicePixelRatio || 1);
       if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
       const bd = (typeof scene.bounds === "function" ? scene.bounds(W, H) : scene.bounds) || [-45, 45, -45, 45], u = Math.min(W / (bd[1] - bd[0]), H / (bd[3] - bd[2]));
-      const ox = (bd[0] + bd[1]) / 2, oy = (bd[2] + bd[3]) / 2, X = W / 2 / u, Y = H / 2 / u;
+      // theme.shift(W, H) moves the scene sideways by a fraction of the half-width (to clear room for text); the scene
+      // is told the frame is that much wider so whatever enters or leaves still does so out of sight
+      const sh = theme.shift ? theme.shift(W, H) : 0, X0 = W / 2 / u, sx = sh * X0;
+      const ox = (bd[0] + bd[1]) / 2 - sx, oy = (bd[2] + bd[3]) / 2, X = X0 + Math.abs(sx), Y = H / 2 / u;
       const st = scene.frame(t, X, Y);
       const cell = scene.cell || Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
       if (cx !== nx || cy !== ny) { nx = cx; ny = cy; F = new Float32Array(nx * ny); G = new Float32Array(nx * ny); Hf = new Float32Array(nx * ny); }

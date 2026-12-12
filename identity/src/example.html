@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid · Salary advance hero</title>
+<meta name="claude:search" content="Liquid example hero: the salary advance contour animation running live behind a headline, body copy and a Get Liquid button.">
+<style>
+@font-face{font-family:"Mozilla Text";src:url(data:font/woff2;base64,{{MOZ}}) format("woff2");font-weight:200 700;font-display:block}
+*{box-sizing:border-box;margin:0}
+html,body{background:#004fff}
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;color:#fff;font-family:"Mozilla Text",Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between;gap:56px;padding:clamp(30px,4.6vw,80px) clamp(22px,3.7vw,64px) clamp(30px,4.6vw,72px)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero>*:not(canvas){position:relative}
+h1{font-weight:400;font-size:clamp(46px,min(8.6vw,12.4vh),156px);line-height:.95;letter-spacing:-.025em;max-width:8.9em}
+.foot{display:grid;gap:clamp(26px,4vw,60px);justify-items:start}
+.foot p{font-size:clamp(17px,min(2.5vw,3.1vh),30px);line-height:1.14;letter-spacing:-.005em;max-width:31em}
+@media(min-aspect-ratio:6/5){.foot p{max-width:26em}}
+.cta{background:#fff;color:#004fff;font-size:clamp(17px,min(2.5vw,3.1vh),30px);line-height:1;padding:.42em .82em .46em;text-decoration:none}
+.cta:hover{background:#e7f1ff}
+.cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<section class="hero">
+<canvas data-story="advance" aria-hidden="true"></canvas>
+<h1>Access to money without giving up control of it.</h1>
+<div class="foot">
+<p>Growth means investing in your business and your people. Cash flow shouldn’t hold back either. Liquid gives growing businesses the financial infrastructure to keep moving. Got 10 to 150 employees? You’re our kind of company. Any bigger and the banks might actually start returning your calls.</p>
+<a class="cta" href="#">Get Liquid</a>
+</div>
+</section>
+<script>
+{{ENGINE}}
+{{SCENES}}
+// on wide screens the action moves to the right, clear of the text
+const c = document.querySelector("canvas"), inst = LQ.mount(c, STORIES.advance, { bg: "#004fff", ink: "#020818", shift: (W, H) => (W > H * 1.2 ? .36 : 0) });
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+window.__seek = (t) => inst.render(t);
+inst.render(reduce ? inst.dur * .6 : 0);
+if (!reduce && !new URLSearchParams(location.search).has("rec")) {
+  const t0 = performance.now(); let n = 0;
+  const loop = (now) => { if (n++ % 2 === 0) inst.render(((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

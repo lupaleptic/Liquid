@@ -11,4 +11,8 @@ const NAMES = { advance: "salary-advance", earned: "earned-wage-access", limits:
 rmSync(join(dir, "anim"), { recursive: true, force: true }); mkdirSync(join(dir, "anim"));
 for (const [k, n] of Object.entries(NAMES))
   writeFileSync(join(dir, "anim", `liquid-${n}.html`), page.replace("<title>Liquid identity</title>", `<title>Liquid · ${n.replaceAll("-", " ")}</title>`).replace("<script>\n", `<script>window.STORY_ONLY = "${k}";</script>\n<script>\n`));
+// an example of a story in use: the salary advance loop behind a landing-page hero
+const moz = readFileSync(join(dir, "..", "site", "brand", "fonts", "MozillaText-Variable.woff2")).toString("base64");
+mkdirSync(join(dir, "example"), { recursive: true });
+writeFileSync(join(dir, "example", "salary-advance-hero.html"), src("example.html").replace("{{MOZ}}", moz).replace("{{ENGINE}}", () => src("engine.js")).replace("{{SCENES}}", () => src("scenes.js")));
 console.log(`identity/index.html · ${(page.length / 1024).toFixed(0)} KB · ${Object.keys(NAMES).length} standalone stories`);

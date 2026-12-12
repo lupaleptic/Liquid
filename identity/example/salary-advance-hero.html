@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid · Salary advance hero</title>
+<meta name="claude:search" content="Liquid example hero: the salary advance contour animation running live behind a headline, body copy and a Get Liquid button.">
+<style>
+@font-face{font-family:"Mozilla Text";src:url(data:font/woff2;base64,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) format("woff2");font-weight:200 700;font-display:block}
+*{box-sizing:border-box;margin:0}
+html,body{background:#004fff}
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;color:#fff;font-family:"Mozilla Text",Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between;gap:56px;padding:clamp(30px,4.6vw,80px) clamp(22px,3.7vw,64px) clamp(30px,4.6vw,72px)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero>*:not(canvas){position:relative}
+h1{font-weight:400;font-size:clamp(46px,min(8.6vw,12.4vh),156px);line-height:.95;letter-spacing:-.025em;max-width:8.9em}
+.foot{display:grid;gap:clamp(26px,4vw,60px);justify-items:start}
+.foot p{font-size:clamp(17px,min(2.5vw,3.1vh),30px);line-height:1.14;letter-spacing:-.005em;max-width:31em}
+@media(min-aspect-ratio:6/5){.foot p{max-width:26em}}
+.cta{background:#fff;color:#004fff;font-size:clamp(17px,min(2.5vw,3.1vh),30px);line-height:1;padding:.42em .82em .46em;text-decoration:none}
+.cta:hover{background:#e7f1ff}
+.cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<section class="hero">
+<canvas data-story="advance" aria-hidden="true"></canvas>
+<h1>Access to money without giving up control of it.</h1>
+<div class="foot">
+<p>Growth means investing in your business and your people. Cash flow shouldn’t hold back either. Liquid gives growing businesses the financial infrastructure to keep moving. Got 10 to 150 employees? You’re our kind of company. Any bigger and the banks might actually start returning your calls.</p>
+<a class="cta" href="#">Get Liquid</a>
+</div>
+</section>
+<script>
+/* Liquid contour engine.
+   Every scene returns a signed distance field f(x, y) for its shapes at time t (units: 1 = 1% of the tile's short side,
+   origin at the centre, y down). The engine wobbles the field with noise, then draws its contour rings with marching squares.
+   Everything is a pure function of time, so a scene can play live or be recorded frame by frame. */
+const LQ = (() => {
+  // ---------- 2D simplex noise ----------
+  const perm = new Uint8Array(512), grad = [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]];
+  { const p = []; let s = 1337; for (let i = 0; i < 256; i++) p[i] = i; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+  const F2 = .5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+  function noise(x, y) {
+    const s = (x + y) * F2, i = Math.floor(x + s), j = Math.floor(y + s), t = (i + j) * G2;
+    const x0 = x - i + t, y0 = y - j + t, i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+    const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2, ii = i & 255, jj = j & 255;
+    let n = 0, q;
+    q = .5 - x0 * x0 - y0 * y0; if (q > 0) { const g = grad[perm[ii + perm[jj]] & 7]; q *= q; n += q * q * (g[0] * x0 + g[1] * y0); }
+    q = .5 - x1 * x1 - y1 * y1; if (q > 0) { const g = grad[perm[ii + i1 + perm[jj + j1]] & 7]; q *= q; n += q * q * (g[0] * x1 + g[1] * y1); }
+    q = .5 - x2 * x2 - y2 * y2; if (q > 0) { const g = grad[perm[ii + 1 + perm[jj + 1]] & 7]; q *= q; n += q * q * (g[0] * x2 + g[1] * y2); }
+    return 70 * n;
+  }
+
+  // ---------- helpers ----------
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const ease = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+  const pour = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+  const easeIn = (x) => { x = clamp(x); return x * x * x; };
+  const bump = (t, a, b) => Math.sin(Math.PI * seg(t, a, b));
+  const presence = (t, dur, inn = .9, out = .9) => ease(seg(t, 0, inn)) * (1 - ease(seg(t, dur - out, dur)));
+  const S = {
+    circle: (x, y, cx, cy, r) => { const dx = x - cx, dy = y - cy; return Math.sqrt(dx * dx + dy * dy) - r; },
+    box: (x, y, cx, cy, hx, hy, r) => { const qx = Math.abs(x - cx) - hx + r, qy = Math.abs(y - cy) - hy + r, mx = qx > 0 ? qx : 0, my = qy > 0 ? qy : 0; return Math.sqrt(mx * mx + my * my) + Math.min(Math.max(qx, qy), 0) - r; },
+    capsule: (x, y, ax, ay, bx, by, r) => { const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, h = clamp((px * dx + py * dy) / (dx * dx + dy * dy || 1)), ex = px - dx * h, ey = py - dy * h; return Math.sqrt(ex * ex + ey * ey) - r; },
+    smin: (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); },
+    ring: (d, w) => Math.abs(d) - w,
+  };
+
+  // ---------- renderer ----------
+  function mount(canvas, scene, theme = {}) {
+    const ctx = canvas.getContext("2d");
+    const bg = theme.bg || "#004fff", ink = theme.ink || "#061033", gapU = theme.gap || 2.5;
+    let F = null, G = null, Hf = null, nx = 0, ny = 0;
+    function render(t) {
+      const W = canvas.clientWidth || 1600, H = canvas.clientHeight || 900, dpr = Math.min(2, devicePixelRatio || 1);
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+      const bd = (typeof scene.bounds === "function" ? scene.bounds(W, H) : scene.bounds) || [-45, 45, -45, 45], u = Math.min(W / (bd[1] - bd[0]), H / (bd[3] - bd[2]));
+      // theme.shift(W, H) moves the scene sideways by a fraction of the half-width (to clear room for text); the scene
+      // is told the frame is that much wider so whatever enters or leaves still does so out of sight
+      const sh = theme.shift ? theme.shift(W, H) : 0, X0 = W / 2 / u, sx = sh * X0;
+      const ox = (bd[0] + bd[1]) / 2 - sx, oy = (bd[2] + bd[3]) / 2, X = X0 + Math.abs(sx), Y = H / 2 / u;
+      const st = scene.frame(t, X, Y);
+      const cell = scene.cell || Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
+      if (cx !== nx || cy !== ny) { nx = cx; ny = cy; F = new Float32Array(nx * ny); G = new Float32Array(nx * ny); Hf = new Float32Array(nx * ny); }
+      const hasBg = (st.bg ?? .6) > 0, LVmax = st.levels ? Math.max(...st.levels) : 0, BGC = st.bgClear ?? 8, warp = st.warp ?? .6, wf = typeof warp === "function", ts = t * (st.flow ?? .12), wq = st.wfreq ?? .07, dq = st.detail ?? .16, bq = st.bgfreq ?? .028;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const x = (i * cell - W / 2) / u + ox, y = (j * cell - H / 2) / u + oy, a = wf ? warp(x, y) : warp;
+        let wx = x, wy = y, det = 0;
+        if (a > 0) { wx += a * noise(x * wq + ts, y * wq - ts * .6); wy += a * noise(x * wq + 17.3 - ts * .7, y * wq + ts); if (dq) det = a * dq * noise(x * .26 - ts * 2, y * .26 + ts * 1.6); }
+        F[j * nx + i] = st.f(wx, wy) + det;
+        if (st.g) Hf[j * nx + i] = st.g(wx, wy) + det;
+        if (!hasBg) continue;
+        G[j * nx + i] = noise(x * bq + ts * .25 + 50, y * bq - ts * .2);
+        if (st.levels) { const near = Math.min(F[j * nx + i], st.g ? Hf[j * nx + i] : 1e9) - LVmax; G[j * nx + i] -= 1.4 * ease(1 - near / BGC); }
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const gap = (st.gap ?? gapU), kin = st.kin ?? 5, kout = st.kout ?? 3, gx = cell;
+      const paths = new Map(), bgp = [];
+      const add = (arr, a, b, c, d, L, i, j) => {
+        // a TL, b TR, c BR, d BL; crossings on top, right, bottom, left
+        const p = [];
+        const x0 = i * gx, y0 = j * gx;
+        if ((a > L) !== (b > L)) p.push(x0 + gx * (L - a) / (b - a), y0);
+        if ((b > L) !== (c > L)) p.push(x0 + gx, y0 + gx * (L - b) / (c - b));
+        if ((d > L) !== (c > L)) p.push(x0 + gx * (L - d) / (c - d), y0 + gx);
+        if ((a > L) !== (d > L)) p.push(x0, y0 + gx * (L - a) / (d - a));
+        if (p.length === 4) arr.push(p[0], p[1], p[2], p[3]);
+        else if (p.length === 8) {
+          const m = (a + b + c + d) / 4;
+          if ((m > L) === (a > L)) arr.push(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
+          else arr.push(p[0], p[1], p[6], p[7], p[2], p[3], p[4], p[5]);
+        }
+      };
+      const GS = st.gstep || 0, GL = GS ? Array.from({ length: st.gcount }, (_, k) => k * GS) : st.glevels || [0], GA = GL.map((L) => (st.galpha ? st.galpha(L) : 1)), gp = GL.map(() => []), LV = st.levels || null, far = LV ? Math.max(...LV) + (st.bgClear ?? 5) : (kout + 1.5) * gap, bgOn = st.bg ?? .6, bgL = st.bgLevels || [.46, .52];
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        const k0 = j * nx + i, a = F[k0], b = F[k0 + 1], c = F[k0 + nx + 1], d = F[k0 + nx];
+        let lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+        if (st.g) { const ha = Hf[k0], hb = Hf[k0 + 1], hc = Hf[k0 + nx + 1], hd = Hf[k0 + nx], glo = Math.min(ha, hb, hc, hd), ghi = Math.max(ha, hb, hc, hd); const ka = GS ? Math.max(0, Math.ceil(glo / GS)) : 0, kb = GS ? Math.min(GL.length - 1, Math.floor(ghi / GS)) : GL.length - 1; for (let k = ka; k <= kb; k++) if (GA[k] > .01 && glo < GL[k] && ghi > GL[k]) add(gp[k], ha, hb, hc, hd, GL[k], i, j); lo = Math.min(lo, glo); }
+        if (LV) { for (let k = 0; k < LV.length; k++) if (LV[k] > lo && LV[k] < hi) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, LV[k], i, j); } }
+        else { const ks = Math.max(-kin, Math.ceil(lo / gap)), ke = Math.min(kout, Math.floor(hi / gap));
+        for (let k = ks; k <= ke; k++) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, k * gap, i, j); } }
+        if (bgOn > 0 && (LV || lo > far)) { const ga = G[k0], gb = G[k0 + 1], gc = G[k0 + nx + 1], gd = G[k0 + nx]; for (const L of bgL) add(bgp, ga, gb, gc, gd, L, i, j); }
+      }
+      ctx.strokeStyle = ink; ctx.lineWidth = theme.lw || 1.25; ctx.lineCap = "round";
+      const stroke = (arr, alpha) => { if (!arr.length) return; ctx.globalAlpha = alpha; ctx.beginPath(); for (let q = 0; q < arr.length; q += 4) { ctx.moveTo(arr[q], arr[q + 1]); ctx.lineTo(arr[q + 2], arr[q + 3]); } ctx.stroke(); };
+      for (const [k, arr] of paths) stroke(arr, LV ? 1 : k > 0 ? 1 - (k / (kout + 1)) * .75 : 1);
+      for (let k = 0; k < GL.length; k++) stroke(gp[k], GA[k]);
+      stroke(bgp, (LV ? 1 : .32) * bgOn);
+      // open strokes (hairs and the like), given in field coordinates; each point is moved through the inverse of the
+      // domain warp so it stays glued to the warped contours around it
+      if (st.lines && st.lines.length) {
+        const D = (x, y) => { const a = wf ? warp(x, y) : warp; return a > 0 ? [a * noise(x * wq + ts, y * wq - ts * .6), a * noise(x * wq + 17.3 - ts * .7, y * wq + ts)] : [0, 0]; };
+        ctx.globalAlpha = 1; ctx.lineJoin = "round"; ctx.beginPath();
+        for (const ln of st.lines) for (let q = 0; q < ln.length; q += 2) {
+          let x = ln[q], y = ln[q + 1];
+          for (let it = 0; it < 3; it++) { const w = D(x, y); x = ln[q] - w[0]; y = ln[q + 1] - w[1]; }
+          const px = (x - ox) * u + W / 2, py = (y - oy) * u + H / 2;
+          if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    return { render, dur: scene.dur };
+  }
+
+  return { noise, clamp, lerp, seg, ease, pour, easeIn, bump, presence, S, mount };
+})();
+
+/* The eleven product stories, told in contour lines. Each: { dur, frame(t, X, Y) → { f, warp, gap, kin, kout, bg } } */
+const STORIES = (() => {
+  const { clamp, lerp, seg, ease, pour, easeIn, bump, presence, S } = LQ;
+  const { circle, box, capsule, smin, ring } = S;
+  const BIG = 60;
+  const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
+
+  /* 15 · Salary advance. A fast seamless loop in constant motion: from clean blue, banknotes blow in tumbling; a hand
+     swoops up, lunges and misses (the note flips away), lunges again and snatches the next one, crumpling it in its
+     fist, and carries it out of frame, while random blobs swell up and dissolve around them. Drawn as a topographic
+     map: the shapes are a height field with a few contour levels, and every shape sends contour ripples flowing
+     outward until the whole frame is busy with lines. */
+  const N = LQ.noise;
+  const soft = (d, s) => 1 / (1 + Math.exp(d / s));
+  // smooth motion through keyframes [t, ...values] (Catmull-Rom): passes through every key without stopping on it
+  const path = (K, t) => {
+    const n = K.length;
+    if (t <= K[0][0]) return K[0].slice(1);
+    if (t >= K[n - 1][0]) return K[n - 1].slice(1);
+    let i = 1; while (t > K[i][0]) i++;
+    const p0 = K[Math.max(0, i - 2)], p1 = K[i - 1], p2 = K[i], p3 = K[Math.min(n - 1, i + 1)];
+    const h = p2[0] - p1[0], u = (t - p1[0]) / h, u2 = u * u, u3 = u2 * u, out = [];
+    for (let j = 1; j < p1.length; j++) {
+      const a = p1[j], b = p2[j];
+      const m1 = p0 === p1 ? b - a : (b - p0[j]) / (p2[0] - p0[0]) * h;
+      const m2 = p3 === p2 ? b - a : (p3[j] - a) / (p3[0] - p1[0]) * h;
+      out.push((2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m1 + (3 * u2 - 2 * u3) * b + (u3 - u2) * m2);
+    }
+    return out;
+  };
+  const rot = (x, y, a) => [Math.cos(a) * x + Math.sin(a) * y, -Math.sin(a) * x + Math.cos(a) * y];
+  // the hand, wrist at the origin, pointing up: palm, four fingers (pinky → index) and forearm, then the thumb.
+  // Finger and thumb segments depend only on the pose, so they are worked out once per frame.
+  const FB = [-9, -3, 3, 9], FL = [12.5, 16.5, 18, 16], FS = [-.36, -.12, .1, .3];
+  const handPose = (open, curl) => {
+    const f = FB.map((b, k) => { const c = clamp(curl * 1.3 - (3 - k) * .1), a = FS[k] * open, l = FL[k] * (1 - .8 * c); return [b, -26, b + Math.sin(a) * l, -26 - Math.cos(a) * l]; });
+    const a = lerp(lerp(.35, .72, open), -1.45, curl), by = lerp(-12, -18, curl);
+    return { f, t: [11, by, 11 + Math.sin(a) * 13, by - Math.cos(a) * 13] };
+  };
+  const HS = 1.25, SP = 1.35, DUR = 7.6 / SP, RG = 2.6, RK = 50, RMAX = RG * RK;
+  const flutter = (t, ph, k = 1) => [2.5 * k * Math.sin(t * 2.2 + ph), .42 * k * Math.sin(t * 1.6 + ph), 4 * k * Math.sin(t * 2.9 + ph)];
+  // random shapes: irregular puddles (a radius that wanders with the angle, from noise, and slowly morphs) that swell
+  // up out of nothing, drift, send out their own ripples and dissolve again, all within the loop. Each is a single
+  // hill with scaled copies of its outline nested inside.
+  //               x    y    R   vx  vy  from  to  morph
+  const BLOBS = [[80, -30, 13, -8, 5, .08, .52, .5], [-58, 38, 10, 6, -4, .12, .6, -.6], [84, 28, 11, -6, -6, .3, .86, .4],
+    [-18, 43, 8, 8, 0, .22, .7, -.8], [22, -41, 10, -6, 4, .44, .94, .7], [-64, -34, 12, 6, 6, .55, .97, -.5],
+    [88, 4, 9, -6, 2, .64, .97, .6], [-44, -6, 7, 5, -5, .1, .42, .9]];
+  const NT = 72;
+  //               x     y    angle  len  curl  phase   (hand-local: wrist at the origin, fingers up)
+  const HAIRS = [[-5.5, -11, -.42, 3.8, .95, 0], [-.5, -15.5, -.3, 4.2, 1.1, 1.7], [4.5, -10.5, -.22, 3.6, .85, 3.1],
+    [-2.5, -1, -.38, 4, 1, 4.4], [3, 3.5, -.25, 3.6, .9, 5.6]];
+  const advance = { dur: DUR, bounds: (W, H) => (W < H ? [-54, 58, -45, 45] : [-80, 80, -45, 45]), cell: 6, frame(tr, X, Y) {
+    const t = tr * SP;                                                           // story time runs 1.35× real time
+    const OX = X + 45, OY = Y + 85;                                              // just outside the visible frame
+    //       t      x     y        angle  open  curl
+    const HK = [[0.9, 64, OY + 12, -.04, .8, .3], [1.9, 38, 50, -.38, 1, 0], [2.45, 45, 60, -.22, 1.05, .1],
+      [2.85, 32, 26, -.6, 1, .05], [3.05, 31, 24, -.62, .6, 1], [3.55, 40, 44, -.4, .85, .4], [4.05, 48, 58, -.18, 1, 0],
+      [4.5, 8, 44, -.93, 1, .05], [4.72, 7, 43, -.95, .6, 1], [5.2, 30, 55, -.1, .6, 1], [5.6, 22, 48, -.32, .6, 1],
+      [6.0, 26, 52, -.2, .6, 1], [7.0, 50, OY + 12, .22, .6, 1]];
+    const [hx, hy, ha, op, cu] = path(HK, t), [px0, py0] = path(HK, t - .04);
+    const open = clamp(op, 0, 1.1), curl = clamp(cu), pose = handPose(open, curl);
+    const sq = 1 + .05 * bump(t, 3.02, 3.32) + .09 * bump(t, 4.7, 5.15);             // the fist squashes as it closes
+    const hc = Math.cos(ha), hn = Math.sin(ha), ix = 1 / (HS * sq), iy = sq / HS;
+    const toWorld = (lx, ly) => [hx + HS * (hc * lx - hn * ly), hy + HS * (hn * lx + hc * ly)];
+    // nails on the fingertips and the thumb; they slip out of sight as the fingers curl into the fist
+    const NL = [];
+    const nail = (s, v, w, l, back) => { if (v < .04) return; const dx = s[2] - s[0], dy = s[3] - s[1], dl = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / dl, uy = dy / dl; NL.push([s[2] - ux * back, s[3] - uy * back, ux, uy, w * v, l * v, .7 * w * v]); };
+    for (let k = 0; k < 4; k++) nail(pose.f[k], 1 - ease(seg(clamp(curl * 1.3 - (3 - k) * .1), .1, .45)), 1.75, 2.2, .3);
+    nail(pose.t, 1 - ease(seg(curl, .1, .45)), 2.05, 2.5, 0);
+    // a few hairs on the back of the hand and the wrist: they trail behind the hand's motion and settle when it stops
+    const vx = (hx - px0) / .04, vy = (hy - py0) / .04, vlx = hc * vx + hn * vy, vly = hc * vy - hn * vx, hairs = [];
+    for (const [rx, ry, th, len, k0, ph] of HAIRS) {
+      const bend = k0 + clamp(-(vlx * Math.cos(th) + vly * Math.sin(th)) * .011, -1, 1) + .12 * Math.sin(t * 6 + ph), pts = [];
+      let qx = rx, qy = ry;
+      for (let i = 0; i <= 10; i++) {                                           // straight at the root, curling at the tip
+        pts.push(hx - 8 + HS * (hc * qx * sq - hn * qy / sq), hy + HS * (hn * qx * sq + hc * qy / sq));
+        const a = th + bend * Math.pow((i + .5) / 10, 1.6); qx += Math.sin(a) * len / 10; qy -= Math.cos(a) * len / 10;
+      }
+      hairs.push(pts);
+    }
+    // A: blows in high, drifts into reach face-on, and flips away just as the fist closes
+    const esc = pour(seg(t, 2.95, 4.1)), [ay, aa, ab] = flutter(t, .3, 1 - esc);
+    const [ax, ay0] = path([[0, -X - 30, -34], [1.1, -36, -28], [2.0, -18, -27], [2.85, -12, -32], [3.05, -6, -42], [3.4, 8, -58], [3.9, 24, -Y - 50]], t);
+    const A1 = [ax, ay0 + ay, aa + 2.6 * esc, 1.7 * (t - 2.9) + 7 * esc, ab, .85];
+    // B: drifts in low and slower, out of reach, until the second lunge snatches it; then it rides out in the fist
+    const [bx, by0] = path([[0.3, -OX - 10, 34], [1.5, -55, 27], [3.0, -45, 22], [4.0, -36, 19], [4.72, -30, 17]], t), [byf, ba, bb] = flutter(t, 1.7, .9);
+    const att = ease(seg(t, 4.46, 4.76)), [gx, gy] = toWorld(0, -36), tc = Math.max(0, t - 4.72);
+    const B1 = [lerp(bx, gx, att), lerp(by0 + byf, gy, att), lerp(ba, ha + Math.PI / 2 + .25, att), lerp(1.25 * (t - 4.72), 0, att),
+      lerp(bb, 9 + 3.5 * Math.sin(tc * 14) * Math.exp(-tc * 4), att), lerp(1.12, 1, att)];
+    // C and D: smaller notes passing through behind the action
+    const [cx, cy] = path([[1.5, -OX, -Y - 12], [4.6, -5, -32], [7.75, OX, -32]], t), [cyf, ca, cb] = flutter(t, 4, .8);
+    const C1 = [cx, cy + cyf, ca + .5, 3 + 2.1 * t, cb, .62];
+    const [dx, dy] = path([[5.0, -OX, 24], [6.3, -12, 6], [7.55, OX, -12]], t), [dyf, da, db] = flutter(t, 2.4, .9);
+    const D1 = [dx, dy + dyf, da - .3, 2 + 2.4 * t, db, .74];
+    // E–H: more notes riding the wind, some blown across the frame, some falling through it
+    //   keys [t, x, y]                                                              flutter rot   flip rate  scale
+    const MORE = [[[[0.2, 38, -Y - 26], [1.4, 56, -22], [2.6, 74, -4], [3.3, OX, 4]], .9, -.6, 1, 1.9, .8],
+      [[[3.4, -OX, -12], [5.2, -22, -16], [6.9, OX, -6]], 3.3, .2, 0, 2.6, .5],
+      [[[1.6, -64, -Y - 20], [3.0, -62, -6], [4.4, -66, 14], [5.6, -60, Y + 20]], 5.1, 1.1, .5, 2.2, .6],
+      [[[4.0, 66, -Y - 24], [5.4, 72, -6], [6.6, 62, 22], [7.5, 70, Y + 24]], 2.2, -.9, 1.5, 2, .72]];
+    const EH = MORE.map(([K, ph, rt, f0, fr, sc]) => { const [x, y] = path(K, t), [yf, a, b] = flutter(t, ph, .9); return [x, y + yf, a + rt, f0 + fr * t, b, sc]; });
+    // each note: position, rotation, 1/scale, bend, how face-on it is (foreshortening of the tumble), scale
+    const NQ = [A1, B1, C1, D1, ...EH].map((q) => ({ x: q[0], y: q[1], c: Math.cos(q[2]), s: Math.sin(q[2]), k: 1 / q[5], bend: q[4], f: Math.max(.1, Math.abs(Math.cos(q[3]))), sc: q[5] }));
+    // ripples: contour rings at a fixed spacing that flow outward from every shape; they spread in from nothing at the
+    // start of the loop and fade at its end, so the loop opens and closes on clean blue
+    const phase = RG * ((tr / DUR * 16) % 1), reach = RMAX * pour(seg(tr, 0, 1.3)), fadeEnd = 1 - ease(seg(tr, DUR - .5, DUR));
+    const u = tr / DUR, BL = [];
+    for (const [x0, y0, R, vx, vy, a, b, sp] of BLOBS) {
+      const life = pour(seg(u, a, a + .14)) * (1 - ease(seg(u, b - .14, b)));
+      if (life < .02) continue;
+      const tab = new Float32Array(NT + 1), zx = x0 * .37, zy = y0 * .41 + sp * tr * .5;
+      for (let k = 0; k <= NT; k++) { const an = (k / NT) * Math.PI * 2; tab[k] = 1 + .24 * N(Math.cos(an) * .62 + zx, Math.sin(an) * .62 + zy) + .05 * N(Math.cos(an) * 1.4 - zy, Math.sin(an) * 1.4 + zx); }
+      // while a blob is small its ripples are pushed far out, so they swell in from faint to full instead of popping
+      // a blob rises out of the surface and sinks back: its height carries the rings, so they appear and drain one at a time
+      BL.push({ cx: x0 + vx * (u - a), cy: y0 + vy * (u - a), R: 1.25 * R * (.55 + .45 * life), H: .92 * life, life, tab, inf: (1 - life) * 140 });
+    }
+    let gv = BIG;
+    return {
+      levels: [.16, .33, .48, .7, 1.3], lines: hairs, bg: 0, wfreq: .04, flow: .14, detail: 0, warp: 1.15,
+      gstep: RG, gcount: RK, galpha: (L) => { const r = L + phase; return clamp((r - 2.4) / 2.4) * clamp((reach - r) / 10) * clamp((RMAX - r) / 28) * fadeEnd; },
+      f: (x, y) => {
+        x += 8;                                                                      // the action sits a little left of centre
+        let ns = BIG, nd = BIG;
+        for (let i = 0; i < NQ.length; i++) {
+          const q = NQ[i], ex = x - q.x, ey = y - q.y, lx = (q.c * ex + q.s * ey) * q.k;
+          const bx = lx > 29.9 ? 1.15 : lx < -29.9 ? -1.15 : lx / 26, ly = (q.c * ey - q.s * ex) * q.k - q.bend * (bx * bx - .3);
+          const d = box(lx, ly, 0, 0, 26, 12 * q.f, 3 * q.f), sil = d * q.sc;
+          ns = i ? smin(ns, sil, 6) : sil;
+          if (d > 6) continue;
+          // the relief is drawn face-on and squashed by the tumble, so a note seen edge-on keeps every ring, just thinner
+          const sy = ly / q.f, dF = box(lx, sy, 0, 0, 26, 12, 3);
+          const e = (dF < 2 && q.f > .4 ? Math.max(dF, -ring(circle(lx, sy, 0, 0, 6), .9)) : dF) * q.sc;
+          if (e < nd) nd = e;
+        }
+        const ex = x - hx, ey = y - hy, lx = (hc * ex + hn * ey) * ix, ly = (hc * ey - hn * ex) * iy;
+        let h = Math.min(box(lx, ly, 0, -15, 12, 13, 7), capsule(lx, ly, 0, -4, 0, 230, 10));
+        for (let k = 0; k < 4; k++) { const s = pose.f[k]; h = smin(h, capsule(lx, ly, s[0], s[1], s[2], s[3], 3.7), 1.4); }   // soft valleys between fingers
+        const tl = capsule(lx, ly, pose.t[0], pose.t[1], pose.t[2], pose.t[3], 4.2);
+        let nl = BIG;                                                                // nails: little plates raised above the skin
+        if (h < 1 || tl < 1) for (let k = 0; k < NL.length; k++) { const q = NL[k], px = lx - q[0], py = ly - q[1]; nl = Math.min(nl, box(px * q[3] - py * q[2], px * q[2] + py * q[3], 0, 0, q[4], q[5], q[6])); }
+        h *= HS;
+        const th = HS * tl;
+        let bs = BIG, hb = 0;
+        for (let i = 0; i < BL.length; i++) {
+          const b = BL[i], ex = x - b.cx, ey = y - b.cy, r = Math.sqrt(ex * ex + ey * ey), wgt = 1 - (r - 1.5 * b.R) / 30;
+          let rr = b.R;                                                            // far away the rings round off into circles
+          if (wgt > 0) { const fk = (Math.atan2(ey, ex) / (Math.PI * 2) + .5) * NT, k = Math.min(NT - 1, fk | 0); rr = b.R * (1 + (lerp(b.tab[k], b.tab[k + 1], fk - k) - 1) * Math.min(1, wgt)); }
+          if (r < rr) hb = Math.max(hb, b.H * (1 - r / rr));                       // each blob is a hill: rings nested inside
+          const d = b.R * (r / rr - b.life) + b.inf;                                // scaled copies of the outline, never stars
+          if (d < bs) bs = d;
+        }
+        gv = smin(smin(ns, Math.min(h, th), 5), bs, 5);
+        return Math.max(nd < 14 ? .58 * soft(nd, 1.9) : 0, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0, hb, nl < 3 ? 1.3 - .3 * HS * nl : 0);
+      },
+      g: () => gv - phase,
+    };
+  } };
+
+  /* 16 · Earned wage access: one drop for every day worked; the level rises day by day; a calendar fills above */
+  const DAYS = 20, dayT = (k) => .9 + k * .46, dayX = (k) => -34 + ((k * 23) % 68);
+  const earned = { dur: 12, frame(t) {
+    const P = presence(t, 12);
+    let filled = 0; for (let k = 0; k < DAYS; k++) filled += ease(seg(t, dayT(k), dayT(k) + .45));
+    const lv = 33 - 21 * filled / DAYS;
+    const drops = [], rips = [];
+    for (let k = 0; k < DAYS; k++) {
+      const tk = dayT(k), a = (t - (tk - .55)) / .55;
+      if (a > 0 && a < 1) drops.push([dayX(k), lerp(-46, lv, easeIn(a))]);
+      const age = t - tk; if (age > 0 && age < 1.5) rips.push([dayX(k), lv, 1.5 + age * 15, age / 1.5]);
+    }
+    return {
+      warp: .45 + (1 - P) * 3,
+      f: (x, y) => {
+        let d = ring(box(x, y, 0, 22, 41, 13, 5), .45);
+        let liq = Math.max(box(x, y, 0, 22, 39.4, 11.4, 3.4), lv + .7 * Math.sin(x * .35 + t * 2) - y);
+        for (const [px, py] of drops) liq = smin(liq, circle(x, y, px, py, 1.8), 3);
+        for (const [px, py, r, f] of rips) d = Math.min(d, ring(circle(x, y, px, py, r), .35) + f * 6);
+        if (Math.abs(y + 30) < 8) for (let k = 0; k < DAYS; k++) { const r = .3 + 1.25 * pour(seg(t, dayT(k), dayT(k) + .3)); d = Math.min(d, circle(x, y, -38 + k * 4, -30, r)); }
+        return Math.min(d, liq) + (1 - P) * 40;
+      } };
+  } };
+
+  /* 17 · Limits: the liquid pushes hard, the ring holds; you move the ring and the liquid obeys */
+  const limits = { dur: 11, frame(t) {
+    const P = presence(t, 11);
+    const Rw = lerp(lerp(33, 20, ease(seg(t, 3.8, 5.0))), 28, ease(seg(t, 6.8, 8.0))), Rb = 70 * pour(seg(t, .5, 3.4));
+    const ka = -Math.PI / 4, kx = Rw * Math.cos(ka), ky = Rw * Math.sin(ka), knob = 1.6 + 1.2 * (bump(t, 3.6, 5.2) + bump(t, 6.6, 8.2));
+    return {
+      warp: (x, y) => { const r = Math.hypot(x, y); return .15 + 2.6 * clamp((Rw - 1.5 - r) / 3) + (1 - P) * 3; },
+      f: (x, y) => {
+        const r = Math.hypot(x, y);
+        const wall = ring(r - Rw, .8);
+        const liq = Math.max(r - Rb, r - (Rw - 1.8));
+        return Math.min(wall, liq, circle(x, y, kx, ky, knob)) + (1 - P) * 40;
+      } };
+  } };
+
+  /* 18 · Repayment: drops flow back from you to the pool until the level is restored, then everything goes still */
+  const repay = { dur: 11, frame(t) {
+    const P = presence(t, 11), FULL = -12;
+    let arrived = 0; const drops = [];
+    for (let k = 0; k < 3; k++) {
+      const s = 1.4 + k * 2.1, q = ease(seg(t, s, s + 1.3));
+      arrived += ease(seg(t, s + 1.1, s + 1.7));
+      if (q > 0 && q < 1) drops.push([lerp(19, -12, q), lerp(4, 18 - 10 * k, q) - 20 * Math.sin(Math.PI * q), 3.4]);
+    }
+    let left = 0; for (let k = 0; k < 3; k++) left += seg(t, 1.4 + k * 2.1, 1.7 + k * 2.1);
+    const you = 8.6 * Math.sqrt(Math.max(0, 1 - left / 3)), lv = lerp(18, FULL, arrived / 3), calm = 1 - ease(seg(t, 8.0, 9.0));
+    return {
+      warp: .05 + .9 * calm + 1.6 * calm * bump(t, 1.3, 8) + (1 - P) * 3,
+      f: (x, y) => {
+        const wall = ring(box(x, y, -20, 4, 11, 24, 7), .45);
+        let liq = Math.max(box(x, y, -20, 4, 9.4, 22.4, 5.4), lv + .8 * calm * Math.sin(x * .5 + t * 2.6) - y);
+        for (const [px, py, r] of drops) liq = smin(liq, circle(x, y, px, py, r), 4.5);
+        liq = smin(liq, fillCircle(x, y, 22, 5, you), 4);
+        const youWall = ring(circle(x, y, 22, 5, 11), .45);
+        const marks = Math.min(capsule(x, y, -36.5, FULL, -33, FULL, .35), capsule(x, y, -7, FULL, -3.5, FULL, .35));
+        return Math.min(wall, youWall, marks, liq) + (1 - P) * 40;
+      } };
+  } };
+
+  /* 19 · 24 hours: a clock made of contours; the hand sweeps once and the face fills behind it; at 24h it overflows */
+  const day = { dur: 12, frame(t) {
+    const P = presence(t, 12), p = seg(t, 1, 10), span = Math.PI * 2 * p, th = -Math.PI / 2 + span;
+    const hx = 25 * Math.cos(th), hy = 25 * Math.sin(th), rip = t > 10 ? (t - 10) * 26 : -1;
+    return {
+      warp: .5 + 1.6 * bump(t, 9.8, 11.4) + (1 - P) * 3,
+      f: (x, y) => {
+        const r = Math.hypot(x, y);
+        let d = Math.min(ring(r - 34, .7), capsule(x, y, 0, 0, hx, hy, .9), r - 2.2);
+        if (r > 26 && r < 33) for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2 - Math.PI / 2, l = i % 6 === 0 ? 27 : 28.6; d = Math.min(d, capsule(x, y, l * Math.cos(a), l * Math.sin(a), 31 * Math.cos(a), 31 * Math.sin(a), .35)); }
+        let sec = BIG;
+        if (span > .01) {
+          let rel = Math.atan2(y, x) + Math.PI / 2; rel = ((rel % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          if (rel <= span) { const e = Math.min(rel, span - rel); sec = Math.max(r - 26, span > Math.PI * 1.98 ? -BIG : -(e < Math.PI / 2 ? r * Math.sin(e) : r)); }
+          else { const e = Math.min(rel - span, Math.PI * 2 - rel); sec = Math.max(r - 26, e < Math.PI / 2 ? r * Math.sin(e) : r); }
+        }
+        if (rip > 0) d = Math.min(d, ring(r - 26 - rip, .4) + seg(rip, 0, 40) * 8);
+        return Math.min(d, sec) + (1 - P) * 40;
+      } };
+  } };
+
+  /* 20 · Instant transfer: the walls part, a channel snaps open, the whole pool crosses in a blink, the walls close */
+  const transfer = { dur: 8, frame(t) {
+    const P = presence(t, 8, .7, .8);
+    const rA = lerp(10.4, 2.2, ease(seg(t, 2.5, 3.3))), rB = lerp(2.2, 10.4, ease(seg(t, 2.7, 3.6)));
+    const br = 2.6 * pour(seg(t, 2.1, 2.5)) * (1 - ease(seg(t, 3.4, 3.9))), sx = lerp(-16, 16, ease(seg(t, 2.45, 3.45)));
+    const sr = 5.5 * bump(t, 2.4, 3.6), gate = br > .05 ? br + 1.8 : 0, rip = t > 3.5 ? (t - 3.5) * 22 : -1;
+    return {
+      warp: .4 + 2.2 * bump(t, 2.0, 4.2) + (1 - P) * 3,
+      f: (x, y) => {
+        let walls = Math.min(ring(circle(x, y, -24, 0, 13), .45), ring(circle(x, y, 24, 0, 13), .45));
+        if (gate) walls = Math.max(walls, -(capsule(x, y, -14, 0, 14, 0, gate)));
+        let liq = smin(circle(x, y, -24, 0, rA), circle(x, y, 24, 0, rB), 3);
+        if (br > .05) liq = smin(liq, capsule(x, y, -22, 0, 22, 0, br), 4);
+        if (sr > .05) liq = smin(liq, circle(x, y, sx, 0, sr), 4);
+        let d = Math.min(walls, liq);
+        if (rip > 0) d = Math.min(d, ring(circle(x, y, 24, 0, 13 + rip), .35) + seg(rip, 0, 30) * 7);
+        return d + (1 - P) * 40;
+      } };
+  } };
+
+  /* 21 · Employer and employees: one source, channels grow down to each person, pay pulses through and each pool fills */
+  const EX = [-32, 0, 32];
+  const employer = { dur: 12, frame(t) {
+    const P = presence(t, 12);
+    const grow = EX.map((_, i) => ease(seg(t, .8 + i * .25, 2.3 + i * .25)));
+    const pulses = [], fills = [0, 0, 0], rips = [];
+    for (let j = 0; j < 3; j++) EX.forEach((ex, i) => {
+      const T = 2.8 + j * 2.4 + i * .32, q = seg(t, T, T + 1);
+      const ax = ex * .55, ay = -12, bx = ex, by = 17;
+      if (q > 0 && q < 1) { const e = ease(q); pulses.push([lerp(ax, bx, e), lerp(ay, by, e)]); }
+      fills[i] += ease(seg(t, T + .9, T + 1.4));
+      const age = t - (T + 1); if (age > 0 && age < 1.2) rips.push([bx, 24, 7 + age * 12, age / 1.2]);
+    });
+    const lv = -27 + 3 * (fills[0] + fills[1] + fills[2]) / 9;
+    return {
+      warp: .5 + (1 - P) * 3,
+      f: (x, y) => {
+        let d = ring(box(x, y, 0, -22, 27, 9, 5), .45);
+        let liq = Math.max(box(x, y, 0, -22, 25.4, 7.4, 3.4), lv + .7 * Math.sin(x * .3 + t * 2) - y);
+        EX.forEach((ex, i) => {
+          const ax = ex * .55, ay = -12, g = grow[i];
+          if (g > .01) d = Math.min(d, ring(capsule(x, y, ax, ay, lerp(ax, ex, g), lerp(ay, 17, g), 1.7), .3));
+          d = Math.min(d, ring(circle(x, y, ex, 24, 7), .45));
+          const r = 1 + 1.8 * fills[i]; liq = Math.min(liq, fills[i] > .01 ? circle(x, y, ex, 24, r) : BIG);
+        });
+        for (const [px, py] of pulses) liq = smin(liq, circle(x, y, px, py, 1.4), 2.5);
+        for (const [px, py, r, f] of rips) d = Math.min(d, ring(circle(x, y, px, py, r), .3) + f * 6);
+        return Math.min(d, liq) + (1 - P) * 40;
+      } };
+  } };
+
+  /* 22 · Payroll cycle: a monthly tide; payday crosses the sky like a moon and pulls the water up after it */
+  const payroll = { dur: 12, frame(t, X, Y) {
+    const P = presence(t, 12), s = Math.sin(Math.PI * t / 12), lv = Y - 8 - (Y + 2) * s * s;
+    const mx = lerp(-X + 10, X - 10, t / 12), my = -Y + 14 + 6 * (1 - s), rip = t > 5.6 ? (t - 5.6) * 18 : -1;
+    return {
+      warp: .7 + (1 - P) * 3, kin: 40,
+      f: (x, y) => {
+        const surf = lv + 2.2 * Math.sin(x * .1 + t * 1.2) + 1.1 * Math.sin(x * .27 - t * 1.9);
+        let d = Math.min(surf - y, circle(x, y, mx, my, 4.5));
+        if (rip > 0 && rip < 40) d = Math.min(d, ring(circle(x, y, mx, my, 4.5 + rip), .35) + rip / 40 * 7);
+        return d + (1 - P) * 40;
+      } };
+  } };
+
+  /* 23 · Security and control: a storm rages outside; it hits the ring and stops; inside, perfectly still */
+  const secure = { dur: 10, frame(t) {
+    const P = presence(t, 10), storm = ease(seg(t, .6, 2.4)) * (1 - ease(seg(t, 8.4, 9.6)));
+    const blobs = []; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + t * (.25 + i * .03) * (i % 2 ? 1 : -1), r = 46 - 12 * storm * (.6 + .4 * Math.sin(t * 1.7 + i * 2)); blobs.push([r * Math.cos(a), r * Math.sin(a), 6 + 4 * Math.sin(i * 3.1 + t)]); }
+    return {
+      bg: 1,
+      warp: (x, y) => { const r = Math.hypot(x, y); return clamp((r - 29) / 4) * (.6 + 3.2 * storm) + (1 - P) * 3; },
+      f: (x, y) => {
+        const r = Math.hypot(x, y);
+        let st = BIG; if (storm > .01) for (const [bx, by, br] of blobs) st = smin(st, circle(x, y, bx, by, br * storm), 7);
+        st = Math.max(st, 31 - r);
+        return Math.min(ring(r - 28, 1.1), r - 24, st) + (1 - P) * 40;
+      } };
+  } };
+
+  /* 24 · No hidden fees: a murky, busy surface; a clear lens opens and everything settles to one simple, honest shape */
+  const clear = { dur: 11, frame(t, X, Y) {
+    const Lr = (Math.hypot(X, Y) + 8) * ease(seg(t, 1.4, 6.6)) * (1 - ease(seg(t, 9.4, 11)));
+    return {
+      kin: 4, kout: 4, bg: 0,
+      warp: (x, y) => { const r = Math.hypot(x, y); return 1.3 * clamp((r - Lr + 6) / 6); },
+      f: (x, y) => {
+        const r = Math.hypot(x, y), c = clamp((Lr - r) / 7);
+        const murk = 7 * LQ.noise(x * .035 + t * .03, y * .035) + 2.5 * LQ.noise(x * .09 - t * .06, y * .09 + 3);
+        const clean = Math.min(r - 13, ring(r - 13, .1));
+        let d = lerp(murk, clean, c);
+        if (Lr > 1 && Lr < Math.hypot(X, Y)) d = Math.min(d, ring(r - Lr, .35) + (c > .5 ? 0 : 0));
+        return d;
+      } };
+  } };
+
+  /* 25 · Approval: a drop lands, the ripple steadies into a ring, the ring becomes a tick, and the surface goes still */
+  const approve = { dur: 9, frame(t) {
+    const P = presence(t, 9, .3, .9), dy = lerp(-55, 0, easeIn(seg(t, .3, 1.2))), rr = 18 * pour(seg(t, 1.2, 2.4)), k = ease(seg(t, 2.6, 3.7));
+    return {
+      warp: .05 + .9 * (1 - ease(seg(t, 3.2, 4.4))) + 1.4 * bump(t, 1.1, 2.6) + (1 - P) * 3,
+      f: (x, y) => {
+        const tick = Math.min(capsule(x, y, -13, 1, -4, 10, 1.9), capsule(x, y, -4, 10, 15, -11, 1.9));
+        const rip = t < 1.2 ? BIG : ring(circle(x, y, 0, 0, rr), 1.9);
+        let d = t < 2.6 ? rip : lerp(rip, tick, k);
+        if (t < 1.25) d = Math.min(d, circle(x, y, 0, dy, 2.4));
+        return d + (1 - P) * 40;
+      } };
+  } };
+
+  return { advance, earned, limits, repay, day, transfer, employer, payroll, secure, clear, approve };
+})();
+
+// on wide screens the action moves to the right, clear of the text
+const c = document.querySelector("canvas"), inst = LQ.mount(c, STORIES.advance, { bg: "#004fff", ink: "#020818", shift: (W, H) => (W > H * 1.2 ? .36 : 0) });
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+window.__seek = (t) => inst.render(t);
+inst.render(reduce ? inst.dur * .6 : 0);
+if (!reduce && !new URLSearchParams(location.search).has("rec")) {
+  const t0 = performance.now(); let n = 0;
+  const loop = (now) => { if (n++ % 2 === 0) inst.render(((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
