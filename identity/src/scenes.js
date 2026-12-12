@@ -93,8 +93,15 @@ const STORIES = (() => {
     const C1 = [cx, cy + cyf, ca + .5, 3 + 2.1 * t, cb, .62];
     const [dx, dy] = path([[5.0, -OX, 24], [6.3, -12, 6], [7.55, OX, -12]], t), [dyf, da, db] = flutter(t, 2.4, .9);
     const D1 = [dx, dy + dyf, da - .3, 2 + 2.4 * t, db, .74];
+    // E–H: more notes riding the wind, some blown across the frame, some falling through it
+    //   keys [t, x, y]                                                              flutter rot   flip rate  scale
+    const MORE = [[[[0.2, 38, -Y - 26], [1.4, 56, -22], [2.6, 74, -4], [3.3, OX, 4]], .9, -.6, 1, 1.9, .8],
+      [[[3.4, -OX, -12], [5.2, -22, -16], [6.9, OX, -6]], 3.3, .2, 0, 2.6, .5],
+      [[[1.6, -64, -Y - 20], [3.0, -62, -6], [4.4, -66, 14], [5.6, -60, Y + 20]], 5.1, 1.1, .5, 2.2, .6],
+      [[[4.0, 66, -Y - 24], [5.4, 72, -6], [6.6, 62, 22], [7.5, 70, Y + 24]], 2.2, -.9, 1.5, 2, .72]];
+    const EH = MORE.map(([K, ph, rt, f0, fr, sc]) => { const [x, y] = path(K, t), [yf, a, b] = flutter(t, ph, .9); return [x, y + yf, a + rt, f0 + fr * t, b, sc]; });
     // each note: position, rotation, 1/scale, bend, how face-on it is (foreshortening of the tumble), scale
-    const NQ = [A1, B1, C1, D1].map((q) => ({ x: q[0], y: q[1], c: Math.cos(q[2]), s: Math.sin(q[2]), k: 1 / q[5], bend: q[4], f: Math.max(.1, Math.abs(Math.cos(q[3]))), sc: q[5] }));
+    const NQ = [A1, B1, C1, D1, ...EH].map((q) => ({ x: q[0], y: q[1], c: Math.cos(q[2]), s: Math.sin(q[2]), k: 1 / q[5], bend: q[4], f: Math.max(.1, Math.abs(Math.cos(q[3]))), sc: q[5] }));
     // ripples: contour rings at a fixed spacing that flow outward from every shape; they spread in from nothing at the
     // start of the loop and fade at its end, so the loop opens and closes on clean blue
     const phase = RG * ((tr / DUR * 16) % 1), reach = RMAX * pour(seg(tr, 0, 1.3)), fadeEnd = 1 - ease(seg(tr, DUR - .5, DUR));
@@ -115,7 +122,7 @@ const STORIES = (() => {
       f: (x, y) => {
         x += 8;                                                                      // the action sits a little left of centre
         let ns = BIG, nd = BIG;
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < NQ.length; i++) {
           const q = NQ[i], ex = x - q.x, ey = y - q.y, lx = (q.c * ex + q.s * ey) * q.k;
           const bx = lx > 29.9 ? 1.15 : lx < -29.9 ? -1.15 : lx / 26, ly = (q.c * ey - q.s * ex) * q.k - q.bend * (bx * bx - .3);
           const d = box(lx, ly, 0, 0, 26, 12 * q.f, 3 * q.f), sil = d * q.sc;
