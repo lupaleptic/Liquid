@@ -162,22 +162,23 @@ const STORIES = (() => {
      crash-zooms into the splash, shakes, and pulls back out as the moon goes on to full, with a bite out of it.
      Payday is the full moon, minus what you already took. */
   const spring = (u) => (u <= 0 ? 0 : 1 - Math.exp(-5 * u) * Math.cos(7 * u));      // 0 → 1 with a little overshoot
-  const EW = { HZ: 13, MX: -22, MY: -18, R: 12.5, BA: -.2, RB: 4.2, IX: -2, IY: 25, DUR: 7.8 };
+  const EW = { HZ: 13, MX: -22, MY: -18, R: 12.5, BA: .5, RB: 6, CR: 3.6, IX: -2, IY: 25, DUR: 7.8 };
   // the splash crown: [angle around the crater, outward speed, upward speed, size]
-  const CROWN = [[.1, 15, 21, .7], [.62, 19, 25, .9], [1.15, 13, 19, .55], [1.7, 17, 24, .8], [2.2, 21, 18, .6], [2.75, 14, 26, .95],
-    [3.3, 18, 20, .65], [3.85, 16, 23, .85], [4.35, 20, 17, .5], [4.9, 13, 25, .75], [5.45, 19, 22, .7], [5.95, 15, 19, .6]];
-  const NIGHTS = [1, 1.34, 1.68, 2.02, 2.36, 2.7, 5, 5.3, 5.6, 5.9];
+  const CROWN = [[.05, 26, 19, .55], [.5, 31, 23, .7], [.92, 23, 16, .42], [1.36, 29, 22, .62], [1.8, 25, 18, .5], [2.2, 32, 24, .72],
+    [2.65, 24, 15, .45], [3.1, 30, 21, .6], [3.5, 27, 17, .5], [3.95, 22, 23, .66], [4.4, 33, 18, .48], [4.85, 25, 22, .6],
+    [5.3, 29, 16, .42], [5.75, 23, 20, .56]];
+  const NIGHTS = [1.25, 1.55, 1.85, 2.15, 2.45, 2.75, 5, 5.3, 5.6, 5.9];
   const earned = { dur: EW.DUR, bounds: (W, H) => (W < H ? [-50, 50, -45, 45] : [-80, 80, -45, 45]), cell: 6, frame(t) {
-    const { HZ, MX, MY, R, BA, RB, IX, IY, DUR } = EW;
+    const { HZ, MX, MY, R, BA, RB, CR, IX, IY, DUR } = EW;
     // the moon's phase: six nights to the half moon, then (after the splash) four more to full; every night the sky pulses
     let ph = .14 * Math.PI, beat = 0, kick = 0;
     NIGHTS.forEach((n, k) => { ph += (k < 6 ? .06 : .125) * Math.PI * spring((t - n) / .3); beat += bump(t, n, n + .22); kick += .6 * RG * ease(seg(t, n, n + .3)); });
     const cph = Math.cos(ph), ea = Math.max(.02, Math.abs(cph) * R), life = pour(seg(t, .15, 1)) * (1 - ease(seg(t, 7, 7.7)));
     // the bite: where the piece comes from, on the lit limb; its two corners on the limb make the outline exact
-    const D0 = R - RB * .6, qx = Math.cos(BA) * D0, qy = Math.sin(BA) * D0, gap = .8 * ease(seg(t, 3.1, 3.45)), RBg = RB + gap;
+    const D0 = R + 1.6, qx = Math.cos(BA) * D0, qy = Math.sin(BA) * D0, gap = 1.1 * ease(seg(t, 3.1, 3.3)), RBg = RB + gap;
     const ca = (R * R - RBg * RBg + D0 * D0) / (2 * D0), ch = Math.sqrt(Math.max(0, R * R - ca * ca)), ux = qx / D0, uy = qy / D0;
     const k1x = ux * ca - uy * ch, k1y = uy * ca + ux * ch, k2x = ux * ca + uy * ch, k2y = uy * ca - ux * ch;
-    const bitten = t > 3.1, shv = .45 * bump(t, 3.05, 3.55) * Math.sin(t * 70);
+    const bitten = t > 3.1, shv = .45 * bump(t, 3.0, 3.4) * Math.sin(t * 70);
     const bdist = (px, py) => {                                                  // distance to the moon with the bite taken out
       const rm = Math.sqrt(px * px + py * py), ex = px - qx, ey = py - qy, rb = Math.sqrt(ex * ex + ey * ey), din = Math.max(rm - R, RBg - rb);
       if (din <= 0) return din;
@@ -186,62 +187,60 @@ const STORIES = (() => {
       const lx = px / rm * R - qx, ly = py / rm * R - qy; return lx * lx + ly * ly >= RBg * RBg ? rm - R : corner;
     };
     // the piece: a lens of moon that pops out, rounds into a coin, falls tumbling and sinks
-    const cox = -ux * RB * .3, coy = -uy * RB * .3;                              // coin centre, from the bite centre
-    const pu = pour(seg(t, 3.5, 3.72)), fu = seg(t, 3.72, 4.45), m = ease(seg(t, 3.5, 3.9));
-    const k0x = MX + qx + cox + 3 * pu, k0y = MY + qy + coy - 3 * pu, pcx = lerp(k0x, IX, fu), pcy = lerp(k0y, IY, fu * fu);
-    const sink = 1 - ease(seg(t, 4.42, 4.54)), csq = lerp(1, Math.max(.15, Math.abs(Math.cos(9.5 * fu))), m), piece = bitten && sink > .02;
+    const cox = -ux * 3.4, coy = -uy * 3.4;                              // coin centre, from the bite centre
+    const pu = pour(seg(t, 3.3, 3.55)), fu = seg(t, 3.55, 4.45), m = ease(seg(t, 3.3, 3.7));
+    const k0x = MX + qx + cox + 3 * pu * ux, k0y = MY + qy + coy + 3 * pu * uy - 1.5 * pu, pcx = lerp(k0x, IX, fu), pcy = lerp(k0y, IY, fu * fu);
+    const sink = 1 - ease(seg(t, 4.42, 4.54)), csq = lerp(1, Math.max(.3, Math.abs(Math.cos(9.5 * fu))), m), piece = bitten && sink > .02;
     // camera: tilts down after the piece, crash-zooms into the splash, shakes, holds, pulls back out
-    const sT = t - 4.45, fall = ease(seg(t, 3.65, 4.4)), crash = easeIn(seg(t, 4.28, 4.47)), back = ease(seg(t, 4.85, 6.1));
-    let z = lerp(lerp(1, 1.3, fall), 3.4, crash), ox = lerp(lerp(0, IX * .5, fall), IX, crash), oy = lerp(lerp(0, 12, fall), IY - 5, crash);
+    const sT = t - 4.45, fall = ease(seg(t, 3.5, 4.4)), crash = easeIn(seg(t, 4.28, 4.47)), back = ease(seg(t, 4.85, 6.1));
+    const op = seg(t, .3, 1.2), oz = spring(op * 1.6) , oe = ease(op);         // the opening: spinning close-up, crash out
+    let z = lerp(lerp(lerp(2.8, 1, oz), 1.3, fall), 3.4, crash), ox = lerp(lerp(lerp(MX, 0, oe), IX * .5, fall), IX, crash), oy = lerp(lerp(lerp(MY, 0, oe), 12, fall), IY - 5, crash);
     z = lerp(z, 1, back) * (1 + .035 * beat); ox = lerp(ox, 0, back); oy = lerp(oy, 0, back);
+    const rot = -1.7 * (1 - pour(op)) - .9 * (1 - pour(seg(t, 0, .3))), rc = Math.cos(rot), rs = Math.sin(rot);
     if (sT > 0) { const s = 1.4 * Math.exp(-sT * 6); ox += s * N(t * 34, 1.7) / z; oy += s * N(4.1, t * 34) / z; }
-    // the splash: a crown of droplets, then a jet that rises, throws off a drop and falls back
+    // the splash: a crown of fine droplets thrown up and out, falling back into the rings
     const DR = [];
-    if (sT > 0) {
-      for (const [a, v, w, r] of CROWN) { const up = w * sT - 30 * sT * sT; if (up > -.5) { const out = 1.6 + v * sT; DR.push([IX + Math.cos(a) * out, IY + Math.sin(a) * out / 2.4 - up, r * (1 - .3 * clamp(sT / .8))]); } }
-      const ju = seg(sT, .16, .9), jh = 11 * Math.sin(Math.PI * Math.min(ju, .5) * 2) * (ju < .5 ? 1 : 1);
-      const jh2 = ju < .5 ? jh : 11 * (1 - ease((ju - .5) / .5)), tip = ju > .42 ? IY - 11 - 9 * (ju - .42) + 30 * (ju - .42) * (ju - .42) * 1.6 : 0;
-      if (ju > 0 && ju < 1) DR.push([IX, IY, 1, IX, IY - jh2]);
-      if (ju > .42 && tip < IY) DR.push([IX, tip, 1.15]);
-    }
-    const sS = sT > 0 ? .08 + .92 * pour(clamp(sT / 1.2)) : 1;
+    if (sT > 0) for (const [a, v, w, r] of CROWN) { const up = 1.5 * w * sT - 40 * sT * sT; if (up > -.5) { const out = 1.6 + v * sT; DR.push([IX + Math.cos(a) * out, IY + Math.sin(a) * out / 2.4 - up, r * (1 - .3 * clamp(sT / .8))]); } }
+    const sS = .32 + .68 * pour(clamp(sT / 1.1)), front = 6 + 150 * pour(seg(sT, 0, .55)), wash = sT > 0 ? 1 - ease(seg(sT, .55, 1.25)) : 0;
     const phase = (RG * (t / DUR * 18) + kick) % RG, reach = RMAX * pour(seg(t, 0, 1.2)), fadeEnd = 1 - ease(seg(t, DUR - .7, DUR));
     let gv = BIG;
     return {
       levels: [.16, .33, .48, .7], bg: 0, wfreq: .04, flow: .14, detail: 0, warp: 1,
       gstep: RG, gcount: RK, galpha: (L) => { const r = L + phase; return clamp((r - 2.4) / 2.4) * clamp((reach - r) / 10) * clamp((RMAX - r) / 28) * fadeEnd; },
       f: (sx, sy) => {
-        const x = ox + sx / z, y = oy + sy / z;
+        const x = ox + (rc * sx - rs * sy) / z, y = oy + (rs * sx + rc * sy) / z;
         // the moon: the whole disk (its halo rings draw the dark side), the lit part as a raised plateau
         const px = x - MX - shv, py = y - MY, dDisk0 = Math.sqrt(px * px + py * py) - R;
-        let dDisk = dDisk0, lit = dDisk0;
+        const bd = bitten ? bdist(px, py) : dDisk0, dDisk = t > 3.3 ? bd : dDisk0;
+        let lit = dDisk0;
         if (dDisk0 < 18) {
           const q = Math.sqrt((px / ea) * (px / ea) + (py / R) * (py / R)), dE = (q - 1) * Math.min(ea, R);
-          lit = cph >= 0 ? Math.max(dDisk0, -px, -dE) : Math.max(dDisk0, Math.min(-px, dE));
-          if (bitten) { const bd = bdist(px, py); lit = Math.max(lit, bd); if (t > 3.5) dDisk = bd; }
+          lit = Math.max(cph >= 0 ? Math.max(dDisk0, -px, -dE) : Math.max(dDisk0, Math.min(-px, dE)), bd);
         }
         // the piece
-        let dc = BIG, ec = BIG;
+        let dc = BIG, ec = BIG, dRing = BIG;
         if (piece) {
-          const lx = x - pcx, ly = (y - pcy) / csq;
-          const lens = Math.max(Math.hypot(lx - cox, ly - coy) - RB, Math.hypot(lx - (MX - (MX + qx + cox)) + 0, ly - (MY - (MY + qy + coy))) - R);
-          const rr = Math.hypot(lx, ly), coin = rr - .82 * RB;
-          dc = lerp(lens, coin, m) * csq * sink + (1 - sink) * 4;
-          ec = m > .85 && csq > .4 && dc < 2 ? Math.max(dc, -(Math.abs(rr - .5 * RB) - .45) * csq) : dc;
+          const lx = x - pcx, lyR = y - pcy, ly = lyR / csq, b = CR * csq;
+          const lens = Math.max(Math.hypot(lx + cox, ly + coy) - RB, Math.hypot(lx + qx + cox, ly + qy + coy) - R);
+          const k0 = Math.hypot(lx / CR, lyR / b), k1 = Math.hypot(lx / (CR * CR), lyR / (b * b));
+          const coin = k1 > 1e-9 ? k0 * (k0 - 1) / k1 : -b;
+          dc = lerp(lens * csq, coin, m) + (1 - sink) * 40;
+          ec = dc;
+          dRing = Math.hypot(x - pcx, y - pcy) - CR + (1 - sink) * 40;   // the rings stay round while the coin tumbles
         }
         let dd = BIG;
-        for (let i = 0; i < DR.length; i++) { const d = DR[i]; dd = Math.min(dd, d.length > 3 ? capsule(x, y, d[0], d[1], d[3], d[4], d[2]) : Math.hypot(x - d[0], y - d[1]) - d[2]); }
+        for (let i = 0; i < DR.length; i++) { const d = DR[i]; dd = Math.min(dd, Math.hypot(x - d[0], y - d[1]) - d[2]); }
         // rings: sky bands above the horizon, sea swell below it (denser towards the horizon, wobbling more under the
         // moon), the moon's halo and the falling piece, and the splash
         const yy = y - HZ;
         let gy;
         if (yy <= 0) gy = -yy;
         else { const amp = .07 * yy * (1 + 1.3 * Math.exp(-((x - MX) * (x - MX)) / 70)); gy = 5.2 * Math.sqrt(yy + amp * Math.sin(x * .13 + t * 2.2 + yy * .3)); }
-        let gm = dDisk; if (bitten && t > 3.5 && piece) gm = smin(gm, dc, 4);
+        let gm = dDisk; if (t > 3.3 && piece) gm = smin(gm, dRing, 4);
         let g = smin(gm, gy, 3);
-        if (sT > 0) { const ex = x - IX, ey = (y - IY) * 2.4; g = smin(g, Math.sqrt(ex * ex + ey * ey) / sS, 3); }
+        if (wash > 0 && yy > 0) { const ex = x - IX, ey = (y - IY) * 2.4, de = Math.sqrt(ex * ex + ey * ey), w = wash * clamp((front - de) / 14); if (w > 0) g = lerp(g, smin(de / sS + 2, 2.5 * gy, 4), w); }
         gv = g;
-        return Math.max(lit < 14 ? life * soft(lit, 1.6) : 0, ec < 12 ? (t > 3.5 ? soft(ec, 1.3) : life * soft(ec, 1.6)) : 0, dd < 8 ? .9 * soft(dd, .6) : 0);
+        return Math.max(lit < 14 ? life * soft(lit, 1.6) : 0, ec < 12 ? (t > 3.3 ? soft(ec, 1.3) : life * soft(ec, 1.6)) : 0, dd < 4 ? .3 * soft(dd, .45) : 0);
       },
       g: () => gv - phase,
     };
