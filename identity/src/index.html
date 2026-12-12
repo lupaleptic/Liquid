@@ -45,11 +45,11 @@ if (only) {
   document.body.classList.add("rec");
   const c = document.querySelector(`[data-story="${only}"]`); c.closest(".t").classList.add("on");
   const inst = make(c); window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0);
-  if (!params.has("rec")) { const t0 = performance.now(); let n = 0; const loop = (now) => { if (n++ % 2 === 0) inst.render(reduce ? inst.dur * .6 : ((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  if (!params.has("rec")) { const t0 = performance.now(); let n = 0; const loop = (now) => { if (n++ % inst.every === 0) inst.render(reduce ? inst.poster : ((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 } else {
   const live = [...document.querySelectorAll("canvas[data-story]")].map((c) => ({ c, inst: make(c), on: false, t0: performance.now() }));
   const io = new IntersectionObserver((es) => es.forEach((e) => { const l = live.find((x) => x.c === e.target); if (l) l.on = e.isIntersecting; }), { rootMargin: "80px" });
-  live.forEach((l) => { io.observe(l.c); l.inst.render(l.inst.dur * .6); });
+  live.forEach((l) => { io.observe(l.c); l.inst.render(l.inst.poster); });
   let n = 0; const tick = (now) => { if (!reduce && n++ % 2 === 0) for (const l of live) if (l.on) l.inst.render(((now - l.t0) / 1000) % l.inst.dur); requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }

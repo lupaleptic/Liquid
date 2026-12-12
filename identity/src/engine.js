@@ -48,8 +48,8 @@ const LQ = (() => {
       // is told the frame is that much wider so whatever enters or leaves still does so out of sight
       const sh = theme.shift ? theme.shift(W, H) : 0, X0 = W / 2 / u, sx = sh * X0;
       const ox = (bd[0] + bd[1]) / 2 - sx, oy = (bd[2] + bd[3]) / 2, X = X0 + Math.abs(sx), Y = H / 2 / u;
-      const st = scene.frame(t, X, Y);
-      const cell = scene.cell || Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
+      const cell = (typeof scene.cell === "function" ? scene.cell(W, H) : scene.cell) || Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
+      const st = scene.frame(t, X, Y, cell / u);                     // the 4th argument: one grid cell, in scene units
       if (cx !== nx || cy !== ny) { nx = cx; ny = cy; F = new Float32Array(nx * ny); G = new Float32Array(nx * ny); Hf = new Float32Array(nx * ny); }
       const hasBg = (st.bg ?? .6) > 0, LVmax = st.levels ? Math.max(...st.levels) : 0, BGC = st.bgClear ?? 8, warp = st.warp ?? .6, wf = typeof warp === "function", ts = t * (st.flow ?? .12), wq = st.wfreq ?? .07, dq = st.detail ?? .16, bq = st.bgfreq ?? .028;
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -110,7 +110,7 @@ const LQ = (() => {
       }
       ctx.globalAlpha = 1;
     }
-    return { render, dur: scene.dur };
+    return { render, dur: scene.dur, every: scene.every || 2, poster: scene.poster ?? scene.dur * .6 };
   }
 
   return { noise, clamp, lerp, seg, ease, pour, easeIn, bump, presence, S, mount };
