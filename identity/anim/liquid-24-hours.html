@@ -143,7 +143,7 @@ const STORIES = (() => {
   const BIG = 60;
   const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
 
-  /* 15 · Salary advance, told as a topographic map: one height field, a few contour levels.
+  /* 15 · Salary advance, told as a topographic map: one height field, a few contour levels. A blank field; a banknote
      The month is a tall vessel (high ground) whose basin fills with liquid (a lower plateau). Week marks stand
      on its side. Before payday a mound of liquid lifts off the surface, arcs over and fills your own basin; the
      month's surface drops by exactly that volume, then the month carries on to payday. It melts in through a
@@ -159,35 +159,33 @@ const STORIES = (() => {
   const A_W = 2 * (A.mh - A.th / 2), A_YW = 2 * (A.yh - A.th / 2);
   const A_H = A_D * A_W / A_YW, A_R = Math.sqrt(A_D * A_W / Math.PI);
   const A_MARKS = [1, 2, 3, 4].map((k) => lerp(A_EMPTY, A_FULL, k / 4));
-  const advance = { dur: 16, bounds: [-86, 86, -60, 46], frame(t) {
-    const inn = 1 - ease(seg(t, 0, 2.2)), out = ease(seg(t, 13.8, 16));   // turbulence at the seams
-    const m = seg(t, 1.6, 13.6);
-    const form = ease(seg(t, 8.4, 9.5)), q = seg(t, 9.4, 10.9), land = ease(seg(t, 10.6, 11.8));
-    const L = lerp(A_EMPTY, A_FULL, m) + A_D * form;
-    const YL = A_EMPTY + 2 - (A_H + 2) * land;
-    const r = A_R * Math.sqrt(Math.max(form - land, 0));
-    let bx = A.mx, by = lerp(L + 2, -44, ease(seg(t, 8.6, 9.5)));
-    if (q > 0) { bx = lerp(A.mx, A.yx, pour(q)); by = lerp(-44, Math.min(YL, A_EMPTY) - .7 * r, Math.pow(q, 3)) - 5 * Math.sin(Math.PI * Math.min(1, q * 1.6)); }
-    const live = r > .3;
-    const vis = 1 - .85 * Math.max(inn, out);
+  const advance = { dur: 12, bounds: [-74, 62, -44, 44], frame(t) {
+    // blank field → a banknote rises out of the terrain → a hand comes up and takes hold of it → it lifts → melts away
+    const T = ease(seg(t, 0, 1.4)) * (1 - ease(seg(t, 11.2, 12)));             // the terrain itself fades in from blank
+    const note = ease(seg(t, 1.2, 3.4)), stir = 1 - ease(seg(t, 1.2, 3.6));
+    const rise = ease(seg(t, 3.6, 5.2)), curl = ease(seg(t, 4.9, 6.3)), thumb = ease(seg(t, 6.0, 6.9));
+    const lift = ease(seg(t, 7.2, 8.6)), out = ease(seg(t, 9.4, 11.4));
+    const hy = 70 * (1 - rise) - 7 * lift, ny = -7 * lift;                     // hand and note offsets (y down)
+    const fx = (k) => lerp(20, [-12, -14, -13, -9][k], ease(seg(curl, k * .12, .64 + k * .12)));
     return {
-      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .05,
-      detail: .004 * Math.max(inn, out),
-      warp: (x, y) => .9 + 14 * Math.max(inn, out) + (live ? 1.4 * Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / 260) : 0),
+      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .05, detail: .004 * Math.max(stir, out),
+      warp: (x, y) => .9 + 13 * Math.max(stir * note > 0 ? stir : 0, out) * (stir > 0 ? Math.exp(-(x * x + y * y) / 3000) : 1),
       f: (x, y) => {
-        if (inn > 0) { const a = 2.6 * inn * Math.exp(-(x * x + y * y) / 2600), c = Math.cos(a), s = Math.sin(a); [x, y] = [x * c - y * s, x * s + y * c]; }
         if (out > 0) x += 18 * out * N(y * .11, t * .4) + 6 * out * N(y * .5, 3);
-        const wave = .6 * Math.sin(x * .2 + t * 1.4);
-        // high ground: vessel walls and week marks
-        let wall = Math.min(Uc(x, y, A.mx, A.mh, A.bot, A.mtop, 12), Uc(x, y, A.yx, A.yh, A.bot, A.ytop, 9)) - A.th / 2;
-        for (let k = 0; k < 4; k++) { const xl = A.mx - A.mh - 10; wall = Math.min(wall, capsule(x, y, xl - (k === 3 ? 12 : 6), A_MARKS[k], xl, A_MARKS[k], 3)); }
-        // the liquid plateau
-        let liq = Math.max(box(x, y, A.mx, 0, A.mh - A.th / 2, 40, 8), L + wave - y);
-        liq = Math.min(liq, Math.max(box(x, y, A.yx, 0, A.yh - A.th / 2, 40, 6), YL + wave - y));
-        if (live) liq = smin(liq, circle(x, y, bx, by, r), q > 0 ? 3.5 : 8);
-        const hs = vis * Math.max(soft(wall, 1.7), .56 * soft(liq, 2.1));
+        // banknote: a lower plateau, with a sunken border line and an emblem
+        const yn = y - ny;
+        let n = box(x, yn, -6, 0, 54, 25, 4);
+        n = Math.max(n, -ring(box(x, yn, -6, 0, 47, 18, 3), .9));
+        n = Math.max(n, -ring(circle(x, yn, -30, 0, 10), 1.1));
+        // the hand: four curled fingers, the back of the hand, the thumb, the wrist
+        const xs = (x - 12) / 1.18 + 12, yh = (y - hy) / 1.18;
+        let h = Math.min(box(xs, yh, 22, 2, 11, 21, 9), capsule(xs, yh, 26, 16, 34, 80, 15));
+        for (let k = 0; k < 4; k++) h = Math.min(h, capsule(xs, yh, fx(k), -15 + k * 10.2, 22, -15 + k * 10.2, 4.7));
+        h *= 1.18;
+        const th = thumb > 0 ? 1.18 * capsule(xs, yh, 28, -22, lerp(30, -2, thumb), lerp(-34, -21, thumb), 5) : BIG;
+        const hs = Math.max(.58 * note * soft(n, 2), soft(h, 1.7), 1.18 * soft(th, 1.6));
         const terrain = .2 * N(x * .02 + 40, y * .02 + t * .025) + .06 * N(x * .05 - t * .03, y * .05) - .025;
-        return hs + terrain * (1 - .85 * clamp(hs * 2.2));
+        return (1 - .85 * out) * hs + T * terrain * (1 - .85 * clamp(hs * 2.2));
       } };
   } };
 
