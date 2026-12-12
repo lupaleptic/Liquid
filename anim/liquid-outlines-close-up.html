@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid · outlines-close-up</title>
+<meta name="claude:search" content="Liquid logo: a full-screen grid of images and animations of the Liquid wordmark and Q symbol, their construction, outline details and versions.">
+
+<style>
+:root{--blue:#004fff;--ink:#071019;--black:#050608;--stone:#e9e6df;--g:10px}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;overflow-x:clip}
+svg,img{display:block;max-width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--g);padding:var(--g)}
+.t{position:relative;overflow:hidden;aspect-ratio:16/9;grid-column:1/-1;display:grid;place-items:center}
+.t.h{aspect-ratio:4/5;grid-column:auto}
+.t.first{aspect-ratio:auto;height:calc(100vh - 2 * var(--g));min-height:480px}
+.t svg.scn{position:absolute;inset:0;width:100%;height:100%}
+.t>img{position:relative}
+.bk{background:var(--black)}.bl{background:var(--blue)}.st{background:var(--stone)}.wh{background:#fff;outline:1px solid #0710191a;outline-offset:-1px}
+@media(max-width:700px){.t.h{grid-column:1/-1}}
+body.rec .grid{display:block;padding:0}body.rec .t:not(.on){display:none}
+body.rec .t.on{position:fixed;inset:0;aspect-ratio:auto;height:100%}
+</style>
+</head>
+<body>
+<main class="grid">
+  <div class="t first bk"><svg class="scn" data-scene="outline"></svg></div>
+
+  <div class="t" style="background:#000"><svg class="scn" data-scene="qneon"></svg></div>
+
+    
+  <div class="t bk"><svg class="scn" data-scene="construct"></svg></div>
+
+  <div class="t h wh"><svg class="scn" data-scene="refineq"></svg></div>
+  <div class="t h bk"><svg class="scn" data-scene="level"></svg></div>
+
+  
+  <div class="t h wh"><svg class="scn" data-scene="nodes"></svg></div>
+  <div class="t h bl"><svg class="scn" data-scene="ripple"></svg></div>
+
+  <div class="t bk"><svg class="scn" data-scene="reveal"></svg></div>
+
+    <div class="t h bk"><svg class="scn" data-scene="crop"></svg></div>
+
+  <div class="t wh"><svg class="scn" data-scene="refineword"></svg></div>
+
+    
+  <div class="t bk"><svg class="scn" data-scene="outline2"></svg></div>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><g id="wsrc"><polygon points="17.97 1.46 0 1.46 0 171.44 113.16 171.44 113.16 155.9 17.97 155.9 17.97 1.46"/><rect x="143.02" y="1.46" width="17.97" height="169.98"/><path d="M201.25,86.45c0,-47.75 39.96,-86.45 89.25,-86.45c49.29,0 89.25,38.7 89.25,86.45c0,23.57 -9.74,44.93 -25.53,60.53c6.93,5.39 13.15,11.64 18.38,18.65c4.83,6.47 8.81,13.57 11.77,21.07h-21.53c-0.08,-0.22 -0.16,-0.44 -0.25,-0.65c-4.3,-11.18 -10.9,-21.47 -19.36,-29.84c-14.78,10.5 -33.01,16.71 -52.75,16.71c-20.89,0 -40.11,-6.95 -55.32,-18.6c-2.69,-2.06 -5.25,-4.26 -7.67,-6.6c-16.22,-15.65 -26.26,-37.31 -26.26,-61.24zM290.5,156.9c14.42,0 27.84,-4.22 39.07,-11.49c-2.65,-1.63 -5.41,-3.1 -8.28,-4.39c-19.57,-8.78 -42.91,-8.34 -62.72,-0.57c-2.95,1.16 -5.83,2.48 -8.62,3.96c11.52,7.87 25.5,12.49 40.56,12.49zM361.85,86.45c0,-38.91 -31.94,-70.45 -71.35,-70.45c-39.41,0 -71.35,31.54 -71.35,70.45c0,20.18 8.59,38.38 22.36,51.22c9.86,-5.78 20.74,-9.78 32.02,-11.72c22.37,-3.85 46.04,0.67 66.15,11.54c13.66,-12.83 22.18,-30.96 22.18,-51.05z"/><path d="M541.66 98.1c0,40.31-18.85,58.76-51.84,58.76s-51.84-18.46-51.84-58.76V1.46h-17.97v97.37c0,48.81,26.4,74.06,69.81,74.06s69.81-25.25,69.81-74.06V1.46h-17.97Z"/><rect x="614.23" y="1.46" width="17.97" height="169.98"/><path d="M756.01 1.46h-69.21v169.98h69.21c54.39,0,91.06-34.97,91.06-84.99S810.41 1.46 756.01 1.46ZM755.04 155.9h-50.26V17h50.26c45.17,0,74.31,28.65,74.31,69.45s-29.14,69.45-74.31,69.45Z"/></g></svg>
+
+<script>window.SCENE_ONLY = "outline";</script>
+<script>
+const GEO = {"q":"M201.25,86.45c0,-47.75 39.96,-86.45 89.25,-86.45c49.29,0 89.25,38.7 89.25,86.45c0,23.57 -9.74,44.93 -25.53,60.53c6.93,5.39 13.15,11.64 18.38,18.65c4.83,6.47 8.81,13.57 11.77,21.07h-21.53c-0.08,-0.22 -0.16,-0.44 -0.25,-0.65c-4.3,-11.18 -10.9,-21.47 -19.36,-29.84c-14.78,10.5 -33.01,16.71 -52.75,16.71c-20.89,0 -40.11,-6.95 -55.32,-18.6c-2.69,-2.06 -5.25,-4.26 -7.67,-6.6c-16.22,-15.65 -26.26,-37.31 -26.26,-61.24zM290.5,156.9c14.42,0 27.84,-4.22 39.07,-11.49c-2.65,-1.63 -5.41,-3.1 -8.28,-4.39c-19.57,-8.78 -42.91,-8.34 -62.72,-0.57c-2.95,1.16 -5.83,2.48 -8.62,3.96c11.52,7.87 25.5,12.49 40.56,12.49zM361.85,86.45c0,-38.91 -31.94,-70.45 -71.35,-70.45c-39.41,0 -71.35,31.54 -71.35,70.45c0,20.18 8.59,38.38 22.36,51.22c9.86,-5.78 20.74,-9.78 32.02,-11.72c22.37,-3.85 46.04,0.67 66.15,11.54c13.66,-12.83 22.18,-30.96 22.18,-51.05z","qSmall":"M201.25,86.45c0,-47.75 39.96,-86.45 89.25,-86.45c49.29,0 89.25,38.7 89.25,86.45c0,22.05 -8.52,42.17 -22.55,57.44c6.33,5.08 12.05,10.94 16.92,17.5c5.71,7.69 10.22,16.25 13.3,25.3l-26.75,0c-0.03,-0.09 -0.07,-0.18 -0.1,-0.26c-4.12,-10.97 -10.54,-21.02 -18.8,-29.21c-14.51,9.88 -32.19,15.68 -51.28,15.68c-19.7,0 -37.92,-6.19 -52.68,-16.66c-4.14,-2.93 -8,-6.21 -11.55,-9.77c-15.49,-15.55 -25.01,-36.71 -25.01,-60.02zM290.5,151.9c11.77,0 22.82,-3.03 32.4,-8.35c-1.1,-0.56 -2.22,-1.08 -3.36,-1.58c-19.02,-8.38 -41.11,-7.56 -60.08,0.56c-0.6,0.26 -1.19,0.52 -1.78,0.79c9.67,5.46 20.88,8.58 32.82,8.58zM356.75,86.45c0,-36.15 -29.66,-65.45 -66.25,-65.45c-36.59,0 -66.25,29.3 -66.25,65.45c0,18.38 7.67,35 20.03,46.89c9.57,-5.38 20.05,-9.12 30.89,-10.96c21.32,-3.63 43.68,-0.03 63.05,9.48c11.48,-11.77 18.53,-27.77 18.53,-45.41z","construction":{"outer":[290.5,86.45,89.25,86.45],"inner":[290.5,86.45,71.35,70.45],"sweepCentre":[289.65651193577906,219.66558622632178],"sweepRadius":90.09140006693292,"sweepFrom":-2.3522417262098343,"sweepTo":-0.024613312956394184,"sweepWidth":[10,21.5],"tailBase":186.69},"old":{"q":"M355.17,147.49c15.4-15.33,24.61-36.6,24.61-61.05,0-49.78-38.12-86.45-89.12-86.45s-89.36,36.91-89.36,86.45,37.88,86.45,89.36,86.45c19.04,0,36.28-5.11,50.41-14.11,13.58,13.46,20.27,27.9,20.27,27.9h23.32l-5.5-9.9c-7.49-12.34-15.59-21.93-23.99-29.29ZM219.02,86.45c0-40.55,30.6-70.42,71.63-70.42s71.15,29.87,71.15,70.42c0,20.5-7.77,38.27-20.71,50.83-42.91-25.25-88.75-2.63-98.29,2.64-14.77-12.65-23.78-31.48-23.78-53.46ZM290.66,156.87c-14.97,0-28.53-3.99-39.75-11,32.93-16.19,58.31-10.13,76.39,1.7-10.56,5.95-23.01,9.3-36.64,9.3Z","u":"M540.77,98.1c0,40.31-18.94,58.76-52.21,58.76s-51.96-18.46-51.96-58.76V1.46h-17.97v97.37c0,48.81,26.47,74.06,69.93,74.06s69.69-25.25,69.69-74.06V1.46h-17.48v96.65Z"},"assist":"M4.37205804347826 0.0 43.70148847826086 -105.38759999999999H57.867720217391295L97.21624260869564 0.0H85.51287326086955L51.51009869565217 -93.79878239130433H49.67727086956521L15.693588260869562 0.0ZM19.47379565217391 -27.606969130434777 21.535726956521735 -37.152947391304345H79.55618282608694L81.61811413043478 -27.606969130434777ZM144.02971999999997 1.5273565217391303Q129.61529282608694 1.5273565217391303 121.3484756521739 -4.085678695652174Q113.08165847826085 -9.698713913043477 110.1796810869565 -21.726646521739127H121.52030326086954V-21.650278695652172Q121.52030326086954 -19.168324347826083 123.36267706521737 -15.855869891304344Q125.2050508695652 -12.543415434782608 130.1021377173913 -10.099644999999999Q134.99922456521736 -7.65587456521739 144.02971999999997 -7.65587456521739Q154.6830317391304 -7.65587456521739 160.79245782608692 -11.397898043478259Q166.90188391304343 -15.139921521739128 166.90188391304343 -21.95575Q166.90188391304343 -26.900566739130433 163.19804434782606 -29.60207858695652Q159.49420478260868 -32.303590434782606 150.52098521739129 -34.17460217391304L132.95638521739127 -37.68752217391304Q121.25301586956519 -40.15038456521739 115.7927163043478 -45.171569130434776Q110.33241673913041 -50.192753695652165 110.33241673913041 -58.84140999999999Q110.33241673913041 -70.31567586956521 119.04789489130432 -76.70193532608695Q127.76337304347824 -83.08819478260868 143.57151304347823 -83.08819478260868Q157.83320456521736 -83.08819478260868 166.0141079347826 -77.47515956521738Q174.19501130434782 -71.86212434782608 177.09698869565216 -59.834191739130425H165.89001021739128V-59.91055956521738Q165.89001021739128 -62.39251391304347 164.04763641304345 -65.70496836956521Q162.20526260869562 -69.01742282608694 157.39408956521737 -71.46119326086955Q152.5829165217391 -73.90496369565216 143.57151304347823 -73.90496369565216Q133.2045806521739 -73.90496369565216 127.31471206521736 -70.16294021739128Q121.42484347826084 -66.42091673913042 121.42484347826084 -59.60508826086956Q121.42484347826084 -54.660271521739126 125.05231521739128 -51.90148380434782Q128.67978695652172 -49.14269608695651 137.366627173913 -47.386236086956515L154.93122717391302 -44.00695978260869Q166.787332173913 -41.56318934782608 172.3144535869565 -36.54200478260869Q177.84157499999998 -31.5208202173913 177.84157499999998 -22.853071956521735Q177.84157499999998 -11.397898043478259 168.98290717391302 -4.935270760869564Q160.12423934782606 1.5273565217391303 144.02971999999997 1.5273565217391303ZM228.33979999999997 1.5273565217391303Q213.9253728260869 1.5273565217391303 205.65855565217387 -4.085678695652174Q197.39173847826083 -9.698713913043477 194.4897610869565 -21.726646521739127H205.83038326086952V-21.650278695652172Q205.83038326086952 -19.168324347826083 207.67275706521735 -15.855869891304344Q209.51513086956518 -12.543415434782608 214.4122177173913 -10.099644999999999Q219.30930456521736 -7.65587456521739 228.33979999999997 -7.65587456521739Q238.9931117391304 -7.65587456521739 245.10253782608692 -11.397898043478259Q251.21196391304343 -15.139921521739128 251.21196391304343 -21.95575Q251.21196391304343 -26.900566739130433 247.50812434782603 -29.60207858695652Q243.80428478260865 -32.303590434782606 234.83106521739126 -34.17460217391304L217.26646521739127 -37.68752217391304Q205.5630958695652 -40.15038456521739 200.1027963043478 -45.171569130434776Q194.6424967391304 -50.192753695652165 194.6424967391304 -58.84140999999999Q194.6424967391304 -70.31567586956521 203.3579748913043 -76.70193532608695Q212.07345304347822 -83.08819478260868 227.88159304347823 -83.08819478260868Q242.14328456521736 -83.08819478260868 250.32418793478257 -77.47515956521738Q258.5050913043478 -71.86212434782608 261.40706869565213 -59.834191739130425H250.20009021739128V-59.91055956521738Q250.20009021739128 -62.39251391304347 248.35771641304345 -65.70496836956521Q246.51534260869562 -69.01742282608694 241.70416956521734 -71.46119326086955Q236.8929965217391 -73.90496369565216 227.88159304347823 -73.90496369565216Q217.51466065217386 -73.90496369565216 211.62479206521735 -70.16294021739128Q205.73492347826084 -66.42091673913042 205.73492347826084 -59.60508826086956Q205.73492347826084 -54.660271521739126 209.36239521739128 -51.90148380434782Q212.9898669565217 -49.14269608695651 221.676707173913 -47.386236086956515L239.24130717391301 -44.00695978260869Q251.097412173913 -41.56318934782608 256.6245335869565 -36.54200478260869Q262.15165499999995 -31.5208202173913 262.15165499999995 -22.853071956521735Q262.15165499999995 -11.397898043478259 253.292987173913 -4.935270760869564Q244.43431934782603 1.5273565217391303 228.33979999999997 1.5273565217391303ZM289.91135978260866 0.0V-72.85490608695652H275.4587486956521V-81.56083826086956H300.85105086956514V0.0ZM288.15489978260865 -96.45256434782607V-108.63323260869564H301.8629245652173V-96.45256434782607ZM357.09595478260866 1.5273565217391303Q342.6815276086956 1.5273565217391303 334.4147104347826 -4.085678695652174Q326.1478932608695 -9.698713913043477 323.2459158695652 -21.726646521739127H334.58653804347824V-21.650278695652172Q334.58653804347824 -19.168324347826083 336.42891184782604 -15.855869891304344Q338.27128565217384 -12.543415434782608 343.1683724999999 -10.099644999999999Q348.06545934782605 -7.65587456521739 357.09595478260866 -7.65587456521739Q367.74926652173906 -7.65587456521739 373.8586926086956 -11.397898043478259Q379.96811869565215 -15.139921521739128 379.96811869565215 -21.95575Q379.96811869565215 -26.900566739130433 376.2642791304347 -29.60207858695652Q372.56043956521734 -32.303590434782606 363.58721999999995 -34.17460217391304L346.02261999999996 -37.68752217391304Q334.3192506521739 -40.15038456521739 328.8589510869565 -45.171569130434776Q323.3986515217391 -50.192753695652165 323.3986515217391 -58.84140999999999Q323.3986515217391 -70.31567586956521 332.114129673913 -76.70193532608695Q340.8296078260869 -83.08819478260868 356.6377478260869 -83.08819478260868Q370.89943934782605 -83.08819478260868 379.08034271739126 -77.47515956521738Q387.2612460869565 -71.86212434782608 390.1632234782608 -59.834191739130425H378.95624499999997V-59.91055956521738Q378.95624499999997 -62.39251391304347 377.1138711956521 -65.70496836956521Q375.2714973913043 -69.01742282608694 370.46032434782603 -71.46119326086955Q365.64915130434775 -73.90496369565216 356.6377478260869 -73.90496369565216Q346.27081543478255 -73.90496369565216 340.38094684782607 -70.16294021739128Q334.49107826086953 -66.42091673913042 334.49107826086953 -59.60508826086956Q334.49107826086953 -54.660271521739126 338.11854999999997 -51.90148380434782Q341.7460217391304 -49.14269608695651 350.4328619565217 -47.386236086956515L367.9974619565217 -44.00695978260869Q379.8535669565217 -41.56318934782608 385.3806883695652 -36.54200478260869Q390.90780978260864 -31.5208202173913 390.90780978260864 -22.853071956521735Q390.90780978260864 -11.397898043478259 382.0491419565217 -4.935270760869564Q373.1904741304347 1.5273565217391303 357.09595478260866 1.5273565217391303ZM430.29451608695643 0.0Q422.3713541304347 0.0 422.3713541304347 -7.923161956521738V-104.77665739130434H433.3110452173912V-8.705932173913043H460.49799130434775V0.0ZM402.8020986956521 -72.85490608695652V-81.56083826086956H460.49799130434775V-72.85490608695652Z","wordmark":{"width":847.08,"height":186.69,"stem":17.97,"bar":15.54,"cap":[1.46,171.44],"letters":{"L":[0,113.16],"I":[143.02,160.99],"Q":[201.25,384.7],"U":[420.01,559.63],"I2":[614.23,632.2],"D":[686.8000000000001,847.08]}}};
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+const pour = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3.2); };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const f2 = (n) => n.toFixed(2);
+const size = (svg) => [svg.clientWidth || 1600, svg.clientHeight || 900];
+// fit a box (cx, cy, w, h) inside the tile whatever its shape; returns units per pixel
+function fit(svg, cx, cy, w, h) {
+  const [W, H] = size(svg), s = Math.min(W / w, H / h), vw = W / s, vh = H / s;
+  svg.setAttribute("viewBox", `${f2(cx - vw / 2)} ${f2(cy - vh / 2)} ${f2(vw)} ${f2(vh)}`);
+  return 1 / s;
+}
+
+/* path parsing: any path → absolute cubic / line segments per contour */
+function parsePath(d) {
+  const toks = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g); let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0, lc = null;
+  const subs = []; let cur = null; const num = () => +toks[i++];
+  while (i < toks.length) {
+    if (/[a-zA-Z]/.test(toks[i])) cmd = toks[i++];
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    if (C === "Z") { if (cur && (Math.abs(x - sx) > .01 || Math.abs(y - sy) > .01)) cur.segs.push({ t: "L", p0: [x, y], p: [sx, sy] }); x = sx; y = sy; lc = null; continue; }
+    if (C === "M") { let nx = num(), ny = num(); if (rel) { nx += x; ny += y; } x = sx = nx; y = sy = ny; cur = { segs: [] }; subs.push(cur); cmd = rel ? "l" : "L"; lc = null; continue; }
+    if (C === "L" || C === "H" || C === "V") { let nx = x, ny = y; if (C === "L") { nx = num(); ny = num(); if (rel) { nx += x; ny += y; } } else if (C === "H") { nx = num() + (rel ? x : 0); } else { ny = num() + (rel ? y : 0); } cur.segs.push({ t: "L", p0: [x, y], p: [nx, ny] }); x = nx; y = ny; lc = null; continue; }
+    if (C === "C" || C === "S") {
+      let c1; if (C === "C") { c1 = [num(), num()]; if (rel) { c1[0] += x; c1[1] += y; } } else c1 = lc ? [2 * x - lc[0], 2 * y - lc[1]] : [x, y];
+      const c2 = [num(), num()], p = [num(), num()]; if (rel) { c2[0] += x; c2[1] += y; p[0] += x; p[1] += y; }
+      cur.segs.push({ t: "C", p0: [x, y], c1, c2, p }); x = p[0]; y = p[1]; lc = c2; continue;
+    }
+    i++;
+  }
+  return subs;
+}
+const elToD = (e) => {
+  const t = e.tagName.toLowerCase();
+  if (t === "path") return e.getAttribute("d");
+  if (t === "rect") { const x = +e.getAttribute("x"), y = +e.getAttribute("y"), w = +e.getAttribute("width"), h = +e.getAttribute("height"); return `M${x},${y}H${x + w}V${y + h}H${x}Z`; }
+  const p = e.getAttribute("points").trim().split(/[\s,]+/).map(Number); let d = "M" + p[0] + "," + p[1]; for (let k = 2; k < p.length; k += 2) d += "L" + p[k] + "," + p[k + 1]; return d + "Z";
+};
+const WEL = [...$("#wsrc").children].map(elToD); // L I Q U I D
+const segsToD = (subs, dx = 0) => subs.map((s) => "M" + f2(s.segs[0].p0[0] + dx) + "," + f2(s.segs[0].p0[1]) + s.segs.map((g) => g.t === "C" ? `C${f2(g.c1[0] + dx)},${f2(g.c1[1])} ${f2(g.c2[0] + dx)},${f2(g.c2[1])} ${f2(g.p[0] + dx)},${f2(g.p[1])}` : `L${f2(g.p[0] + dx)},${f2(g.p[1])}`).join("") + "Z").join("");
+function nodeMarks(subs, upp, size = 7) {
+  let sq = "", hl = "", dots = "";
+  const s = size * upp, r = 2.2 * upp;
+  for (const sub of subs) for (const g of sub.segs) {
+    const [x, y] = g.p0; sq += `M${f2(x - s / 2)},${f2(y - s / 2)}h${f2(s)}v${f2(s)}h${f2(-s)}Z`;
+    if (g.t === "C") for (const [a, b] of [[g.p0, g.c1], [g.p, g.c2]]) {
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5) continue;
+      hl += `M${f2(a[0])},${f2(a[1])}L${f2(b[0])},${f2(b[1])}`;
+      dots += `M${f2(b[0] - r)},${f2(b[1])}a${f2(r)},${f2(r)} 0 1,0 ${f2(2 * r)},0a${f2(r)},${f2(r)} 0 1,0 ${f2(-2 * r)},0`;
+    }
+  }
+  return { sq, hl, dots };
+}
+const HL = { fill: "none", "vector-effect": "non-scaling-stroke" };
+const line = (attrs, p) => el("path", { ...HL, ...attrs }, p);
+
+/* resampling, for morphs between drawings with different points */
+const tmpSvg = el("svg", { width: 0, height: 0, style: "position:absolute" }, document.body);
+function sample(d, N = 240) {
+  return d.split(/(?=M)/).map((sd) => {
+    const p = el("path", { d: sd }, tmpSvg), L = p.getTotalLength(), pts = [];
+    for (let k = 0; k < N; k++) { const q = p.getPointAtLength((k / N) * L); pts.push([q.x, q.y]); }
+    p.remove(); return pts;
+  });
+}
+const cen = (pts) => pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
+const area = (pts) => pts.reduce((a, p, i) => { const q = pts[(i + 1) % pts.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+function pairUp(A, B) {
+  return A.map((a) => {
+    const ca = cen(a); let best = null, bd = 1e9;
+    for (const b of B) { const cb = cen(b), dd = Math.hypot(ca[0] - cb[0], ca[1] - cb[1]) + Math.abs(Math.abs(area(a)) - Math.abs(area(b))) / 300; if (dd < bd) { bd = dd; best = b; } }
+    let b = best.slice(); if (Math.sign(area(a)) !== Math.sign(area(b))) b.reverse();
+    let off = 0, od = 1e12; for (let o = 0; o < b.length; o++) { let s = 0; for (let k = 0; k < a.length; k += 3) { const q = b[(k + o) % b.length]; s += (a[k][0] - q[0]) ** 2 + (a[k][1] - q[1]) ** 2; } if (s < od) { od = s; off = o; } }
+    return [a, b.map((_, k) => b[(k + off) % b.length])];
+  });
+}
+const morphD = (pairs, k) => pairs.map(([a, b]) => "M" + a.map((p, i) => f2(lerp(p[0], b[i][0], k)) + "," + f2(lerp(p[1], b[i][1], k))).join("L") + "Z").join("");
+
+/* scenes: each is a pure function of time */
+const SCENES = {}, live = [];
+const scene = (name, dur, setup) => (SCENES[name] = { dur, setup });
+function mount(svg) {
+  const def = SCENES[svg.dataset.scene]; if (!def) return null;
+  const inst = { svg, dur: def.dur, render: def.setup(svg), t0: performance.now(), on: false };
+  live.push(inst); return inst;
+}
+
+/* outlines: close-up camera across the wordmark */
+function outlineScene(svg, keys) {
+  const subs = WEL.map(parsePath).flat(), D = segsToD(subs);
+  const gg = el("g", { stroke: "#ffffff26" }, svg);
+  [1.46, 86.45, 171.44, 186.69].forEach((y) => line({ d: `M-3000,${y}H4000`, "stroke-dasharray": "2 5" }, gg));
+  const fill = el("path", { d: D, fill: "#fff", "fill-opacity": 0 }, svg);
+  line({ d: D, stroke: "#fff", "stroke-width": 1 }, svg);
+  const hl = line({ stroke: "#ffffff80", "stroke-width": 0.75 }, svg), dots = el("path", { fill: "#fff" }, svg);
+  const sq = el("path", { fill: "#050608", stroke: "#fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
+  const T = keys[keys.length - 1][0];
+  return (t) => {
+    t = t % T; let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+    const [ta, xa, ya, wa] = keys[i], [tb, xb, yb, wb] = keys[i + 1];
+    const k = ease((t - ta) / (tb - ta)), cx = lerp(xa, xb, k), cy = lerp(ya, yb, k), w = Math.exp(lerp(Math.log(wa), Math.log(wb), k));
+    const [W, H] = size(svg), h = w * H / W, upp = w / W;
+    svg.setAttribute("viewBox", `${f2(cx - w / 2)} ${f2(cy - h / 2)} ${f2(w)} ${f2(h)}`);
+    const m = nodeMarks(subs, upp, 7); sq.setAttribute("d", m.sq); hl.setAttribute("d", m.hl); dots.setAttribute("d", m.dots);
+    const near = clamp((480 - w) / 320);
+    [sq, hl, dots].forEach((e) => e.setAttribute("opacity", f2(0.2 + 0.8 * near)));
+    fill.setAttribute("fill-opacity", f2(0.07 * (1 - near)));
+  };
+}
+scene("outline", 38, (svg) => outlineScene(svg, [[0, 372, 168, 70], [4, 300, 131, 90], [7.5, 246, 141, 64], [11, 290.5, 92, 260], [15, 423.5, 92, 1100], [19, 489, 150, 100], [22.5, 560, 40, 90], [26, 760, 20, 120], [30, 835, 90, 110], [34, 423.5, 92, 1100], [38, 372, 168, 70]]));
+scene("outline2", 24, (svg) => outlineScene(svg, [[0, 262, 140, 60], [4, 225, 100, 150], [8, 378, 182, 56], [12, 440, 150, 130], [16, 690, 168, 50], [20, 840, 86, 70], [24, 262, 140, 60]]));
+
+/* old and new Q, morphing, with their points */
+scene("refineq", 10, (svg) => {
+  const oldS = parsePath(GEO.old.q), newS = parsePath(GEO.q), pairs = pairUp(sample(GEO.old.q), sample(GEO.q));
+  const shape = el("path", { "fill-opacity": 0.06, "fill-rule": "evenodd" }, svg);
+  const ghost = line({ d: GEO.old.q, stroke: "#8a8f96", "stroke-dasharray": "3 3", "stroke-width": 1 }, svg);
+  const ln = line({ "stroke-width": 1.25 }, svg), hl = line({ "stroke-width": 0.75 }, svg), dots = el("path", {}, svg);
+  const sq = el("path", { fill: "#fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
+  return (t) => {
+    const upp = fit(svg, 292, 93, 250, 240);
+    const k = t < 2.5 ? 0 : t < 4 ? ease(seg(t, 2.5, 4)) : t < 7.5 ? 1 : t < 9 ? 1 - ease(seg(t, 7.5, 9)) : 0;
+    const st = t < 2.5 || t >= 9 ? oldS : t >= 4 && t < 7.5 ? newS : null, col = k > .5 ? "#004fff" : "#6b7078";
+    if (st) { ln.setAttribute("d", segsToD(st)); const m = nodeMarks(st, upp, 6); sq.setAttribute("d", m.sq); hl.setAttribute("d", m.hl); dots.setAttribute("d", m.dots); shape.setAttribute("d", st === newS ? GEO.q : GEO.old.q); }
+    else { const d = morphD(pairs, k); ln.setAttribute("d", d); shape.setAttribute("d", d); sq.setAttribute("d", ""); hl.setAttribute("d", ""); dots.setAttribute("d", ""); }
+    shape.setAttribute("fill", col); ln.setAttribute("stroke", col); hl.setAttribute("stroke", col); dots.setAttribute("fill", col); sq.setAttribute("stroke", col);
+    ghost.setAttribute("opacity", st === newS ? 0.9 : 0);
+  };
+});
+
+/* wordmark: spacing and stems corrected */
+scene("refineword", 10, (svg) => {
+  const word = el("g", { fill: "#071019" }, svg);
+  el("path", { d: WEL[0] + WEL[1] }, word);
+  const qPairs = pairUp(sample(GEO.old.q), sample(GEO.q)), uPairs = pairUp(sample(GEO.old.u, 220), sample(WEL[3], 220));
+  const qP = el("path", { "fill-rule": "evenodd" }, word), uP = el("path", { "fill-rule": "evenodd" }, word);
+  const iP = el("rect", { y: 1.46, width: 17.97, height: 169.98 }, word);
+  const dSubs = parsePath(WEL[5]), dP = el("path", { "fill-rule": "evenodd" }, word);
+  const gO = [[160.99, 201.3], [379.78, 418.63], [558.25, 612.4], [630.37, 685.72]], gN = [[160.99, 201.25], [379.75, 420.01], [559.63, 614.23], [632.2, 686.8]];
+  const G = gO.map(() => [line({ "stroke-width": 1 }, svg), el("rect", { y: 202, height: 16 }, svg)]);
+  const stL = [line({ "stroke-width": 1 }, svg), line({ "stroke-width": 1 }, svg)];
+  return (t) => {
+    fit(svg, 423.5, 100, 1000, 320);
+    const k = t < 2.5 ? 0 : t < 4.5 ? ease(seg(t, 2.5, 4.5)) : t < 7.5 ? 1 : t < 9.5 ? 1 - ease(seg(t, 7.5, 9.5)) : 0, col = k > .5 ? "#004fff" : "#ff5a36";
+    qP.setAttribute("d", morphD(qPairs, k)); uP.setAttribute("d", morphD(uPairs, k));
+    iP.setAttribute("x", f2(612.4 + 1.83 * k)); dP.setAttribute("d", segsToD(dSubs, -1.08 * (1 - k)));
+    G.forEach(([l, r], i) => {
+      const a = lerp(gO[i][0], gN[i][0], k), b = lerp(gO[i][1], gN[i][1], k);
+      l.setAttribute("d", `M${f2(a)},-30V230M${f2(b)},-30V230`); l.setAttribute("stroke", col); l.setAttribute("stroke-dasharray", "3 4");
+      r.setAttribute("x", f2(a)); r.setAttribute("width", f2(b - a)); r.setAttribute("fill", col);
+    });
+    const ux = 418.63 + 1.38 * k, rs = lerp(17.48, 17.97, k), rx = ux + 139.62 - rs;
+    [[ux, 17.97], [rx, rs]].forEach(([x, w], i) => { stL[i].setAttribute("d", `M${f2(x)},-22V-6M${f2(x + w)},-22V-6M${f2(x)},-14H${f2(x + w)}`); stL[i].setAttribute("stroke", col); });
+  };
+});
+
+/* construction of the Q */
+scene("construct", 12, (svg) => {
+  const C = GEO.construction, [cx, cy, rx, ry] = C.outer, [, , irx, iry] = C.inner, [ox, oy] = C.sweepCentre, R = C.sweepRadius;
+  const g = el("g", {}, svg);
+  const dash = (e) => { e.setAttribute("pathLength", 1); e.setAttribute("stroke-dasharray", "1 1"); return e; };
+  const guides = [[-600, 0, 1200, 0], [-600, 86.45, 1200, 86.45], [-600, 172.9, 1200, 172.9], [-600, 186.69, 1200, 186.69], [290.5, -500, 290.5, 700], [201.25, -500, 201.25, 700], [379.75, -500, 379.75, 700]]
+    .map(([x1, y1, x2, y2]) => dash(line({ d: `M${x1},${y1}L${x2},${y2}`, stroke: "#ffffff30", "stroke-width": 1 }, g)));
+  const lvl = el("path", {}, el("clipPath", { id: "lvl" }, el("defs", {}, svg)));
+  const fill = el("path", { d: GEO.q, fill: "#004fff", "clip-path": "url(#lvl)" }, g);
+  const outer = dash(el("ellipse", { cx, cy, rx, ry, ...HL, stroke: "#fff", "stroke-width": 1 }, g));
+  const inner = dash(el("ellipse", { cx, cy, rx: irx, ry: iry, ...HL, stroke: "#fff", "stroke-width": 1 }, g));
+  const circ = dash(el("circle", { cx: ox, cy: oy, r: R, ...HL, stroke: "#ffffff55", "stroke-width": 1 }, g));
+  const a0 = C.sweepFrom, a1 = C.sweepTo, P = (r, a) => [ox + r * Math.cos(a), oy + r * Math.sin(a)];
+  let arcD = ""; for (let i = 0; i <= 60; i++) { const [x, y] = P(R, a0 + (a1 - a0) * i / 60); arcD += (i ? "L" : "M") + f2(x) + "," + f2(y); }
+  const arc = dash(line({ d: arcD, stroke: "#fff", "stroke-width": 1.5 }, g));
+  const top = P(R, -Math.PI / 2);
+  const rad = dash(line({ d: `M${f2(ox)},${f2(oy)}L${f2(top[0])},${f2(top[1])}`, stroke: "#ffffff70", "stroke-width": 1 }, g));
+  const oDot = el("rect", { x: ox - 1.4, y: oy - 1.4, width: 2.8, height: 2.8, fill: "#fff" }, g);
+  const ticks = []; for (let i = 0; i <= 12; i++) { const u = 0.03 + 0.94 * i / 12, a = a0 + (a1 - a0) * u, s = clamp((u - .42) / (.97 - .42)), w = lerp(10, 21.5, s * s * (3 - 2 * s)); const [x1, y1] = P(R - w / 2, a), [x2, y2] = P(R + w / 2, a); ticks.push(line({ d: `M${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}`, stroke: "#6ea2ff", "stroke-width": 1.5 }, g)); }
+  const nodes = el("path", { fill: "#050608", stroke: "#fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, g);
+  const qSubs = parsePath(GEO.q);
+  return (t) => {
+    const z = lerp(1.08, 1, ease(t / 12)), upp = fit(svg, 292, 96, 300 * z, 250 * z);
+    const out = 1 - seg(t, 11.3, 12), fadeC = 1 - seg(t, 8.8, 9.8);
+    guides.forEach((e, i) => { e.setAttribute("stroke-dashoffset", f2(1 - pour(seg(t, .1 + i * .12, 1.3 + i * .12)))); e.setAttribute("opacity", f2(out)); });
+    outer.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 1.4, 2.8)))); inner.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 2.8, 4.2))));
+    circ.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 4.2, 5.4)))); rad.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 4.6, 5.4)))); arc.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 4.8, 5.8))));
+    [outer, inner, arc, circ, rad].forEach((e) => e.setAttribute("opacity", f2(fadeC * out)));
+    oDot.setAttribute("opacity", f2(seg(t, 4.2, 4.6) * fadeC * out));
+    ticks.forEach((e, i) => e.setAttribute("opacity", f2(pour(seg(t, 5.8 + i * .07, 6.2 + i * .07)) * fadeC * out)));
+    const lv = lerp(196, -6, ease(seg(t, 7.2, 9.4))), amp = 3.2 * (1 - seg(t, 7.2, 9.8)); let wv = `M100,${f2(lv)}`; for (let x = 100; x <= 480; x += 8) wv += `L${x},${f2(lv + amp * Math.sin(x / 14 + t * 5))}`;
+    lvl.setAttribute("d", wv + "L480,320L100,320Z"); fill.setAttribute("opacity", f2(out));
+    const m = nodeMarks(qSubs, upp, 6); nodes.setAttribute("d", m.sq); nodes.setAttribute("opacity", f2(seg(t, 9.6, 10.1) * out));
+  };
+});
+
+/* wordmark outlines draw letter by letter, then fill */
+scene("reveal", 7, (svg) => {
+  const L = WEL.map((d) => [el("path", { d, fill: "#fff", "fill-opacity": 0 }, svg), line({ d, stroke: "#fff", "stroke-width": 1.25, pathLength: 1, "stroke-dasharray": "1 1" }, svg)]);
+  return (t) => {
+    fit(svg, 423.5, 93, 1300, 520);
+    const out = 1 - seg(t, 6.3, 7);
+    L.forEach(([f, s], i) => {
+      s.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, .2 + i * .18, 1.9 + i * .18))));
+      f.setAttribute("fill-opacity", f2(pour(seg(t, 2.6 + i * .07, 3.4 + i * .07)) * out));
+      s.setAttribute("opacity", f2((1 - seg(t, 3.4, 4.2)) * out));
+    });
+  };
+});
+
+/* the ring repeated outward */
+scene("ripple", 6, (svg) => {
+  const N = 8, rings = []; for (let i = 0; i < N; i++) rings.push(el("ellipse", { cx: 290.5, cy: 86.45, ...HL, stroke: "#fff", "stroke-width": 1, "stroke-dasharray": "3 5" }, svg));
+  el("path", { d: GEO.q, fill: "#fff" }, svg);
+  return (t) => {
+    fit(svg, 292, 93, 520, 520);
+    rings.forEach((r, i) => { const u = (t / 6 + i / N) % 1, k = 1.12 + u * 5; r.setAttribute("rx", f2(89.25 * k)); r.setAttribute("ry", f2(86.45 * k)); r.setAttribute("opacity", f2(Math.sin(Math.PI * u) * .85)); });
+  };
+});
+
+/* the Q fills to a level and empties */
+scene("level", 6, (svg) => {
+  const lv = el("path", {}, el("clipPath", { id: "lvl2" }, el("defs", {}, svg)));
+  line({ d: GEO.q, stroke: "#ffffff70", "stroke-width": 1 }, svg);
+  el("path", { d: GEO.q, fill: "#004fff", "clip-path": "url(#lvl2)" }, svg);
+  const ln = line({ stroke: "#fff", "stroke-width": 1 }, svg);
+  return (t) => {
+    fit(svg, 292, 93, 250, 240);
+    const k = ease(seg(t, .4, 3.4)) * (1 - ease(seg(t, 4.6, 5.8))), y = lerp(192, -4, k), a = 2.6 * (1 - k * .6);
+    let d = `M150,${f2(y)}`; for (let x = 150; x <= 440; x += 6) d += `L${x},${f2(y + a * Math.sin(x / 16 + t * 3))}`;
+    lv.setAttribute("d", d + "L440,260L150,260Z"); ln.setAttribute("d", d);
+  };
+});
+
+/* the outline traced, each anchor marked as it is reached */
+scene("nodes", 8, (svg) => {
+  const subs = parsePath(GEO.q), D = segsToD(subs);
+  line({ d: D, stroke: "#07101926", "stroke-width": 1 }, svg);
+  const draw = line({ d: D, stroke: "#004fff", "stroke-width": 1.5, pathLength: 1, "stroke-dasharray": "1 1" }, svg);
+  const hl = line({ stroke: "#004fff80", "stroke-width": .75 }, svg), dots = el("path", { fill: "#004fff" }, svg);
+  const sq = el("path", { fill: "#fff", stroke: "#004fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
+  const all = subs.flatMap((s) => s.segs);
+  const p = el("path", { d: D }, tmpSvg), L = p.getTotalLength(); p.remove();
+  const at = []; let acc = 0; for (const s of subs) for (const g of s.segs) { const q = el("path", { d: segsToD([{ segs: [g] }]).replace(/Z$/, "") }, tmpSvg); at.push(acc / L); acc += q.getTotalLength(); q.remove(); }
+  return (t) => {
+    const upp = fit(svg, 292, 93, 250, 240), k = ease(seg(t, .3, 6)), out = 1 - seg(t, 7.2, 8);
+    draw.setAttribute("stroke-dashoffset", f2(1 - k)); draw.setAttribute("opacity", f2(out));
+    const m = nodeMarks([{ segs: all.filter((_, i) => at[i] <= k + .002) }], upp, 6);
+    sq.setAttribute("d", m.sq); hl.setAttribute("d", m.hl); dots.setAttribute("d", m.dots);
+    [sq, hl, dots].forEach((e) => e.setAttribute("opacity", f2(out)));
+  };
+});
+
+/* extreme crop of the tail, drifting slowly */
+scene("crop", 16, (svg) => {
+  el("path", { d: GEO.q, fill: "#004fff" }, svg);
+  return (t) => { const u = (1 - Math.cos(t / 16 * Math.PI * 2)) / 2; fit(svg, lerp(352, 330, u), lerp(160, 138, u), 70, 90); };
+});
+
+/* Q neon build: arc → circle → nested Qs twist and extrude → dot → points → traced → grainy gradient fill */
+scene("qneon", 12, (svg) => {
+  const defs = el("defs", {}, svg);
+  defs.innerHTML = `
+  <filter id="qnGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="a"/><feMergeNode in="a"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="qnSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+  <linearGradient id="qnStroke" gradientUnits="userSpaceOnUse" x1="-110" y1="-110" x2="110" y2="110"><stop offset="0" stop-color="#8fe0ff"/><stop offset=".45" stop-color="#3d8bff"/><stop offset="1" stop-color="#0a4dff"/></linearGradient>
+  <radialGradient id="qnHaze" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="120"><stop offset="0" stop-color="#2a5cff" stop-opacity=".22"/><stop offset="1" stop-color="#2a5cff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="qnA" gradientUnits="userSpaceOnUse" r="120"><stop offset="0" stop-color="#a8e6ff"/><stop offset=".55" stop-color="#5aa8ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa8ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="qnB" gradientUnits="userSpaceOnUse" r="130"><stop offset="0" stop-color="#0016a8"/><stop offset="1" stop-color="#0016a8" stop-opacity="0"/></radialGradient>
+  <filter id="qnGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.62" result="w"/><feComposite in="w" in2="SourceGraphic" operator="in"/></filter>`;
+  // the Q in local coordinates: origin at the centre of the ring
+  const CX = 290.5, CY = 86.45;
+  const loc = parsePath(GEO.q).map((s) => ({ segs: s.segs.map((g) => { const m = (p) => [p[0] - CX, p[1] - CY]; return g.t === "C" ? { t: "C", p0: m(g.p0), c1: m(g.c1), c2: m(g.c2), p: m(g.p) } : { t: "L", p0: m(g.p0), p: m(g.p) }; }) }));
+  const QD = segsToD(loc), QB = [-89.25, -86.45, 94.2, 100.24];
+  const anchors = loc.flatMap((s) => s.segs.map((g) => g.p0)).sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
+  const ND = anchors.length;
+
+  const guides = el("g", { stroke: "#ffffff38", "stroke-dasharray": "2 4" }, svg);
+  const gl = [0, 1, 2, 3].map(() => line({ "stroke-width": 1 }, guides));
+  const tags = [0, 1, 2, 3].map(() => { const g = el("g", {}, svg); return { g, r: el("rect", { fill: "#000", stroke: "#ffffff66", "vector-effect": "non-scaling-stroke", "stroke-width": 1 }, g), tx: el("text", { fill: "#ffffffb0", "text-anchor": "middle", style: "font-family:ui-monospace,Menlo,monospace" }, g) }; });
+
+  const haze = el("ellipse", { cx: 0, cy: 0, fill: "url(#qnHaze)" }, svg);
+  const glow = el("g", { filter: "url(#qnGlow)" }, svg);
+  const ring = el("ellipse", { cx: 0, cy: 0, rx: 89.25, ry: 86.45, ...HL, stroke: "url(#qnStroke)", "stroke-width": 1.6, pathLength: 1, "stroke-dasharray": "1 1" }, glow);
+  const copies = Array.from({ length: 7 }, () => el("path", { d: QD, fill: "url(#qnStroke)", "fill-opacity": 0, stroke: "url(#qnStroke)", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }, glow));
+  const dotRing = el("circle", { cx: 0, cy: 0, ...HL, stroke: "#5aa8ff", "stroke-width": 1.2 }, glow), dot = el("circle", { cx: 0, cy: 0, fill: "#fff" }, glow);
+  const trace = line({ d: QD, stroke: "url(#qnStroke)", "stroke-width": 1.6, pathLength: 1, "stroke-dasharray": "1 1" }, glow);
+  const dots = Array.from({ length: ND }, () => el("rect", { fill: "#fff" }, svg));
+
+  const fin = el("g", {}, svg);
+  const halo = el("path", { d: QD, fill: "#0a4dff", filter: "url(#qnSoft)" }, fin);
+  el("path", { d: QD, fill: "#004fff" }, fin);
+  const bA = el("path", { d: QD, fill: "url(#qnA)" }, fin), bB = el("path", { d: QD, fill: "url(#qnB)" }, fin);
+  const gA = $("#qnA"), gB = $("#qnB");
+  el("path", { d: QD, fill: "#fff", filter: "url(#qnGrain)", opacity: .35 }, fin);
+
+  return (t) => {
+    const upp = fit(svg, 0, 4, 430, 430), out = 1 - seg(t, 11.5, 12);
+    const boxes = [];
+    // 1 · arc draws, circle grows
+    const cs = t < 1.2 ? lerp(.42, .55, ease(seg(t, 0, 1.2))) : lerp(.55, 1.3, ease(seg(t, 1.2, 2.2))), cop = 1 - seg(t, 2.2, 2.7);
+    ring.setAttribute("transform", `scale(${f2(cs)})`); ring.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, .1, 1.2)))); ring.setAttribute("opacity", f2(cop));
+    haze.setAttribute("rx", f2(110 * cs)); haze.setAttribute("ry", f2(110 * cs)); haze.setAttribute("opacity", f2(cop * seg(t, .3, 1.2)));
+    if (cop > .3) { const a = seg(t, .1, 1.2); boxes.push([-89.25 * cs, -86.45 * cs * (a > .5 ? 1 : .4), 89.25 * cs * (a > .6 ? 1 : .3), 86.45 * cs]); }
+    // 2 · nested Qs appear, twist, extrude, collapse
+    const tw = Math.sin(Math.PI * seg(t, 3.4, 4.9)), ex = ease(seg(t, 4.9, 5.6)) * (1 - ease(seg(t, 6.0, 6.6))), col = 1 - ease(seg(t, 6.3, 7.0));
+    copies.forEach((c, i) => {
+      const ap = pour(seg(t, 2.2 + i * .16, 3.0 + i * .16)), s = Math.max(.001, (1 - i * .13) * ap * col), r = i * 11 * tw, ox = ex * (-70 + i * 30);
+      c.setAttribute("transform", `translate(${f2(ox)} 0) rotate(${f2(r)}) scale(${f2(s)})`);
+      c.setAttribute("fill-opacity", f2(ex * .12)); c.setAttribute("opacity", f2(ap > .01 && col > .01 ? 1 : 0));
+      if (ap > .2 && col > .05) boxes.push([ox + QB[0] * s, QB[1] * s, ox + QB[2] * s, QB[3] * s]);
+    });
+    // 3 · a dot, then a ring of points that become the anchors, then the outline
+    const dop = seg(t, 6.8, 7.0) * (1 - seg(t, 7.5, 7.8));
+    dotRing.setAttribute("r", f2(lerp(4, 9, pour(seg(t, 6.8, 7.3))) )); dotRing.setAttribute("opacity", f2(dop)); dot.setAttribute("r", f2(2.2 * upp)); dot.setAttribute("opacity", f2(dop));
+    if (dop > .3) boxes.push([-22, -22, 22, 22]);
+    const rk = pour(seg(t, 7.5, 8.3)), mk = ease(seg(t, 8.4, 9.3)), dvis = seg(t, 7.5, 7.6) * (1 - seg(t, 10.3, 10.9)), sz = 5 * upp;
+    dots.forEach((d, i) => {
+      const a = -Math.PI + (i / ND) * Math.PI * 2, rx = 89.25 * rk, ry = 86.45 * rk;
+      const x = lerp(rx * Math.cos(a), anchors[i][0], mk), y = lerp(ry * Math.sin(a), anchors[i][1], mk);
+      d.setAttribute("x", f2(x - sz / 2)); d.setAttribute("y", f2(y - sz / 2)); d.setAttribute("width", f2(sz)); d.setAttribute("height", f2(sz)); d.setAttribute("opacity", f2(dvis));
+    });
+    if (dvis > .3) boxes.push(mk > .5 ? QB.slice() : [-89.25 * rk, -86.45 * rk, 89.25 * rk, 86.45 * rk]);
+    trace.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 9.0, 10.0)))); trace.setAttribute("opacity", f2(seg(t, 9.0, 9.1) * (1 - seg(t, 10.4, 11))));
+    // 4 · the fill: moving gradient, grain, glow
+    const fo = pour(seg(t, 9.8, 10.6)) * out;
+    fin.setAttribute("opacity", f2(fo)); fin.setAttribute("transform", `scale(${f2(lerp(.97, 1, pour(seg(t, 9.8, 11))))})`);
+    halo.setAttribute("opacity", f2(.55 * fo));
+    gA.setAttribute("cx", f2(55 * Math.cos(t * 1.1))); gA.setAttribute("cy", f2(-40 + 45 * Math.sin(t * 1.4)));
+    gB.setAttribute("cx", f2(-60 * Math.cos(t * .8 + 1))); gB.setAttribute("cy", f2(60 + 30 * Math.sin(t * 1.2)));
+    if (fo > .3) boxes.push(QB.slice());
+    // bounding box, guides and coordinate tags
+    let bx = boxes.length ? boxes.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]) : null;
+    const gop = bx ? out * seg(t, .2, .5) : 0, pad = 14;
+    if (bx) bx = [bx[0] - pad, bx[1] - pad, bx[2] + pad, bx[3] + pad];
+    if (bx) {
+      gl[0].setAttribute("d", `M${f2(bx[0])},-3000V3000`); gl[1].setAttribute("d", `M${f2(bx[2])},-3000V3000`); gl[2].setAttribute("d", `M-3000,${f2(bx[1])}H3000`); gl[3].setAttribute("d", `M-3000,${f2(bx[3])}H3000`);
+      [[bx[0], bx[1]], [bx[2], bx[1]], [bx[0], bx[3]], [bx[2], bx[3]]].forEach(([x, y], i) => {
+        const s = `(${Math.round(x * 2)}, ${Math.round(-y * 2)})`, fs = 9 * upp, w = (s.length * 5.6 + 10) * upp, h = 15 * upp;
+        tags[i].tx.textContent = s; tags[i].tx.setAttribute("x", f2(x)); tags[i].tx.setAttribute("y", f2(y + 3.2 * upp)); tags[i].tx.setAttribute("font-size", f2(fs));
+        tags[i].r.setAttribute("x", f2(x - w / 2)); tags[i].r.setAttribute("y", f2(y - h / 2)); tags[i].r.setAttribute("width", f2(w)); tags[i].r.setAttribute("height", f2(h)); tags[i].r.setAttribute("rx", f2(3 * upp));
+      });
+    }
+    guides.setAttribute("opacity", f2(gop)); tags.forEach((g) => g.g.setAttribute("opacity", f2(gop)));
+  };
+});
+
+/* run */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const params = new URLSearchParams(location.search), only = window.SCENE_ONLY || params.get("scene");
+if (only) {
+  // single animation fills the window: plays live, or with ?rec is driven frame by frame through window.__seek(t)
+  document.body.classList.add("rec");
+  const svg = document.querySelector(`[data-scene="${only}"]`); svg.closest(".t").classList.add("on");
+  const inst = mount(svg); window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0);
+  if (!params.has("rec")) { const t0 = performance.now(), loop = (now) => { inst.render(reduce ? inst.dur * .75 : ((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+} else {
+  document.querySelectorAll("svg.scn").forEach(mount);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const i = live.find((x) => x.svg === e.target); if (i) i.on = e.isIntersecting; }), { rootMargin: "120px" });
+  live.forEach((i) => { io.observe(i.svg); i.render(reduce ? i.dur * .75 : 0); });
+  const tick = (now) => { if (!reduce) for (const i of live) if (i.on) i.render(((now - i.t0) / 1000) % i.dur); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

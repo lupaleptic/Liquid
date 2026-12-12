@@ -60,3 +60,21 @@ const site = readFileSync(siteSrc, "utf8")
 writeFileSync(join(here, "..", "site", "index.html"), site.replaceAll("{{BOOK}}", "https://claude.ai/artifact/VBhzpf9U6Vubz6kbvWFztn"));
 writeFileSync(join(here, "..", "index.html"), site.replaceAll("{{BOOK}}", "brandbook/"));
 console.log(`site/index.html · ${(site.length / 1024).toFixed(0)} KB`);
+
+// every animation on the logo page as its own self-contained web file: anim/liquid-<scene>.html
+// (fills its window or iframe and loops; add ?rec to drive it frame by frame through window.__seek)
+import { mkdirSync, rmSync } from "node:fs";
+const animDir = join(here, "..", "anim");
+rmSync(animDir, { recursive: true, force: true }); mkdirSync(animDir, { recursive: true });
+const built = site.replaceAll("{{BOOK}}", "");
+const scenes = [...built.matchAll(/data-scene="(\w+)"/g)].map((m) => m[1]);
+const NAMES = { outline: "outlines-close-up", outline2: "outlines-pan", construct: "q-construction", refineq: "q-before-after", level: "q-level", nodes: "q-points", ripple: "q-ripple", reveal: "wordmark-reveal", crop: "q-tail-crop", refineword: "wordmark-spacing", qneon: "q-neon-build" };
+for (const sc of scenes) {
+  const page = built
+    .replace(/<link rel="icon"[^>]*>/, "")
+    .replace(/<div class="t[^"]*"[^>]*><img[^>]*><\/div>\n?/g, "")
+    .replace("<title>Liquid</title>", `<title>Liquid · ${NAMES[sc] || sc}</title>`)
+    .replace("<script>\nconst GEO", `<script>window.SCENE_ONLY = "${sc}";</script>\n<script>\nconst GEO`);
+  writeFileSync(join(animDir, `liquid-${NAMES[sc] || sc}.html`), page);
+}
+console.log(`anim/ · ${scenes.length} standalone animations`);

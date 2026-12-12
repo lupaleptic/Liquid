@@ -27,6 +27,8 @@ body.rec .t.on{position:fixed;inset:0;aspect-ratio:auto;height:100%}
 <main class="grid">
   <div class="t first bk"><svg class="scn" data-scene="outline"></svg></div>
 
+  <div class="t" style="background:#000"><svg class="scn" data-scene="qneon"></svg></div>
+
   <div class="t h bl"><img src="brand/logo/svg/liquid-q-mark-white.svg" alt="" style="width:38%"></div>
   <div class="t h st"><img src="brand/logo/svg/liquid-wordmark-ink.svg" alt="" style="width:62%"></div>
 
@@ -316,14 +318,103 @@ scene("crop", 16, (svg) => {
   return (t) => { const u = (1 - Math.cos(t / 16 * Math.PI * 2)) / 2; fit(svg, lerp(352, 330, u), lerp(160, 138, u), 70, 90); };
 });
 
+/* Q neon build: arc → circle → nested Qs twist and extrude → dot → points → traced → grainy gradient fill */
+scene("qneon", 12, (svg) => {
+  const defs = el("defs", {}, svg);
+  defs.innerHTML = `
+  <filter id="qnGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="a"/><feMergeNode in="a"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="qnSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+  <linearGradient id="qnStroke" gradientUnits="userSpaceOnUse" x1="-110" y1="-110" x2="110" y2="110"><stop offset="0" stop-color="#8fe0ff"/><stop offset=".45" stop-color="#3d8bff"/><stop offset="1" stop-color="#0a4dff"/></linearGradient>
+  <radialGradient id="qnHaze" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="120"><stop offset="0" stop-color="#2a5cff" stop-opacity=".22"/><stop offset="1" stop-color="#2a5cff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="qnA" gradientUnits="userSpaceOnUse" r="120"><stop offset="0" stop-color="#a8e6ff"/><stop offset=".55" stop-color="#5aa8ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa8ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="qnB" gradientUnits="userSpaceOnUse" r="130"><stop offset="0" stop-color="#0016a8"/><stop offset="1" stop-color="#0016a8" stop-opacity="0"/></radialGradient>
+  <filter id="qnGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.62" result="w"/><feComposite in="w" in2="SourceGraphic" operator="in"/></filter>`;
+  // the Q in local coordinates: origin at the centre of the ring
+  const CX = 290.5, CY = 86.45;
+  const loc = parsePath(GEO.q).map((s) => ({ segs: s.segs.map((g) => { const m = (p) => [p[0] - CX, p[1] - CY]; return g.t === "C" ? { t: "C", p0: m(g.p0), c1: m(g.c1), c2: m(g.c2), p: m(g.p) } : { t: "L", p0: m(g.p0), p: m(g.p) }; }) }));
+  const QD = segsToD(loc), QB = [-89.25, -86.45, 94.2, 100.24];
+  const anchors = loc.flatMap((s) => s.segs.map((g) => g.p0)).sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
+  const ND = anchors.length;
+
+  const guides = el("g", { stroke: "#ffffff38", "stroke-dasharray": "2 4" }, svg);
+  const gl = [0, 1, 2, 3].map(() => line({ "stroke-width": 1 }, guides));
+  const tags = [0, 1, 2, 3].map(() => { const g = el("g", {}, svg); return { g, r: el("rect", { fill: "#000", stroke: "#ffffff66", "vector-effect": "non-scaling-stroke", "stroke-width": 1 }, g), tx: el("text", { fill: "#ffffffb0", "text-anchor": "middle", style: "font-family:ui-monospace,Menlo,monospace" }, g) }; });
+
+  const haze = el("ellipse", { cx: 0, cy: 0, fill: "url(#qnHaze)" }, svg);
+  const glow = el("g", { filter: "url(#qnGlow)" }, svg);
+  const ring = el("ellipse", { cx: 0, cy: 0, rx: 89.25, ry: 86.45, ...HL, stroke: "url(#qnStroke)", "stroke-width": 1.6, pathLength: 1, "stroke-dasharray": "1 1" }, glow);
+  const copies = Array.from({ length: 7 }, () => el("path", { d: QD, fill: "url(#qnStroke)", "fill-opacity": 0, stroke: "url(#qnStroke)", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }, glow));
+  const dotRing = el("circle", { cx: 0, cy: 0, ...HL, stroke: "#5aa8ff", "stroke-width": 1.2 }, glow), dot = el("circle", { cx: 0, cy: 0, fill: "#fff" }, glow);
+  const trace = line({ d: QD, stroke: "url(#qnStroke)", "stroke-width": 1.6, pathLength: 1, "stroke-dasharray": "1 1" }, glow);
+  const dots = Array.from({ length: ND }, () => el("rect", { fill: "#fff" }, svg));
+
+  const fin = el("g", {}, svg);
+  const halo = el("path", { d: QD, fill: "#0a4dff", filter: "url(#qnSoft)" }, fin);
+  el("path", { d: QD, fill: "#004fff" }, fin);
+  const bA = el("path", { d: QD, fill: "url(#qnA)" }, fin), bB = el("path", { d: QD, fill: "url(#qnB)" }, fin);
+  const gA = $("#qnA"), gB = $("#qnB");
+  el("path", { d: QD, fill: "#fff", filter: "url(#qnGrain)", opacity: .35 }, fin);
+
+  return (t) => {
+    const upp = fit(svg, 0, 4, 430, 430), out = 1 - seg(t, 11.5, 12);
+    const boxes = [];
+    // 1 · arc draws, circle grows
+    const cs = t < 1.2 ? lerp(.42, .55, ease(seg(t, 0, 1.2))) : lerp(.55, 1.3, ease(seg(t, 1.2, 2.2))), cop = 1 - seg(t, 2.2, 2.7);
+    ring.setAttribute("transform", `scale(${f2(cs)})`); ring.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, .1, 1.2)))); ring.setAttribute("opacity", f2(cop));
+    haze.setAttribute("rx", f2(110 * cs)); haze.setAttribute("ry", f2(110 * cs)); haze.setAttribute("opacity", f2(cop * seg(t, .3, 1.2)));
+    if (cop > .3) { const a = seg(t, .1, 1.2); boxes.push([-89.25 * cs, -86.45 * cs * (a > .5 ? 1 : .4), 89.25 * cs * (a > .6 ? 1 : .3), 86.45 * cs]); }
+    // 2 · nested Qs appear, twist, extrude, collapse
+    const tw = Math.sin(Math.PI * seg(t, 3.4, 4.9)), ex = ease(seg(t, 4.9, 5.6)) * (1 - ease(seg(t, 6.0, 6.6))), col = 1 - ease(seg(t, 6.3, 7.0));
+    copies.forEach((c, i) => {
+      const ap = pour(seg(t, 2.2 + i * .16, 3.0 + i * .16)), s = Math.max(.001, (1 - i * .13) * ap * col), r = i * 11 * tw, ox = ex * (-70 + i * 30);
+      c.setAttribute("transform", `translate(${f2(ox)} 0) rotate(${f2(r)}) scale(${f2(s)})`);
+      c.setAttribute("fill-opacity", f2(ex * .12)); c.setAttribute("opacity", f2(ap > .01 && col > .01 ? 1 : 0));
+      if (ap > .2 && col > .05) boxes.push([ox + QB[0] * s, QB[1] * s, ox + QB[2] * s, QB[3] * s]);
+    });
+    // 3 · a dot, then a ring of points that become the anchors, then the outline
+    const dop = seg(t, 6.8, 7.0) * (1 - seg(t, 7.5, 7.8));
+    dotRing.setAttribute("r", f2(lerp(4, 9, pour(seg(t, 6.8, 7.3))) )); dotRing.setAttribute("opacity", f2(dop)); dot.setAttribute("r", f2(2.2 * upp)); dot.setAttribute("opacity", f2(dop));
+    if (dop > .3) boxes.push([-22, -22, 22, 22]);
+    const rk = pour(seg(t, 7.5, 8.3)), mk = ease(seg(t, 8.4, 9.3)), dvis = seg(t, 7.5, 7.6) * (1 - seg(t, 10.3, 10.9)), sz = 5 * upp;
+    dots.forEach((d, i) => {
+      const a = -Math.PI + (i / ND) * Math.PI * 2, rx = 89.25 * rk, ry = 86.45 * rk;
+      const x = lerp(rx * Math.cos(a), anchors[i][0], mk), y = lerp(ry * Math.sin(a), anchors[i][1], mk);
+      d.setAttribute("x", f2(x - sz / 2)); d.setAttribute("y", f2(y - sz / 2)); d.setAttribute("width", f2(sz)); d.setAttribute("height", f2(sz)); d.setAttribute("opacity", f2(dvis));
+    });
+    if (dvis > .3) boxes.push(mk > .5 ? QB.slice() : [-89.25 * rk, -86.45 * rk, 89.25 * rk, 86.45 * rk]);
+    trace.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 9.0, 10.0)))); trace.setAttribute("opacity", f2(seg(t, 9.0, 9.1) * (1 - seg(t, 10.4, 11))));
+    // 4 · the fill: moving gradient, grain, glow
+    const fo = pour(seg(t, 9.8, 10.6)) * out;
+    fin.setAttribute("opacity", f2(fo)); fin.setAttribute("transform", `scale(${f2(lerp(.97, 1, pour(seg(t, 9.8, 11))))})`);
+    halo.setAttribute("opacity", f2(.55 * fo));
+    gA.setAttribute("cx", f2(55 * Math.cos(t * 1.1))); gA.setAttribute("cy", f2(-40 + 45 * Math.sin(t * 1.4)));
+    gB.setAttribute("cx", f2(-60 * Math.cos(t * .8 + 1))); gB.setAttribute("cy", f2(60 + 30 * Math.sin(t * 1.2)));
+    if (fo > .3) boxes.push(QB.slice());
+    // bounding box, guides and coordinate tags
+    let bx = boxes.length ? boxes.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]) : null;
+    const gop = bx ? out * seg(t, .2, .5) : 0, pad = 14;
+    if (bx) bx = [bx[0] - pad, bx[1] - pad, bx[2] + pad, bx[3] + pad];
+    if (bx) {
+      gl[0].setAttribute("d", `M${f2(bx[0])},-3000V3000`); gl[1].setAttribute("d", `M${f2(bx[2])},-3000V3000`); gl[2].setAttribute("d", `M-3000,${f2(bx[1])}H3000`); gl[3].setAttribute("d", `M-3000,${f2(bx[3])}H3000`);
+      [[bx[0], bx[1]], [bx[2], bx[1]], [bx[0], bx[3]], [bx[2], bx[3]]].forEach(([x, y], i) => {
+        const s = `(${Math.round(x * 2)}, ${Math.round(-y * 2)})`, fs = 9 * upp, w = (s.length * 5.6 + 10) * upp, h = 15 * upp;
+        tags[i].tx.textContent = s; tags[i].tx.setAttribute("x", f2(x)); tags[i].tx.setAttribute("y", f2(y + 3.2 * upp)); tags[i].tx.setAttribute("font-size", f2(fs));
+        tags[i].r.setAttribute("x", f2(x - w / 2)); tags[i].r.setAttribute("y", f2(y - h / 2)); tags[i].r.setAttribute("width", f2(w)); tags[i].r.setAttribute("height", f2(h)); tags[i].r.setAttribute("rx", f2(3 * upp));
+      });
+    }
+    guides.setAttribute("opacity", f2(gop)); tags.forEach((g) => g.g.setAttribute("opacity", f2(gop)));
+  };
+});
+
 /* run */
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const only = new URLSearchParams(location.search).get("scene");
+const params = new URLSearchParams(location.search), only = window.SCENE_ONLY || params.get("scene");
 if (only) {
-  // record mode: one tile fills the window; time is set with window.__seek(t)
+  // single animation fills the window: plays live, or with ?rec is driven frame by frame through window.__seek(t)
   document.body.classList.add("rec");
   const svg = document.querySelector(`[data-scene="${only}"]`); svg.closest(".t").classList.add("on");
   const inst = mount(svg); window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0);
+  if (!params.has("rec")) { const t0 = performance.now(), loop = (now) => { inst.render(reduce ? inst.dur * .75 : ((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 } else {
   document.querySelectorAll("svg.scn").forEach(mount);
   const io = new IntersectionObserver((es) => es.forEach((e) => { const i = live.find((x) => x.svg === e.target); if (i) i.on = e.isIntersecting; }), { rootMargin: "120px" });
