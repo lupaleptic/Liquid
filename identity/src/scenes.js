@@ -5,44 +5,73 @@ const STORIES = (() => {
   const BIG = 60;
   const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
 
-  /* 15 · Salary advance, told as a topographic map (one height field, a few contour levels): a blank field, a banknote
-     rises out of the terrain, a hand comes up and takes hold of it, lifts it, and everything melts away in sheared strips. */
+  /* 15 · Salary advance, told as a topographic map (one height field, a few contour levels).
+     Banknotes flutter across a blank field. A hand rises, winds up, lunges, and misses: the note flips away.
+     It resets, winds up again, and snatches the next one out of the air, crumpling it in its fist, and pulls it home. */
   const N = LQ.noise;
   const soft = (d, s) => 1 / (1 + Math.exp(d / s));
-  const Uc = (x, y, cx, hx, bot, top, r) => {            // distance to the centre line of an open-topped vessel
-    if (y < top) return Math.min(Math.hypot(x - cx + hx, y - top), Math.hypot(x - cx - hx, y - top));
-    return Math.abs(box(x, y, cx, (bot - 70) / 2, hx, (bot + 70) / 2, r));
+  const keys = (K, t) => {                                // eased interpolation through keyframes [t, ...values]
+    if (t <= K[0][0]) return K[0].slice(1);
+    for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const k = ease((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[i].slice(1).map((v, j) => lerp(K[i - 1][j + 1], v, k)); }
+    return K[K.length - 1].slice(1);
   };
-  const A = { mx: -24, mh: 24, yx: 48, yh: 15, bot: 34, mtop: -34, ytop: 4, th: 11 };
-  const A_EMPTY = A.bot - A.th / 2 - 1, A_FULL = A.mtop + 8, A_D = 8;
-  const A_W = 2 * (A.mh - A.th / 2), A_YW = 2 * (A.yh - A.th / 2);
-  const A_H = A_D * A_W / A_YW, A_R = Math.sqrt(A_D * A_W / Math.PI);
-  const A_MARKS = [1, 2, 3, 4].map((k) => lerp(A_EMPTY, A_FULL, k / 4));
-  const advance = { dur: 12, bounds: [-74, 62, -44, 44], frame(t) {
-    // blank field → a banknote rises out of the terrain → a hand comes up and takes hold of it → it lifts → melts away
-    const T = ease(seg(t, 0, 1.4)) * (1 - ease(seg(t, 11.2, 12)));             // the terrain itself fades in from blank
-    const note = ease(seg(t, 1.2, 3.4)), stir = 1 - ease(seg(t, 1.2, 3.6));
-    const rise = ease(seg(t, 3.6, 5.2)), curl = ease(seg(t, 4.9, 6.3)), thumb = ease(seg(t, 6.0, 6.9));
-    const lift = ease(seg(t, 7.2, 8.6)), out = ease(seg(t, 9.4, 11.4));
-    const hy = 70 * (1 - rise) - 7 * lift, ny = -7 * lift;                     // hand and note offsets (y down)
-    const fx = (k) => lerp(20, [-12, -14, -13, -9][k], ease(seg(curl, k * .12, .64 + k * .12)));
+  //            t     x    y    angle  open curl
+  const HAND = [[2.4, 66, 110, -.15, .5, .6], [3.7, 40, 54, -.38, 1, 0], [4.05, 42, 57, -.33, 1, 0], [4.5, 50, 66, -.22, .9, .15],
+    [4.85, 35, 27, -.58, 1, .05], [5.1, 33, 25, -.6, .6, 1], [5.45, 38, 44, -.45, .8, .5], [5.9, 46, 56, -.24, 1, 0],
+    [6.3, 52, 64, -.16, .9, .15], [6.62, 27, 44, -.72, 1, .05], [6.85, 26, 43, -.74, .6, 1], [7.5, 30, 56, -.1, .6, 1],
+    [7.85, 22, 49, -.24, .6, 1], [8.2, 24, 52, -.18, .6, 1], [12, 24, 52, -.18, .6, 1]];
+  const rot = (x, y, a) => [Math.cos(a) * x + Math.sin(a) * y, -Math.sin(a) * x + Math.cos(a) * y];
+  const noteD = (x, y, cx, cy, a, flip, bend, sc) => {
+    let [lx, ly] = rot(x - cx, y - cy, a); lx /= sc; ly /= sc;
+    ly -= bend * ((lx / 26) ** 2 - .3);
+    const c = Math.max(.1, Math.abs(Math.cos(flip))), hh = 12 * c;
+    let d = box(lx, ly, 0, 0, 26, hh, 3 * c);
+    if (c > .45) d = Math.max(d, -ring(circle(lx, ly / c, 0, 0, 6), .9 * c));
+    return d * sc;
+  };
+  const handD = (lx, ly, open, curl) => {
+    let d = Math.min(box(lx, ly, 0, -15, 12, 13, 7), capsule(lx, ly, 0, -4, 0, 90, 10));
+    const bx = [-9, -3, 3, 9], L = [15, 18, 17, 13], sp = [-.34, -.11, .11, .32];
+    for (let k = 0; k < 4; k++) { const a = sp[k] * open, l = L[k] * (1 - .8 * curl); d = Math.min(d, capsule(lx, ly, bx[k], -26, bx[k] + Math.sin(a) * l, -26 - Math.cos(a) * l, 3.7)); }
+    return d;
+  };
+  const thumbD = (lx, ly, open, curl) => {
+    const a = lerp(lerp(.35, .7, open), -1.45, curl), l = lerp(13, 13, curl), bx = 11, by = lerp(-12, -18, curl);
+    return capsule(lx, ly, bx, by, bx + Math.sin(a) * l, by - Math.cos(a) * l, 4.2);
+  };
+  const HS = 1.25;
+  const advance = { dur: 12, bounds: [-80, 80, -45, 45], cell: 6, frame(t) {
+    const T = ease(seg(t, 0, 1.4)) * (1 - ease(seg(t, 11.2, 12))), out = ease(seg(t, 9.6, 11.6));
+    const [hx, hy, ha, open, curl] = keys(HAND, t);
+    const grip = bump(t, 6.8, 7.3), sq = 1 + .07 * grip;                         // squash on the catch
+    const toWorld = (lx, ly) => { const s = Math.sin(ha), c = Math.cos(ha); return [hx + HS * (c * lx - s * ly), hy + HS * (s * lx + c * ly)]; };
+    // note A: drifts in, the hand nearly has it, it flips away up and out of frame
+    const aIn = seg(t, .8, 4.8), esc = pour(seg(t, 4.72, 6.3));
+    const A1 = [lerp(-100, 3, pour(aIn)) + 70 * esc, lerp(-40, -21, aIn) + 2.5 * Math.sin(t * 2.2) - 60 * esc,
+      .45 * Math.sin(t * 1.6) + 2.4 * esc, t * 1.7 + 6 * esc, 4 * Math.sin(t * 2.9), .85];
+    // note B: drifts in and gets caught, then rides home crumpled in the fist
+    const bIn = seg(t, 2.8, 6.75), att = ease(seg(t, 6.62, 6.95));
+    const fx = lerp(-108, -9, ease(bIn)), fy = lerp(22, 3, bIn) + 4 * Math.sin(t * 1.9 + 1);
+    const [gx, gy] = toWorld(0, -27);
+    const B1 = [lerp(fx, gx, att), lerp(fy, gy, att), lerp(.35 * Math.sin(t * 1.4 + 2), ha + Math.PI / 2 + .25, att),
+      lerp(t * 1.25 + 1, 0, att), lerp(3.5 * Math.sin(t * 2.4 + 1), 9, att), lerp(1.12, 1, att)];
+    // note C: small and far, drifts through and away
+    const cIn = seg(t, 7.2, 11.4);
+    const C1 = [lerp(-98, 100, cIn), lerp(-30, -38, cIn) + 5 * Math.sin(t * 1.5), .6 * Math.sin(t * 1.3 + 4), t * 2.1 + 3, 3 * Math.sin(t * 3.3), .62];
+    const notes = [A1, B1, C1];
     return {
-      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .05, detail: .004 * Math.max(stir, out),
-      warp: (x, y) => .9 + 13 * Math.max(stir * note > 0 ? stir : 0, out) * (stir > 0 ? Math.exp(-(x * x + y * y) / 3000) : 1),
+      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .05, detail: .004 * out,
+      warp: .9 + 13 * out,
       f: (x, y) => {
         if (out > 0) x += 18 * out * N(y * .11, t * .4) + 6 * out * N(y * .5, 3);
-        // banknote: a lower plateau, with a sunken border line and an emblem
-        const yn = y - ny;
-        let n = box(x, yn, -6, 0, 54, 25, 4);
-        n = Math.max(n, -ring(box(x, yn, -6, 0, 47, 18, 3), .9));
-        n = Math.max(n, -ring(circle(x, yn, -30, 0, 10), 1.1));
-        // the hand: four curled fingers, the back of the hand, the thumb, the wrist
-        const xs = (x - 12) / 1.18 + 12, yh = (y - hy) / 1.18;
-        let h = Math.min(box(xs, yh, 22, 2, 11, 21, 9), capsule(xs, yh, 26, 16, 34, 80, 15));
-        for (let k = 0; k < 4; k++) h = Math.min(h, capsule(xs, yh, fx(k), -15 + k * 10.2, 22, -15 + k * 10.2, 4.7));
-        h *= 1.18;
-        const th = thumb > 0 ? 1.18 * capsule(xs, yh, 28, -22, lerp(30, -2, thumb), lerp(-34, -21, thumb), 5) : BIG;
-        const hs = Math.max(.58 * note * soft(n, 2), soft(h, 1.7), 1.18 * soft(th, 1.6));
+        let n = BIG;
+        for (const q of notes) if (Math.abs(x - q[0]) < 50 && Math.abs(y - q[1]) < 50) n = Math.min(n, noteD(x, y, q[0], q[1], q[2], q[3], q[4], q[5]));
+        let hs = n < 14 ? .58 * soft(n, 1.9) : 0;
+        if ((x - hx) ** 2 + (y - hy) ** 2 < 9000) {
+          let [lx, ly] = rot(x - hx, y - hy, ha); lx /= HS * sq; ly /= HS / sq;
+          const h = HS * handD(lx, ly, open, curl), th = HS * thumbD(lx, ly, open, curl);
+          hs = Math.max(hs, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0);
+        } else if (x > hx - 30 && y > hy) hs = Math.max(hs, soft(Math.abs(x - hx - Math.sin(ha) * (hy - y)) - 12.5, 1.7));
         const terrain = .2 * N(x * .02 + 40, y * .02 + t * .025) + .06 * N(x * .05 - t * .03, y * .05) - .025;
         return (1 - .85 * out) * hs + T * terrain * (1 - .85 * clamp(hs * 2.2));
       } };
