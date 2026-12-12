@@ -3,340 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liquid logo</title>
-<meta name="claude:search" content="The Liquid logo guidelines: the refined wordmark and Q symbol, what changed and why, how the Q is built, every logo version with downloads, colour, clear space, minimum size, app icon and favicon, misuse, and motion studies of the logo outlines.">
+<title>Liquid</title>
+<meta name="claude:search" content="Liquid logo: a full-screen grid of images and animations of the Liquid wordmark and Q symbol, their construction, outline details and versions.">
 <link rel="icon" href="brand/logo/svg/liquid-favicon.svg">
 <style>
-@font-face{font-family:"Newsreader";src:url(brand/fonts/Newsreader-opsz.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:"Mozilla Text";src:url(brand/fonts/MozillaText-Variable.woff2) format("woff2");font-weight:200 700;font-display:swap}
-@font-face{font-family:"Plex";src:url(brand/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-:root{--blue:#004fff;--ink:#071019;--black:#050608;--white:#fff;--stone:#e9e6df;--stone2:#d8d4ca;--line:#07101920;
---serif:"Newsreader",Georgia,serif;--sans:"Mozilla Text",Arial,sans-serif;--mono:"Plex",ui-monospace,monospace;--gut:clamp(20px,4vw,64px)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--white);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p,figure{margin:0}a{color:inherit}svg,img,video{display:block;max-width:100%}
-
-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:28px;height:60px;padding:0 var(--gut);background:#ffffffe8;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav .wm{width:84px;color:var(--ink)}
-nav .links{display:flex;gap:22px;margin-left:auto;font-size:13px}
-nav .links a{text-decoration:none;color:#071019a6}nav .links a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:13px;white-space:nowrap}
-.btn.blue{background:var(--blue)}
-@media(max-width:900px){nav .links{display:none}nav .btn{margin-left:auto}}
-
-.eyebrow{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#071019a0}
-.dk .eyebrow{color:#ffffff90}
-.h1{font:300 clamp(48px,8.4vw,132px)/.95 var(--serif);letter-spacing:-.045em;font-variation-settings:"opsz" 72}
-.h2{font:300 clamp(36px,5vw,76px)/1 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72}
-.h3{font:400 clamp(22px,2vw,28px)/1.15 var(--serif);letter-spacing:-.015em;font-variation-settings:"opsz" 36}
-.lead{font-size:clamp(17px,1.4vw,20px);line-height:1.5;max-width:46ch}
-.cap{font-size:13.5px;line-height:1.5;color:#071019a6;max-width:44ch}
-.dk .cap{color:#ffffffa0}
-.mono{font:400 11.5px/1.5 var(--mono);color:#071019a0}
-
-section{padding:clamp(72px,10vw,160px) var(--gut)}
-.dk{background:var(--black);color:#fff}.st{background:var(--stone)}.bl{background:var(--blue);color:#fff}
-.head{display:grid;grid-template-columns:repeat(12,1fr);gap:16px clamp(16px,2vw,32px);margin-bottom:clamp(40px,6vw,96px);align-items:end}
-.head .eyebrow{grid-column:1/-1}
-.head .h2{grid-column:1/8}.head .lead{grid-column:8/13}
-@media(max-width:900px){.head .h2,.head .lead{grid-column:1/-1}}
-.stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px}
-.stage svg.scn{position:absolute;inset:0;width:100%;height:100%}
-.stage .tag{position:absolute;left:16px;bottom:14px;font:400 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.6;pointer-events:none}
-.stage .tag.r{left:auto;right:16px}
-.dk .stage .tag{color:#fff}
-.full{margin:0 calc(-1 * var(--gut))}
-
-.hero{padding:0;background:var(--black);color:#fff;position:relative}
-.hero .stage{aspect-ratio:auto;height:min(90vh,62vw);min-height:520px;border-radius:0}
-.hero .copy{position:absolute;left:var(--gut);bottom:clamp(28px,5vw,64px);right:var(--gut);display:flex;justify-content:space-between;align-items:end;gap:24px;pointer-events:none}
-.hero .copy .h1{max-width:9ch}
-.hero .copy p{max-width:34ch;color:#ffffffb0;font-size:15px}
-@media(max-width:700px){.hero .copy{flex-direction:column;align-items:start}}
-
-.plate{display:grid;place-items:center;aspect-ratio:16/7;background:var(--white);border:1px solid var(--line);border-radius:4px}
-.plate img{width:62%}
-.changes{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,2vw,32px);margin-top:clamp(32px,4vw,56px);border-top:1px solid var(--line);padding-top:24px}
-.changes b{display:block;font:400 11px/1 var(--mono);color:var(--blue);margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em}
-.dk .changes b{color:#6ea2ff}
-.changes h3{margin-bottom:8px}
-@media(max-width:900px){.changes{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.changes{grid-template-columns:1fr}}
-
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px)}
-.pair figcaption{margin-top:14px}
-@media(max-width:800px){.pair{grid-template-columns:1fr}}
-
-.vers{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.4vw,20px)}
-.v{grid-column:span 3;display:flex;flex-direction:column}
-.v.s6{grid-column:span 6}
-.v .box{display:grid;place-items:center;aspect-ratio:16/9;background:var(--white);border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.v .box img{max-width:100%}
-.v .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-size:14px}
-.v .meta span{display:flex;gap:10px}
-.v .meta a{font:400 11px/1 var(--mono);color:var(--blue);text-decoration:none;border-bottom:1px solid #004fff55;padding-bottom:2px}
-@media(max-width:800px){.v{grid-column:span 6}}
-
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,20px)}
-.col{border-radius:4px;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,2vw,28px);border:1px solid var(--line)}
-.col img{width:62%;margin:auto}
-.col .mono{color:inherit;opacity:.75;display:flex;justify-content:space-between}
-.col.main{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
-.col.main img{width:56%}
-.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,20px);margin-top:clamp(12px,1.4vw,20px)}
-.sw div{border-radius:4px;padding:18px;height:150px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;border:1px solid var(--line)}
-.sw div .mono{color:inherit;opacity:.75}
-@media(max-width:800px){.cols{grid-template-columns:1fr 1fr}.col.main{grid-column:span 2;grid-row:auto;aspect-ratio:4/3}.sw{grid-template-columns:1fr 1fr}}
-
-.use{display:grid;grid-template-columns:7fr 5fr;gap:clamp(16px,2vw,32px)}
-.use .card{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;gap:20px;justify-content:space-between}
-.mins{display:flex;align-items:end;gap:clamp(18px,3vw,44px);flex-wrap:wrap;padding-top:18px}
-.mins figure{display:flex;flex-direction:column;gap:10px}
-.qsz{display:flex;align-items:end;gap:20px}
-@media(max-width:900px){.use{grid-template-columns:1fr}}
-
-.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,20px);align-items:end}
-.icons figure{display:flex;flex-direction:column;gap:14px}
-.icons figure>img{width:100%;border-radius:22.5%;box-shadow:0 30px 60px -30px #0710194d}
-.icons figure>img.circ{border-radius:50%}
-.tabmock{background:#d6dadf;border-radius:12px 12px 0 0;padding:10px 12px 0;display:flex;gap:6px}
-.tabmock div{background:#fff;border-radius:9px 9px 0 0;padding:10px 14px;display:flex;align-items:center;gap:9px;font-size:13px;width:230px}
-.tabmock div img{width:16px;height:16px}
-.tabmock div.off{background:transparent;color:#071019a0}
-.favs{display:flex;align-items:end;gap:22px;margin-top:22px}
-@media(max-width:800px){.icons{grid-template-columns:1fr 1fr}}
-
-.donts{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,20px)}
-.donts .box{aspect-ratio:3/2;background:var(--white);border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;overflow:hidden;position:relative}
-.donts .box::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .75px),#ff5a36 calc(50% - .75px),#ff5a36 calc(50% + .75px),transparent calc(50% + .75px))}
-.donts .box svg{width:66%}
-.donts figcaption{margin-top:10px;font-size:14px}
-@media(max-width:800px){.donts{grid-template-columns:1fr 1fr}}
-
-.mo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px)}
-.mo figure.w{grid-column:1/-1}
-.mo figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-size:14px;color:#ffffffc0}
-.mo figcaption a{font:400 11px/1 var(--mono);color:#6ea2ff;text-decoration:none;white-space:nowrap}
-@media(max-width:800px){.mo{grid-template-columns:1fr}}
-
-.dl{display:grid;grid-template-columns:7fr 5fr;gap:clamp(24px,4vw,64px);align-items:end}
-.dl ul{list-style:none;padding:0;margin:0;border-top:1px solid #ffffff40}
-.dl li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #ffffff40;font-size:14px}
-.dl li span:last-child{font:400 11px/1.6 var(--mono);opacity:.75;text-align:right}
-@media(max-width:900px){.dl{grid-template-columns:1fr}}
-footer{padding:28px var(--gut);display:flex;justify-content:space-between;gap:16px;background:var(--blue);color:#ffffffc0;font-size:13px;border-top:1px solid #ffffff30}
-footer a{color:#fff}
-
-.scn text{font-family:var(--mono)}
-.scn .hl{fill:none;vector-effect:non-scaling-stroke}
-
-body.rec>*:not(#recstage){display:none!important}
-#recstage{position:fixed;inset:0;z-index:99}
-#recstage .stage{position:absolute;inset:0;aspect-ratio:auto;height:100%;border-radius:0;margin:0}
-#recstage .tag{display:none}
+:root{--blue:#004fff;--ink:#071019;--black:#050608;--stone:#e9e6df;--g:10px}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;overflow-x:clip}
+svg,img{display:block;max-width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--g);padding:var(--g)}
+.t{position:relative;overflow:hidden;aspect-ratio:16/9;grid-column:1/-1;display:grid;place-items:center}
+.t.h{aspect-ratio:4/5;grid-column:auto}
+.t.first{aspect-ratio:auto;height:calc(100vh - 2 * var(--g));min-height:480px}
+.t svg.scn{position:absolute;inset:0;width:100%;height:100%}
+.t>img{position:relative}
+.bk{background:var(--black)}.bl{background:var(--blue)}.st{background:var(--stone)}.wh{background:#fff;outline:1px solid #0710191a;outline-offset:-1px}
+@media(max-width:700px){.t.h{grid-column:1/-1}}
+body.rec .grid{display:block;padding:0}body.rec .t:not(.on){display:none}
+body.rec .t.on{position:fixed;inset:0;aspect-ratio:auto;height:100%}
 </style>
 </head>
 <body>
+<main class="grid">
+  <div class="t first bk"><svg class="scn" data-scene="outline"></svg></div>
 
-<nav>
-  <a href="#top" aria-label="Liquid" class="wm"><svg viewBox="0 0 847.08 186.69" fill="currentColor"><polygon points="17.97 1.46 0 1.46 0 171.44 113.16 171.44 113.16 155.9 17.97 155.9 17.97 1.46"/><rect x="143.02" y="1.46" width="17.97" height="169.98"/><path d="M201.25,86.45c0,-47.75 39.96,-86.45 89.25,-86.45c49.29,0 89.25,38.7 89.25,86.45c0,23.57 -9.74,44.93 -25.53,60.53c6.93,5.39 13.15,11.64 18.38,18.65c4.83,6.47 8.81,13.57 11.77,21.07h-21.53c-0.08,-0.22 -0.16,-0.44 -0.25,-0.65c-4.3,-11.18 -10.9,-21.47 -19.36,-29.84c-14.78,10.5 -33.01,16.71 -52.75,16.71c-20.89,0 -40.11,-6.95 -55.32,-18.6c-2.69,-2.06 -5.25,-4.26 -7.67,-6.6c-16.22,-15.65 -26.26,-37.31 -26.26,-61.24zM290.5,156.9c14.42,0 27.84,-4.22 39.07,-11.49c-2.65,-1.63 -5.41,-3.1 -8.28,-4.39c-19.57,-8.78 -42.91,-8.34 -62.72,-0.57c-2.95,1.16 -5.83,2.48 -8.62,3.96c11.52,7.87 25.5,12.49 40.56,12.49zM361.85,86.45c0,-38.91 -31.94,-70.45 -71.35,-70.45c-39.41,0 -71.35,31.54 -71.35,70.45c0,20.18 8.59,38.38 22.36,51.22c9.86,-5.78 20.74,-9.78 32.02,-11.72c22.37,-3.85 46.04,0.67 66.15,11.54c13.66,-12.83 22.18,-30.96 22.18,-51.05z"/><path d="M541.66 98.1c0,40.31-18.85,58.76-51.84,58.76s-51.84-18.46-51.84-58.76V1.46h-17.97v97.37c0,48.81,26.4,74.06,69.81,74.06s69.81-25.25,69.81-74.06V1.46h-17.97Z"/><rect x="614.23" y="1.46" width="17.97" height="169.98"/><path d="M756.01 1.46h-69.21v169.98h69.21c54.39,0,91.06-34.97,91.06-84.99S810.41 1.46 756.01 1.46ZM755.04 155.9h-50.26V17h50.26c45.17,0,74.31,28.65,74.31,69.45s-29.14,69.45-74.31,69.45Z"/></svg></a>
-  <div class="links"><a href="#refine">Refinements</a><a href="#symbol">Symbol</a><a href="#versions">Versions</a><a href="#colour">Colour</a><a href="#usage">Usage</a><a href="#icons">App icon</a><a href="#motion">Motion</a></div>
-  <a class="btn blue" href="https://github.com/lupaleptic/Liquid/raw/claude/beautiful-heisenberg-1yx1so/brand/logo/liquid-logo-kit.zip">Download logo kit</a>
-</nav>
+  <div class="t h bl"><img src="brand/logo/svg/liquid-q-mark-white.svg" alt="" style="width:38%"></div>
+  <div class="t h st"><img src="brand/logo/svg/liquid-wordmark-ink.svg" alt="" style="width:62%"></div>
 
-<header class="hero" id="top">
-  <div class="stage"><svg class="scn" data-scene="outline" aria-label="Close-up of the Liquid wordmark outlines with anchor points"></svg></div>
-  <div class="copy">
-    <h1 class="h1">The Liquid logo</h1>
-    <p>Version 2.0. The same wordmark and Q, redrawn with truer curves, matched stems and even spacing.</p>
-  </div>
-</header>
+  <div class="t bk"><svg class="scn" data-scene="construct"></svg></div>
 
-<section id="intro">
-  <div class="head">
-    <p class="eyebrow">01 · The wordmark</p>
-    <h2 class="h2">Less, but more exact.</h2>
-    <p class="lead">We kept everything people recognise: the open geometric capitals, the single weight and the Q that holds a level line. What changed is precision. Every curve is now a true ellipse or a single arc, the strokes match, and the gaps between letters follow one rule.</p>
-  </div>
-  <div class="plate"><img src="brand/logo/svg/liquid-wordmark-blue.svg" alt="Liquid wordmark"></div>
-  <div class="changes">
-    <div><b>01</b><h3 class="h3">A true ring</h3><p class="cap">The Q bowl is two ellipses on one centre: 17.9 thick at the sides, 16.0 at top and bottom. That is the same contrast as the other round letters.</p></div>
-    <div><b>02</b><h3 class="h3">One continuous sweep</h3><p class="cap">The level line and the tail are now one stroke on a single arc. It starts at 10 units and swells to 21.5 as it leaves the bowl.</p></div>
-    <div><b>03</b><h3 class="h3">Matched stems</h3><p class="cap">The U's right stem was thinner (17.48). Both stems are now 17.97, like L, I and D, and the bowl is symmetrical.</p></div>
-    <div><b>04</b><h3 class="h3">Even rhythm</h3><p class="cap">Straight to round: 40.26 units. Straight to straight: 54.60. The Q no longer crowds the U, and the D no longer drifts away.</p></div>
-  </div>
-</section>
+  <div class="t h wh"><svg class="scn" data-scene="refineq"></svg></div>
+  <div class="t h bk"><svg class="scn" data-scene="level"></svg></div>
 
-<section class="st" id="refine">
-  <div class="head">
-    <p class="eyebrow">02 · Refinements</p>
-    <h2 class="h2">Before and after, point by point.</h2>
-    <p class="lead">The old Q was drawn by eye. Its sweep bent twice and its tail ended in a notch. The new one is built from construction: fewer decisions, every point where the geometry puts it.</p>
-  </div>
-  <div class="pair">
-    <figure><div class="stage" style="background:#fff"><svg class="scn" data-scene="refineq" aria-label="The Q outline morphing from the old drawing to the new one"></svg></div><figcaption class="cap">Q outlines. Grey is the old drawing, blue the refined one. Squares are anchor points, dots are curve handles.</figcaption></figure>
-    <figure><div class="stage" style="background:#fff"><svg class="scn" data-scene="refineword" aria-label="The wordmark spacing and stems being corrected"></svg></div><figcaption class="cap">Spacing and stems, in units of the master drawing (cap height 170).</figcaption></figure>
-  </div>
-</section>
+  <div class="t bl"><img src="brand/logo/svg/liquid-wordmark-white.svg" alt="" style="width:56%"></div>
 
-<section class="dk" id="symbol">
-  <div class="head">
-    <p class="eyebrow">03 · The symbol</p>
-    <h2 class="h2">A bowl that holds a level.</h2>
-    <p class="lead">The Q works alone as the Liquid symbol. The ring sets the limit; the sweep is the level of money inside it, free to move but always contained. This is how it is built.</p>
-  </div>
-  <div class="stage full" style="border-radius:0;background:var(--black)"><svg class="scn" data-scene="construct" aria-label="Construction of the Q: guides, ellipses, the sweep arc, its taper, then the fill rising"></svg><span class="tag r">Construction · 12 s loop</span></div>
-  <div class="changes" style="border-color:#ffffff26">
-    <div><b>Ring</b><p class="cap">Outer ellipse 178.5 × 172.9. Inner ellipse 142.7 × 140.9, on the same centre.</p></div>
-    <div><b>Sweep arc</b><p class="cap">One circle, radius 90.1, centred below the bowl. The level line and the tail both sit on it.</p></div>
-    <div><b>Taper</b><p class="cap">10 units where it meets the left wall, 21.5 at the descender, eased so the change never shows as a step.</p></div>
-    <div><b>Tail</b><p class="cap">Cut flat on the descender line, 15.25 below the baseline, so it sits cleanly in a line of type.</p></div>
-  </div>
-</section>
+  <div class="t h wh"><svg class="scn" data-scene="nodes"></svg></div>
+  <div class="t h bl"><svg class="scn" data-scene="ripple"></svg></div>
 
-<section id="versions">
-  <div class="head">
-    <p class="eyebrow">04 · Versions</p>
-    <h2 class="h2">Every version we need.</h2>
-    <p class="lead">Lead with the wordmark. Use the symbol where space is square or the brand is already known: app icon, avatar, favicon, a closing frame. Each comes as SVG and PNG, in blue, ink and white.</p>
-  </div>
-  <div class="vers">
-    <div class="v s6"><div class="box" style="aspect-ratio:4/1"><img src="brand/logo/svg/liquid-wordmark-blue.svg" alt="" style="width:62%"></div><div class="meta">Wordmark · primary<span><a href="brand/logo/svg/liquid-wordmark-blue.svg" download>SVG</a><a href="brand/logo/png/liquid-wordmark-blue.png" download>PNG</a></span></div></div>
-    <div class="v"><div class="box"><img src="brand/logo/svg/liquid-q-mark-blue.svg" alt="" style="width:30%"></div><div class="meta">Symbol<span><a href="brand/logo/svg/liquid-q-mark-blue.svg" download>SVG</a><a href="brand/logo/png/liquid-q-mark-blue.png" download>PNG</a></span></div></div>
-    <div class="v"><div class="box"><img src="brand/logo/svg/liquid-q-mark-small-blue.svg" alt="" style="width:30%"></div><div class="meta">Symbol · small-size cut<span><a href="brand/logo/svg/liquid-q-mark-small-blue.svg" download>SVG</a><a href="brand/logo/png/liquid-q-mark-small-blue.png" download>PNG</a></span></div></div>
-    <div class="v"><div class="box"><img src="brand/logo/svg/liquid-lockup-blue.svg" alt="" style="width:74%"></div><div class="meta">Horizontal lockup<span><a href="brand/logo/svg/liquid-lockup-blue.svg" download>SVG</a><a href="brand/logo/png/liquid-lockup-blue.png" download>PNG</a></span></div></div>
-    <div class="v"><div class="box"><img src="brand/logo/svg/liquid-lockup-stacked-blue.svg" alt="" style="width:44%"></div><div class="meta">Stacked lockup<span><a href="brand/logo/svg/liquid-lockup-stacked-blue.svg" download>SVG</a><a href="brand/logo/png/liquid-lockup-stacked-blue.png" download>PNG</a></span></div></div>
-    <div class="v s6"><div class="box" style="aspect-ratio:4/1"><img src="brand/logo/svg/liquid-assist-blue.svg" alt="" style="width:70%"></div><div class="meta">Product lockup · Liquid Assist<span><a href="brand/logo/svg/liquid-assist-blue.svg" download>SVG</a><a href="brand/logo/png/liquid-assist-blue.png" download>PNG</a></span></div></div>
-  </div>
-</section>
+  <div class="t bk"><svg class="scn" data-scene="reveal"></svg></div>
 
-<section class="st" id="colour">
-  <div class="head">
-    <p class="eyebrow">05 · Colour</p>
-    <h2 class="h2">Blue, or nothing at all.</h2>
-    <p class="lead">The logo is always one colour. Liquid Blue on white is the default. Reverse to white on blue or black when the surface is ours. Use ink when print or a partner layout allows only one colour.</p>
-  </div>
-  <div class="cols">
-    <div class="col main" style="background:#fff"><span class="mono"><span>Primary</span><span>Blue on white</span></span><img src="brand/logo/svg/liquid-wordmark-blue.svg" alt=""><span class="mono"><span>#004FFF</span><span>on #FFFFFF</span></span></div>
-    <div class="col" style="background:var(--blue);color:#fff;border-color:transparent"><span class="mono"><span>Reverse</span></span><img src="brand/logo/svg/liquid-wordmark-white.svg" alt=""><span class="mono"><span>#FFFFFF on #004FFF</span></span></div>
-    <div class="col" style="background:var(--black);color:#fff;border-color:transparent"><span class="mono"><span>Reverse</span></span><img src="brand/logo/svg/liquid-wordmark-white.svg" alt=""><span class="mono"><span>#FFFFFF on #050608</span></span></div>
-    <div class="col" style="background:#fff"><span class="mono"><span>One colour</span></span><img src="brand/logo/svg/liquid-wordmark-ink.svg" alt=""><span class="mono"><span>#071019 on #FFFFFF</span></span></div>
-    <div class="col" style="background:var(--stone2)"><span class="mono"><span>On neutral</span></span><img src="brand/logo/svg/liquid-wordmark-ink.svg" alt=""><span class="mono"><span>#071019 on #D8D4CA</span></span></div>
-    <div class="col" style="background:#2165cd;color:#fff;border-color:transparent"><span class="mono"><span>On image or tint</span></span><img src="brand/logo/svg/liquid-wordmark-white.svg" alt=""><span class="mono"><span>White, at 4.5:1 or more</span></span></div>
-  </div>
-  <div class="sw">
-    <div style="background:var(--blue);color:#fff;border-color:transparent">Liquid Blue<span class="mono">#004FFF · RGB 0 79 255</span></div>
-    <div style="background:var(--black);color:#fff;border-color:transparent">Black<span class="mono">#050608 · RGB 5 6 8</span></div>
-    <div style="background:var(--ink);color:#fff;border-color:transparent">Ink<span class="mono">#071019 · RGB 7 16 25</span></div>
-    <div style="background:#fff">White<span class="mono">#FFFFFF</span></div>
-  </div>
-</section>
+  <div class="t h st"><img src="brand/logo/png/liquid-app-icon.png" alt="" style="width:40%;border-radius:22.5%;box-shadow:0 40px 80px -40px #07101966"></div>
+  <div class="t h bk"><svg class="scn" data-scene="crop"></svg></div>
 
-<section id="usage">
-  <div class="head">
-    <p class="eyebrow">06 · Clear space and size</p>
-    <h2 class="h2">Give it room.</h2>
-    <p class="lead">Clear space is measured in x, the width of the I stem. Keep 4x clear on every side of the wordmark and lockups, and 2x around the symbol. No type, edges or images enter that space.</p>
-  </div>
-  <div class="use">
-    <div class="card">
-      <svg viewBox="-110 -110 1067.08 406.69" aria-label="Clear space diagram">
-        <rect x="-71.88" y="-71.88" width="990.84" height="330.45" fill="#004fff0d" stroke="#004fff" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
-        <g fill="#004fff"><polygon points="17.97 1.46 0 1.46 0 171.44 113.16 171.44 113.16 155.9 17.97 155.9 17.97 1.46"/><rect x="143.02" y="1.46" width="17.97" height="169.98"/><path d="M201.25,86.45c0,-47.75 39.96,-86.45 89.25,-86.45c49.29,0 89.25,38.7 89.25,86.45c0,23.57 -9.74,44.93 -25.53,60.53c6.93,5.39 13.15,11.64 18.38,18.65c4.83,6.47 8.81,13.57 11.77,21.07h-21.53c-0.08,-0.22 -0.16,-0.44 -0.25,-0.65c-4.3,-11.18 -10.9,-21.47 -19.36,-29.84c-14.78,10.5 -33.01,16.71 -52.75,16.71c-20.89,0 -40.11,-6.95 -55.32,-18.6c-2.69,-2.06 -5.25,-4.26 -7.67,-6.6c-16.22,-15.65 -26.26,-37.31 -26.26,-61.24zM290.5,156.9c14.42,0 27.84,-4.22 39.07,-11.49c-2.65,-1.63 -5.41,-3.1 -8.28,-4.39c-19.57,-8.78 -42.91,-8.34 -62.72,-0.57c-2.95,1.16 -5.83,2.48 -8.62,3.96c11.52,7.87 25.5,12.49 40.56,12.49zM361.85,86.45c0,-38.91 -31.94,-70.45 -71.35,-70.45c-39.41,0 -71.35,31.54 -71.35,70.45c0,20.18 8.59,38.38 22.36,51.22c9.86,-5.78 20.74,-9.78 32.02,-11.72c22.37,-3.85 46.04,0.67 66.15,11.54c13.66,-12.83 22.18,-30.96 22.18,-51.05z"/><path d="M541.66 98.1c0,40.31-18.85,58.76-51.84,58.76s-51.84-18.46-51.84-58.76V1.46h-17.97v97.37c0,48.81,26.4,74.06,69.81,74.06s69.81-25.25,69.81-74.06V1.46h-17.97Z"/><rect x="614.23" y="1.46" width="17.97" height="169.98"/><path d="M756.01 1.46h-69.21v169.98h69.21c54.39,0,91.06-34.97,91.06-84.99S810.41 1.46 756.01 1.46ZM755.04 155.9h-50.26V17h50.26c45.17,0,74.31,28.65,74.31,69.45s-29.14,69.45-74.31,69.45Z"/></g>
-        <g fill="none" stroke="#004fff" vector-effect="non-scaling-stroke">
-          <rect x="-71.88" y="-71.88" width="71.88" height="71.88" vector-effect="non-scaling-stroke"/><rect x="847.08" y="186.69" width="71.88" height="71.88" vector-effect="non-scaling-stroke"/>
-          <rect x="143.02" y="-71.88" width="17.97" height="71.88" vector-effect="non-scaling-stroke"/>
-        </g>
-        <text x="-36" y="-28" text-anchor="middle" font-family="Plex,monospace" font-size="22" fill="#004fff">4x</text>
-        <text x="152" y="-82" text-anchor="middle" font-family="Plex,monospace" font-size="22" fill="#004fff">x</text>
-        <text x="883" y="230" text-anchor="middle" font-family="Plex,monospace" font-size="22" fill="#004fff">4x</text>
-      </svg>
-      <p class="cap">x is 17.97 units at master size: the stem of the I. With the wordmark 200 px wide, 4x is about 17 px.</p>
-    </div>
-    <div class="card">
-      <p class="eyebrow">Minimum size</p>
-      <div class="mins">
-        <figure><img src="brand/logo/svg/liquid-wordmark-ink.svg" alt="" style="width:80px"><span class="mono">Wordmark · 80 px / 20 mm</span></figure>
-        <figure><img src="brand/logo/svg/liquid-lockup-ink.svg" alt="" style="width:110px"><span class="mono">Lockup · 110 px</span></figure>
-      </div>
-      <div class="qsz">
-        <img src="brand/logo/svg/liquid-q-mark-small-ink.svg" alt="" style="width:16px">
-        <img src="brand/logo/svg/liquid-q-mark-small-ink.svg" alt="" style="width:24px">
-        <img src="brand/logo/svg/liquid-q-mark-ink.svg" alt="" style="width:32px">
-        <img src="brand/logo/svg/liquid-q-mark-ink.svg" alt="" style="width:48px">
-      </div>
-      <p class="cap">Symbol: 16 px minimum. Below 32 px use the small-size cut, whose ring and sweep are heavier so they hold up on screen.</p>
-    </div>
-  </div>
-</section>
+  <div class="t wh"><svg class="scn" data-scene="refineword"></svg></div>
 
-<section class="st" id="icons">
-  <div class="head">
-    <p class="eyebrow">07 · App icon and favicon</p>
-    <h2 class="h2">The symbol, in a square.</h2>
-    <p class="lead">The ring sits slightly above the icon's centre because the tail adds weight below. Blue is the store icon. Dark and light are for alternate icons and partner listings.</p>
-  </div>
-  <div class="icons">
-    <figure><img src="brand/logo/png/liquid-app-icon.png" alt="Liquid app icon"><span class="mono">App icon · primary · 1024</span></figure>
-    <figure><img src="brand/logo/png/liquid-app-icon-dark.png" alt="Liquid app icon, dark"><span class="mono">App icon · dark</span></figure>
-    <figure><img src="brand/logo/png/liquid-app-icon-light.png" alt="Liquid app icon, light"><span class="mono">App icon · light</span></figure>
-    <figure><img src="brand/logo/png/liquid-avatar.png" alt="Liquid social avatar" class="circ"><span class="mono">Social avatar · 800</span></figure>
-  </div>
-  <div style="margin-top:clamp(40px,5vw,72px);max-width:720px">
-    <div class="tabmock"><div><img src="brand/logo/svg/liquid-favicon.svg" alt="">Liquid · Salary advance</div><div class="off">New tab</div></div>
-    <div class="favs">
-      <img src="brand/logo/png/liquid-favicon-16.png" alt="" width="16" height="16">
-      <img src="brand/logo/png/liquid-favicon-32.png" alt="" width="32" height="32">
-      <img src="brand/logo/png/liquid-favicon-48.png" alt="" width="48" height="48">
-      <span class="mono">Favicon · 16, 32, 48 · Apple touch 180 · SVG</span>
-    </div>
-  </div>
-</section>
+  <div class="t h wh"><img src="brand/logo/svg/liquid-q-mark-blue.svg" alt="" style="width:38%"></div>
+  <div class="t h bk"><img src="brand/logo/png/liquid-app-icon-dark.png" alt="" style="width:40%;border-radius:22.5%;outline:1px solid #ffffff1a"></div>
 
-<section id="misuse">
-  <div class="head">
-    <p class="eyebrow">08 · Misuse</p>
-    <h2 class="h2">Don't redraw it.</h2>
-    <p class="lead">The logo is a drawing, not type. Always use the master files. Never retype, stretch, outline or decorate it.</p>
-  </div>
-  <div class="donts" id="donts"></div>
-</section>
-
-<section class="dk" id="motion">
-  <div class="head">
-    <p class="eyebrow">09 · Motion</p>
-    <h2 class="h2">The logo, in motion.</h2>
-    <p class="lead">Motion studies of the drawing itself. Hairline outlines and anchor points show the precision; fills rise like a level; rings ripple out from the bowl. Each loops, and each is a 1920 × 1080 MP4.</p>
-  </div>
-  <div class="mo">
-    <figure class="w"><div class="stage" style="background:var(--black);outline:1px solid #ffffff1a"><svg class="scn" data-scene="reveal" aria-label="Wordmark drawn as outlines, then filled"></svg></div><figcaption><span>Reveal · outlines draw letter by letter, then fill</span><a href="brand/logo/motion/liquid-logo-reveal.mp4" download>MP4</a></figcaption></figure>
-    <figure><div class="stage" style="background:var(--blue)"><svg class="scn" data-scene="ripple" aria-label="Rings rippling outward from the Q"></svg></div><figcaption><span>Ripple · the ring, repeated outward</span><a href="brand/logo/motion/liquid-logo-ripple.mp4" download>MP4</a></figcaption></figure>
-    <figure><div class="stage" style="background:var(--stone)"><svg class="scn" data-scene="products" aria-label="Product names cycling beside the wordmark"></svg></div><figcaption><span>Product lockups · one system for every product</span><a href="brand/logo/motion/liquid-logo-products.mp4" download>MP4</a></figcaption></figure>
-    <figure><div class="stage" style="background:var(--black);outline:1px solid #ffffff1a"><svg class="scn" data-scene="level" aria-label="The Q filling with a level of blue"></svg></div><figcaption><span>Level · the symbol fills and settles</span><a href="brand/logo/motion/liquid-logo-level.mp4" download>MP4</a></figcaption></figure>
-    <figure><div class="stage" style="background:#fff"><svg class="scn" data-scene="nodes" aria-label="Anchor points of the Q traced along the outline"></svg></div><figcaption><span>Points · the outline traced point to point</span><a href="brand/logo/motion/liquid-logo-points.mp4" download>MP4</a></figcaption></figure>
-    <figure class="w"><div class="stage" style="background:var(--black);outline:1px solid #ffffff1a"><svg class="scn" data-scene="outline2" aria-label="Close-up pan across the wordmark outlines"></svg></div><figcaption><span>Outlines · close-up pan across the wordmark</span><a href="brand/logo/motion/liquid-logo-outlines.mp4" download>MP4</a></figcaption></figure>
-  </div>
-</section>
-
-<section class="bl" id="download">
-  <div class="dl">
-    <div>
-      <p class="eyebrow" style="color:#ffffffb0">10 · Download</p>
-      <h2 class="h2" style="margin:18px 0 32px">Logo kit, version 2.0</h2>
-      <a class="btn" href="https://github.com/lupaleptic/Liquid/raw/claude/beautiful-heisenberg-1yx1so/brand/logo/liquid-logo-kit.zip" style="background:#fff;color:var(--blue)">Download everything (.zip)</a>
-    </div>
-    <ul>
-      <li><span>Wordmark, symbol, lockups, Liquid Assist</span><span>SVG · PNG · blue, ink, white</span></li>
-      <li><span>Symbol, small-size cut</span><span>SVG · PNG</span></li>
-      <li><span>App icons and avatar</span><span>1024 · 800 px</span></li>
-      <li><span>Favicon</span><span>SVG · 16 · 32 · 48 · 180 · 512</span></li>
-      <li><span>Motion studies</span><span>7 × MP4 · 1920 × 1080</span></li>
-      <li><span>Construction geometry</span><span>JSON</span></li>
-    </ul>
-  </div>
-</section>
-<footer><span>Liquid · Logo guidelines 2.0 · December 2026</span><a href="mailto:hello@useliquid.com">hello@useliquid.com</a></footer>
+  <div class="t bk"><svg class="scn" data-scene="outline2"></svg></div>
+</main>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><g id="wsrc"><polygon points="17.97 1.46 0 1.46 0 171.44 113.16 171.44 113.16 155.9 17.97 155.9 17.97 1.46"/><rect x="143.02" y="1.46" width="17.97" height="169.98"/><path d="M201.25,86.45c0,-47.75 39.96,-86.45 89.25,-86.45c49.29,0 89.25,38.7 89.25,86.45c0,23.57 -9.74,44.93 -25.53,60.53c6.93,5.39 13.15,11.64 18.38,18.65c4.83,6.47 8.81,13.57 11.77,21.07h-21.53c-0.08,-0.22 -0.16,-0.44 -0.25,-0.65c-4.3,-11.18 -10.9,-21.47 -19.36,-29.84c-14.78,10.5 -33.01,16.71 -52.75,16.71c-20.89,0 -40.11,-6.95 -55.32,-18.6c-2.69,-2.06 -5.25,-4.26 -7.67,-6.6c-16.22,-15.65 -26.26,-37.31 -26.26,-61.24zM290.5,156.9c14.42,0 27.84,-4.22 39.07,-11.49c-2.65,-1.63 -5.41,-3.1 -8.28,-4.39c-19.57,-8.78 -42.91,-8.34 -62.72,-0.57c-2.95,1.16 -5.83,2.48 -8.62,3.96c11.52,7.87 25.5,12.49 40.56,12.49zM361.85,86.45c0,-38.91 -31.94,-70.45 -71.35,-70.45c-39.41,0 -71.35,31.54 -71.35,70.45c0,20.18 8.59,38.38 22.36,51.22c9.86,-5.78 20.74,-9.78 32.02,-11.72c22.37,-3.85 46.04,0.67 66.15,11.54c13.66,-12.83 22.18,-30.96 22.18,-51.05z"/><path d="M541.66 98.1c0,40.31-18.85,58.76-51.84,58.76s-51.84-18.46-51.84-58.76V1.46h-17.97v97.37c0,48.81,26.4,74.06,69.81,74.06s69.81-25.25,69.81-74.06V1.46h-17.97Z"/><rect x="614.23" y="1.46" width="17.97" height="169.98"/><path d="M756.01 1.46h-69.21v169.98h69.21c54.39,0,91.06-34.97,91.06-84.99S810.41 1.46 756.01 1.46ZM755.04 155.9h-50.26V17h50.26c45.17,0,74.31,28.65,74.31,69.45s-29.14,69.45-74.31,69.45Z"/></g></svg>
 
@@ -351,6 +66,13 @@ const ease = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); 
 const pour = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3.2); };
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const f2 = (n) => n.toFixed(2);
+const size = (svg) => [svg.clientWidth || 1600, svg.clientHeight || 900];
+// fit a box (cx, cy, w, h) inside the tile whatever its shape; returns units per pixel
+function fit(svg, cx, cy, w, h) {
+  const [W, H] = size(svg), s = Math.min(W / w, H / h), vw = W / s, vh = H / s;
+  svg.setAttribute("viewBox", `${f2(cx - vw / 2)} ${f2(cy - vh / 2)} ${f2(vw)} ${f2(vh)}`);
+  return 1 / s;
+}
 
 /* path parsing: any path → absolute cubic / line segments per contour */
 function parsePath(d) {
@@ -379,7 +101,6 @@ const elToD = (e) => {
 };
 const WEL = [...$("#wsrc").children].map(elToD); // L I Q U I D
 const segsToD = (subs, dx = 0) => subs.map((s) => "M" + f2(s.segs[0].p0[0] + dx) + "," + f2(s.segs[0].p0[1]) + s.segs.map((g) => g.t === "C" ? `C${f2(g.c1[0] + dx)},${f2(g.c1[1])} ${f2(g.c2[0] + dx)},${f2(g.c2[1])} ${f2(g.p[0] + dx)},${f2(g.p[1])}` : `L${f2(g.p[0] + dx)},${f2(g.p[1])}`).join("") + "Z").join("");
-// anchor squares, handle lines and handle dots, sized in screen pixels (upp = units per pixel)
 function nodeMarks(subs, upp, size = 7) {
   let sq = "", hl = "", dots = "";
   const s = size * upp, r = 2.2 * upp;
@@ -393,6 +114,8 @@ function nodeMarks(subs, upp, size = 7) {
   }
   return { sq, hl, dots };
 }
+const HL = { fill: "none", "vector-effect": "non-scaling-stroke" };
+const line = (attrs, p) => el("path", { ...HL, ...attrs }, p);
 
 /* resampling, for morphs between drawings with different points */
 const tmpSvg = el("svg", { width: 0, height: 0, style: "position:absolute" }, document.body);
@@ -416,7 +139,7 @@ function pairUp(A, B) {
 }
 const morphD = (pairs, k) => pairs.map(([a, b]) => "M" + a.map((p, i) => f2(lerp(p[0], b[i][0], k)) + "," + f2(lerp(p[1], b[i][1], k))).join("L") + "Z").join("");
 
-/* scene runner: every scene is a pure function of time, so it can be played live or recorded frame by frame */
+/* scenes: each is a pure function of time */
 const SCENES = {}, live = [];
 const scene = (name, dur, setup) => (SCENES[name] = { dur, setup });
 function mount(svg) {
@@ -424,19 +147,16 @@ function mount(svg) {
   const inst = { svg, dur: def.dur, render: def.setup(svg), t0: performance.now(), on: false };
   live.push(inst); return inst;
 }
-const size = (svg) => [svg.clientWidth || 1600, svg.clientHeight || 900];
 
-/* outlines: close-up camera moves across the wordmark */
-function outlineScene(svg, keys, label) {
+/* outlines: close-up camera across the wordmark */
+function outlineScene(svg, keys) {
   const subs = WEL.map(parsePath).flat(), D = segsToD(subs);
-  const gGuides = el("g", { stroke: "#ffffff26" }, svg);
-  [1.46, 86.45, 171.44, 186.69].forEach((y) => el("line", { x1: -3000, x2: 4000, y1: y, y2: y, class: "hl", "stroke-dasharray": "2 5" }, gGuides));
+  const gg = el("g", { stroke: "#ffffff26" }, svg);
+  [1.46, 86.45, 171.44, 186.69].forEach((y) => line({ d: `M-3000,${y}H4000`, "stroke-dasharray": "2 5" }, gg));
   const fill = el("path", { d: D, fill: "#fff", "fill-opacity": 0 }, svg);
-  el("path", { d: D, class: "hl", stroke: "#fff", "stroke-width": 1 }, svg);
-  const hl = el("path", { class: "hl", stroke: "#ffffff80", "stroke-width": 0.75 }, svg);
-  const dots = el("path", { fill: "#fff" }, svg);
+  line({ d: D, stroke: "#fff", "stroke-width": 1 }, svg);
+  const hl = line({ stroke: "#ffffff80", "stroke-width": 0.75 }, svg), dots = el("path", { fill: "#fff" }, svg);
   const sq = el("path", { fill: "#050608", stroke: "#fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
-  const lab = el("text", { fill: "#ffffff80" }, svg), lab2 = el("text", { fill: "#ffffff80", "text-anchor": "end" }, svg);
   const T = keys[keys.length - 1][0];
   return (t) => {
     t = t % T; let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
@@ -448,73 +168,52 @@ function outlineScene(svg, keys, label) {
     const near = clamp((480 - w) / 320);
     [sq, hl, dots].forEach((e) => e.setAttribute("opacity", f2(0.2 + 0.8 * near)));
     fill.setAttribute("fill-opacity", f2(0.07 * (1 - near)));
-    const fs = 10.5 * upp;
-    lab.setAttribute("font-size", f2(fs)); lab2.setAttribute("font-size", f2(fs));
-    lab.setAttribute("x", f2(cx - w / 2 + 20 * upp)); lab.setAttribute("y", f2(cy - h / 2 + 84 * upp));
-    lab.textContent = `X ${cx.toFixed(1).padStart(6, "0")}   Y ${cy.toFixed(1).padStart(5, "0")}   ×${(W / w).toFixed(1)}`;
-    lab2.setAttribute("x", f2(cx + w / 2 - 20 * upp)); lab2.setAttribute("y", f2(cy - h / 2 + 84 * upp));
-    lab2.textContent = label;
   };
 }
-// keyframes: [time s, centre x, centre y, view width] in master units
-scene("outline", 38, (svg) => outlineScene(svg, [[0, 372, 168, 70], [4, 300, 131, 90], [7.5, 246, 141, 64], [11, 290.5, 92, 260], [15, 423.5, 92, 1100], [19, 489, 150, 100], [22.5, 560, 40, 90], [26, 760, 20, 120], [30, 835, 90, 110], [34, 423.5, 92, 1100], [38, 372, 168, 70]], "LIQUID 2.0 · OUTLINE VIEW"));
-scene("outline2", 24, (svg) => outlineScene(svg, [[0, 262, 140, 60], [4, 225, 100, 150], [8, 378, 182, 56], [12, 440, 150, 130], [16, 690, 168, 50], [20, 840, 86, 70], [24, 262, 140, 60]], "LIQUID 2.0 · OUTLINE VIEW"));
+scene("outline", 38, (svg) => outlineScene(svg, [[0, 372, 168, 70], [4, 300, 131, 90], [7.5, 246, 141, 64], [11, 290.5, 92, 260], [15, 423.5, 92, 1100], [19, 489, 150, 100], [22.5, 560, 40, 90], [26, 760, 20, 120], [30, 835, 90, 110], [34, 423.5, 92, 1100], [38, 372, 168, 70]]));
+scene("outline2", 24, (svg) => outlineScene(svg, [[0, 262, 140, 60], [4, 225, 100, 150], [8, 378, 182, 56], [12, 440, 150, 130], [16, 690, 168, 50], [20, 840, 86, 70], [24, 262, 140, 60]]));
 
-/* refine Q: old and new drawings with their points, morphing between */
+/* old and new Q, morphing, with their points */
 scene("refineq", 10, (svg) => {
-  svg.setAttribute("viewBox", "104 -14 373 210");
-  const oldS = parsePath(GEO.old.q), newS = parsePath(GEO.q);
-  const pairs = pairUp(sample(GEO.old.q), sample(GEO.q));
+  const oldS = parsePath(GEO.old.q), newS = parsePath(GEO.q), pairs = pairUp(sample(GEO.old.q), sample(GEO.q));
   const shape = el("path", { "fill-opacity": 0.06, "fill-rule": "evenodd" }, svg);
-  const ghost = el("path", { d: GEO.old.q, class: "hl", stroke: "#8a8f96", "stroke-dasharray": "3 3", "stroke-width": 1 }, svg);
-  const line = el("path", { class: "hl", "stroke-width": 1.25 }, svg);
-  const hl = el("path", { class: "hl", "stroke-width": 0.75 }, svg), dots = el("path", {}, svg), sq = el("path", { fill: "#fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
-  const tag = el("text", { x: 114, y: -2, "font-size": 4.8 }, svg);
-  const calls = [[382, 178, "TAIL · FLAT ON THE DESCENDER"], [300, 124, "SWEEP · ONE ARC, 10 → 21.5"], [382, 30, "RING · TRUE ELLIPSES"]].map(([x, y, s]) => { const g = el("g", {}, svg); el("circle", { cx: x, cy: y, r: 1.4, fill: "#004fff" }, g); el("text", { x: x + 4, y: y + 1.6, "font-size": 4.2, fill: "#004fff" }, g).textContent = s; return g; });
-  const count = (s) => s.reduce((a, c) => a + c.segs.length, 0);
+  const ghost = line({ d: GEO.old.q, stroke: "#8a8f96", "stroke-dasharray": "3 3", "stroke-width": 1 }, svg);
+  const ln = line({ "stroke-width": 1.25 }, svg), hl = line({ "stroke-width": 0.75 }, svg), dots = el("path", {}, svg);
+  const sq = el("path", { fill: "#fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
   return (t) => {
-    const [W] = size(svg), upp = 373 / W;
+    const upp = fit(svg, 292, 93, 250, 240);
     const k = t < 2.5 ? 0 : t < 4 ? ease(seg(t, 2.5, 4)) : t < 7.5 ? 1 : t < 9 ? 1 - ease(seg(t, 7.5, 9)) : 0;
-    const st = t < 2.5 || t >= 9 ? oldS : t >= 4 && t < 7.5 ? newS : null;
-    const col = k > .5 ? "#004fff" : "#6b7078";
-    if (st) { line.setAttribute("d", segsToD(st)); const m = nodeMarks(st, upp, 6); sq.setAttribute("d", m.sq); hl.setAttribute("d", m.hl); dots.setAttribute("d", m.dots); shape.setAttribute("d", st === newS ? GEO.q : GEO.old.q); }
-    else { const d = morphD(pairs, k); line.setAttribute("d", d); shape.setAttribute("d", d); sq.setAttribute("d", ""); hl.setAttribute("d", ""); dots.setAttribute("d", ""); }
-    shape.setAttribute("fill", col); line.setAttribute("stroke", col); hl.setAttribute("stroke", col); dots.setAttribute("fill", col); sq.setAttribute("stroke", col);
+    const st = t < 2.5 || t >= 9 ? oldS : t >= 4 && t < 7.5 ? newS : null, col = k > .5 ? "#004fff" : "#6b7078";
+    if (st) { ln.setAttribute("d", segsToD(st)); const m = nodeMarks(st, upp, 6); sq.setAttribute("d", m.sq); hl.setAttribute("d", m.hl); dots.setAttribute("d", m.dots); shape.setAttribute("d", st === newS ? GEO.q : GEO.old.q); }
+    else { const d = morphD(pairs, k); ln.setAttribute("d", d); shape.setAttribute("d", d); sq.setAttribute("d", ""); hl.setAttribute("d", ""); dots.setAttribute("d", ""); }
+    shape.setAttribute("fill", col); ln.setAttribute("stroke", col); hl.setAttribute("stroke", col); dots.setAttribute("fill", col); sq.setAttribute("stroke", col);
     ghost.setAttribute("opacity", st === newS ? 0.9 : 0);
-    tag.setAttribute("fill", col); tag.textContent = k > .5 ? `AFTER · ${count(newS)} SEGMENTS` : `BEFORE · ${count(oldS)} SEGMENTS`;
-    calls.forEach((g, i) => g.setAttribute("opacity", f2(t >= 4 && t < 7.5 ? pour(seg(t, 4.3 + i * .35, 4.9 + i * .35)) : 0)));
   };
 });
 
-/* refine wordmark: spacing and stems */
+/* wordmark: spacing and stems corrected */
 scene("refineword", 10, (svg) => {
-  svg.setAttribute("viewBox", "-60 -150 967 544");
   const word = el("g", { fill: "#071019" }, svg);
   el("path", { d: WEL[0] + WEL[1] }, word);
   const qPairs = pairUp(sample(GEO.old.q), sample(GEO.q)), uPairs = pairUp(sample(GEO.old.u, 220), sample(WEL[3], 220));
   const qP = el("path", { "fill-rule": "evenodd" }, word), uP = el("path", { "fill-rule": "evenodd" }, word);
   const iP = el("rect", { y: 1.46, width: 17.97, height: 169.98 }, word);
   const dSubs = parsePath(WEL[5]), dP = el("path", { "fill-rule": "evenodd" }, word);
-  const meas = el("g", { "font-size": 15 }, svg);
   const gO = [[160.99, 201.3], [379.78, 418.63], [558.25, 612.4], [630.37, 685.72]], gN = [[160.99, 201.25], [379.75, 420.01], [559.63, 614.23], [632.2, 686.8]];
-  const G = gO.map(() => { const g = el("g", {}, meas); return { l: el("path", { class: "hl", "stroke-width": 1 }, g), r: el("rect", { y: 222, height: 26, rx: 2, width: 60 }, g), tx: el("text", { y: 240, "text-anchor": "middle", fill: "#fff" }, g) }; });
-  const stT = [el("text", { y: -24, "text-anchor": "middle" }, meas), el("text", { y: -24, "text-anchor": "middle" }, meas)];
-  const stL = [el("path", { class: "hl", "stroke-width": 1 }, meas), el("path", { class: "hl", "stroke-width": 1 }, meas)];
-  const head = el("text", { x: -30, y: -100, "font-size": 15 }, svg);
+  const G = gO.map(() => [line({ "stroke-width": 1 }, svg), el("rect", { y: 202, height: 16 }, svg)]);
+  const stL = [line({ "stroke-width": 1 }, svg), line({ "stroke-width": 1 }, svg)];
   return (t) => {
-    const k = t < 2.5 ? 0 : t < 4.5 ? ease(seg(t, 2.5, 4.5)) : t < 7.5 ? 1 : t < 9.5 ? 1 - ease(seg(t, 7.5, 9.5)) : 0;
-    const col = k > .5 ? "#004fff" : "#ff5a36";
+    fit(svg, 423.5, 100, 1000, 320);
+    const k = t < 2.5 ? 0 : t < 4.5 ? ease(seg(t, 2.5, 4.5)) : t < 7.5 ? 1 : t < 9.5 ? 1 - ease(seg(t, 7.5, 9.5)) : 0, col = k > .5 ? "#004fff" : "#ff5a36";
     qP.setAttribute("d", morphD(qPairs, k)); uP.setAttribute("d", morphD(uPairs, k));
     iP.setAttribute("x", f2(612.4 + 1.83 * k)); dP.setAttribute("d", segsToD(dSubs, -1.08 * (1 - k)));
-    G.forEach((g, i) => {
+    G.forEach(([l, r], i) => {
       const a = lerp(gO[i][0], gN[i][0], k), b = lerp(gO[i][1], gN[i][1], k);
-      g.l.setAttribute("d", `M${f2(a)},196V252M${f2(b)},196V252M${f2(a)},210H${f2(b)}`); g.l.setAttribute("stroke", col);
-      g.r.setAttribute("x", f2((a + b) / 2 - 30)); g.r.setAttribute("fill", col);
-      g.tx.setAttribute("x", f2((a + b) / 2)); g.tx.textContent = (b - a).toFixed(2);
+      l.setAttribute("d", `M${f2(a)},-30V230M${f2(b)},-30V230`); l.setAttribute("stroke", col); l.setAttribute("stroke-dasharray", "3 4");
+      r.setAttribute("x", f2(a)); r.setAttribute("width", f2(b - a)); r.setAttribute("fill", col);
     });
     const ux = 418.63 + 1.38 * k, rs = lerp(17.48, 17.97, k), rx = ux + 139.62 - rs;
-    [[ux, 17.97, "#07101990"], [rx, rs, col]].forEach(([x, w, c], i) => { stT[i].setAttribute("x", f2(x + w / 2)); stT[i].textContent = w.toFixed(2); stT[i].setAttribute("fill", c); stL[i].setAttribute("d", `M${f2(x)},-16V-4M${f2(x + w)},-16V-4M${f2(x)},-10H${f2(x + w)}`); stL[i].setAttribute("stroke", c); });
-    head.setAttribute("fill", col); head.textContent = k > .5 ? "AFTER · STRAIGHT–ROUND 40.26 · STRAIGHT–STRAIGHT 54.60" : "BEFORE · UNEVEN GAPS · U STEMS 17.97 / 17.48";
+    [[ux, 17.97], [rx, rs]].forEach(([x, w], i) => { stL[i].setAttribute("d", `M${f2(x)},-22V-6M${f2(x + w)},-22V-6M${f2(x)},-14H${f2(x + w)}`); stL[i].setAttribute("stroke", col); });
   };
 });
 
@@ -523,52 +222,42 @@ scene("construct", 12, (svg) => {
   const C = GEO.construction, [cx, cy, rx, ry] = C.outer, [, , irx, iry] = C.inner, [ox, oy] = C.sweepCentre, R = C.sweepRadius;
   const g = el("g", {}, svg);
   const dash = (e) => { e.setAttribute("pathLength", 1); e.setAttribute("stroke-dasharray", "1 1"); return e; };
-  const guides = [[-200, 0, 800, 0], [-200, 86.45, 800, 86.45], [-200, 172.9, 800, 172.9], [-200, 186.69, 800, 186.69], [290.5, -120, 290.5, 320], [201.25, -120, 201.25, 320], [379.75, -120, 379.75, 320]]
-    .map(([x1, y1, x2, y2]) => dash(el("path", { d: `M${x1},${y1}L${x2},${y2}`, class: "hl", stroke: "#ffffff30", "stroke-width": 1 }, g)));
-  const glab = [["TOP", 0], ["CENTRE", 86.45], ["BASELINE", 172.9], ["DESCENDER", 186.69]].map(([s, y]) => { const e = el("text", { x: 150, y: y - 2.5, "font-size": 3.6, fill: "#ffffff70" }, g); e.textContent = s; return e; });
+  const guides = [[-600, 0, 1200, 0], [-600, 86.45, 1200, 86.45], [-600, 172.9, 1200, 172.9], [-600, 186.69, 1200, 186.69], [290.5, -500, 290.5, 700], [201.25, -500, 201.25, 700], [379.75, -500, 379.75, 700]]
+    .map(([x1, y1, x2, y2]) => dash(line({ d: `M${x1},${y1}L${x2},${y2}`, stroke: "#ffffff30", "stroke-width": 1 }, g)));
   const lvl = el("path", {}, el("clipPath", { id: "lvl" }, el("defs", {}, svg)));
   const fill = el("path", { d: GEO.q, fill: "#004fff", "clip-path": "url(#lvl)" }, g);
-  const outer = dash(el("ellipse", { cx, cy, rx, ry, class: "hl", stroke: "#fff", "stroke-width": 1 }, g));
-  const inner = dash(el("ellipse", { cx, cy, rx: irx, ry: iry, class: "hl", stroke: "#fff", "stroke-width": 1 }, g));
-  const circ = dash(el("circle", { cx: ox, cy: oy, r: R, class: "hl", stroke: "#ffffff55", "stroke-width": 1 }, g));
+  const outer = dash(el("ellipse", { cx, cy, rx, ry, ...HL, stroke: "#fff", "stroke-width": 1 }, g));
+  const inner = dash(el("ellipse", { cx, cy, rx: irx, ry: iry, ...HL, stroke: "#fff", "stroke-width": 1 }, g));
+  const circ = dash(el("circle", { cx: ox, cy: oy, r: R, ...HL, stroke: "#ffffff55", "stroke-width": 1 }, g));
   const a0 = C.sweepFrom, a1 = C.sweepTo, P = (r, a) => [ox + r * Math.cos(a), oy + r * Math.sin(a)];
   let arcD = ""; for (let i = 0; i <= 60; i++) { const [x, y] = P(R, a0 + (a1 - a0) * i / 60); arcD += (i ? "L" : "M") + f2(x) + "," + f2(y); }
-  const arc = dash(el("path", { d: arcD, class: "hl", stroke: "#fff", "stroke-width": 1.5 }, g));
+  const arc = dash(line({ d: arcD, stroke: "#fff", "stroke-width": 1.5 }, g));
   const top = P(R, -Math.PI / 2);
-  const rad = dash(el("path", { d: `M${f2(ox)},${f2(oy)}L${f2(top[0])},${f2(top[1])}`, class: "hl", stroke: "#ffffff70", "stroke-width": 1 }, g));
+  const rad = dash(line({ d: `M${f2(ox)},${f2(oy)}L${f2(top[0])},${f2(top[1])}`, stroke: "#ffffff70", "stroke-width": 1 }, g));
   const oDot = el("rect", { x: ox - 1.4, y: oy - 1.4, width: 2.8, height: 2.8, fill: "#fff" }, g);
-  const rLab = el("text", { x: ox + 3, y: oy - 46, "font-size": 3.8, fill: "#fff" }, g); rLab.textContent = "r 90.09";
-  const ticks = []; for (let i = 0; i <= 12; i++) { const u = 0.03 + 0.94 * i / 12, a = a0 + (a1 - a0) * u, s = clamp((u - .42) / (.97 - .42)), w = lerp(10, 21.5, s * s * (3 - 2 * s)); const [x1, y1] = P(R - w / 2, a), [x2, y2] = P(R + w / 2, a); ticks.push(el("path", { d: `M${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}`, class: "hl", stroke: "#6ea2ff", "stroke-width": 1.5 }, g)); }
-  const tl = [["10.0", P(R + 13, a0 + (a1 - a0) * .08)], ["21.5", P(R + 17, a0 + (a1 - a0) * .9)]].map(([s, [x, y]]) => { const e = el("text", { x: f2(x), y: f2(y), "font-size": 4, fill: "#6ea2ff" }, g); e.textContent = s; return e; });
+  const ticks = []; for (let i = 0; i <= 12; i++) { const u = 0.03 + 0.94 * i / 12, a = a0 + (a1 - a0) * u, s = clamp((u - .42) / (.97 - .42)), w = lerp(10, 21.5, s * s * (3 - 2 * s)); const [x1, y1] = P(R - w / 2, a), [x2, y2] = P(R + w / 2, a); ticks.push(line({ d: `M${f2(x1)},${f2(y1)}L${f2(x2)},${f2(y2)}`, stroke: "#6ea2ff", "stroke-width": 1.5 }, g)); }
   const nodes = el("path", { fill: "#050608", stroke: "#fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, g);
   const qSubs = parsePath(GEO.q);
-  const step = el("text", { fill: "#ffffffb0" }, svg);
-  const STEPS = [[0, "01 · GUIDES"], [1.4, "02 · OUTER ELLIPSE"], [2.8, "03 · INNER ELLIPSE"], [4.2, "04 · SWEEP ARC, ONE CIRCLE"], [5.8, "05 · TAPER 10 → 21.5"], [7.2, "06 · FILL"], [9.6, "07 · THE SYMBOL"]];
   return (t) => {
-    const [W, H] = size(svg), z = lerp(1.08, 1, ease(t / 12)), vh = 240 * z, vw = vh * W / H, upp = vw / W;
-    svg.setAttribute("viewBox", `${f2(292 - vw / 2)} ${f2(96 - vh / 2)} ${f2(vw)} ${f2(vh)}`);
+    const z = lerp(1.08, 1, ease(t / 12)), upp = fit(svg, 292, 96, 300 * z, 250 * z);
     const out = 1 - seg(t, 11.3, 12), fadeC = 1 - seg(t, 8.8, 9.8);
     guides.forEach((e, i) => { e.setAttribute("stroke-dashoffset", f2(1 - pour(seg(t, .1 + i * .12, 1.3 + i * .12)))); e.setAttribute("opacity", f2(out)); });
-    glab.forEach((e, i) => e.setAttribute("opacity", f2(pour(seg(t, .6 + i * .15, 1.2 + i * .15)) * out)));
     outer.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 1.4, 2.8)))); inner.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 2.8, 4.2))));
     circ.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 4.2, 5.4)))); rad.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 4.6, 5.4)))); arc.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, 4.8, 5.8))));
     [outer, inner, arc, circ, rad].forEach((e) => e.setAttribute("opacity", f2(fadeC * out)));
-    oDot.setAttribute("opacity", f2(seg(t, 4.2, 4.6) * fadeC * out)); rLab.setAttribute("opacity", f2(seg(t, 5, 5.5) * fadeC * out));
+    oDot.setAttribute("opacity", f2(seg(t, 4.2, 4.6) * fadeC * out));
     ticks.forEach((e, i) => e.setAttribute("opacity", f2(pour(seg(t, 5.8 + i * .07, 6.2 + i * .07)) * fadeC * out)));
-    tl.forEach((e, i) => e.setAttribute("opacity", f2(seg(t, 6.2 + i * .6, 6.6 + i * .6) * fadeC * out)));
     const lv = lerp(196, -6, ease(seg(t, 7.2, 9.4))), amp = 3.2 * (1 - seg(t, 7.2, 9.8)); let wv = `M100,${f2(lv)}`; for (let x = 100; x <= 480; x += 8) wv += `L${x},${f2(lv + amp * Math.sin(x / 14 + t * 5))}`;
     lvl.setAttribute("d", wv + "L480,320L100,320Z"); fill.setAttribute("opacity", f2(out));
     const m = nodeMarks(qSubs, upp, 6); nodes.setAttribute("d", m.sq); nodes.setAttribute("opacity", f2(seg(t, 9.6, 10.1) * out));
-    let s = STEPS[0][1]; for (const [a, b] of STEPS) if (t >= a) s = b;
-    step.setAttribute("x", f2(292 - vw / 2 + 20 * upp)); step.setAttribute("y", f2(96 + vh / 2 - 22 * upp)); step.setAttribute("font-size", f2(11 * upp)); step.textContent = s; step.setAttribute("opacity", f2(out));
   };
 });
 
-/* reveal: outlines draw letter by letter, then fill */
+/* wordmark outlines draw letter by letter, then fill */
 scene("reveal", 7, (svg) => {
-  svg.setAttribute("viewBox", "-180 -160 1207.08 506.69");
-  const L = WEL.map((d) => [el("path", { d, fill: "#fff", "fill-opacity": 0 }, svg), el("path", { d, class: "hl", stroke: "#fff", "stroke-width": 1.25, pathLength: 1, "stroke-dasharray": "1 1" }, svg)]);
+  const L = WEL.map((d) => [el("path", { d, fill: "#fff", "fill-opacity": 0 }, svg), line({ d, stroke: "#fff", "stroke-width": 1.25, pathLength: 1, "stroke-dasharray": "1 1" }, svg)]);
   return (t) => {
+    fit(svg, 423.5, 93, 1300, 520);
     const out = 1 - seg(t, 6.3, 7);
     L.forEach(([f, s], i) => {
       s.setAttribute("stroke-dashoffset", f2(1 - ease(seg(t, .2 + i * .18, 1.9 + i * .18))));
@@ -578,61 +267,42 @@ scene("reveal", 7, (svg) => {
   };
 });
 
-/* ripple: the ring repeated outward */
+/* the ring repeated outward */
 scene("ripple", 6, (svg) => {
-  svg.setAttribute("viewBox", "-410 -195 1000 562.5");
-  const N = 7, rings = []; for (let i = 0; i < N; i++) rings.push(el("ellipse", { cx: 89.25, cy: 86.45, class: "hl", stroke: "#fff", "stroke-width": 1, "stroke-dasharray": "3 5" }, svg));
-  el("path", { d: GEO.q, fill: "#fff", transform: "translate(-201.25 0)" }, svg);
-  return (t) => rings.forEach((r, i) => {
-    const u = (t / 6 + i / N) % 1, k = 1.12 + u * 4.2;
-    r.setAttribute("rx", f2(89.25 * k)); r.setAttribute("ry", f2(86.45 * k)); r.setAttribute("opacity", f2(Math.sin(Math.PI * u) * .85));
-  });
-});
-
-/* products: the wordmark with a cycling list of product names */
-scene("products", 10, (svg) => {
-  svg.setAttribute("viewBox", "-90 -390 1720 967.5");
-  const P = ["Assist", "Advance", "Payroll", "Limits", "Repay"];
-  el("g", { fill: "#071019" }, svg).innerHTML = $("#wsrc").innerHTML;
-  const cp = el("clipPath", { id: "plist" }, el("defs", {}, svg)); el("rect", { x: 880, y: -390, width: 900, height: 967 }, cp);
-  const inner = el("g", {}, el("g", { "clip-path": "url(#plist)" }, svg));
-  const items = [...P, ...P].map((s, i) => { const e = el("text", { x: 919, y: 171.44 + i * 200, "font-size": 150, fill: "#071019", style: "font-family:var(--sans);font-weight:400" }, inner); e.textContent = s; return e; });
+  const N = 8, rings = []; for (let i = 0; i < N; i++) rings.push(el("ellipse", { cx: 290.5, cy: 86.45, ...HL, stroke: "#fff", "stroke-width": 1, "stroke-dasharray": "3 5" }, svg));
+  el("path", { d: GEO.q, fill: "#fff" }, svg);
   return (t) => {
-    const step = 2, n = Math.floor(t / step), f = pour(seg(t % step, 1.1, 1.9)), pos = (n + f) % P.length;
-    inner.setAttribute("transform", `translate(0 ${f2(-pos * 200)})`);
-    items.forEach((e, i) => e.setAttribute("fill-opacity", f2(clamp(1 - Math.abs(i - pos) * .8, .14, 1))));
+    fit(svg, 292, 93, 520, 520);
+    rings.forEach((r, i) => { const u = (t / 6 + i / N) % 1, k = 1.12 + u * 5; r.setAttribute("rx", f2(89.25 * k)); r.setAttribute("ry", f2(86.45 * k)); r.setAttribute("opacity", f2(Math.sin(Math.PI * u) * .85)); });
   };
 });
 
-/* level: the symbol fills and settles */
+/* the Q fills to a level and empties */
 scene("level", 6, (svg) => {
-  svg.setAttribute("viewBox", "106 -14 373 210");
   const lv = el("path", {}, el("clipPath", { id: "lvl2" }, el("defs", {}, svg)));
-  el("path", { d: GEO.q, class: "hl", stroke: "#ffffff70", "stroke-width": 1 }, svg);
+  line({ d: GEO.q, stroke: "#ffffff70", "stroke-width": 1 }, svg);
   el("path", { d: GEO.q, fill: "#004fff", "clip-path": "url(#lvl2)" }, svg);
-  const line = el("path", { class: "hl", stroke: "#fff", "stroke-width": 1 }, svg);
-  const lab = el("text", { x: 404, "font-size": 4.2, fill: "#ffffffa0" }, svg);
+  const ln = line({ stroke: "#fff", "stroke-width": 1 }, svg);
   return (t) => {
+    fit(svg, 292, 93, 250, 240);
     const k = ease(seg(t, .4, 3.4)) * (1 - ease(seg(t, 4.6, 5.8))), y = lerp(192, -4, k), a = 2.6 * (1 - k * .6);
-    let d = `M190,${f2(y)}`; for (let x = 190; x <= 400; x += 6) d += `L${x},${f2(y + a * Math.sin(x / 16 + t * 3))}`;
-    lv.setAttribute("d", d + "L400,240L190,240Z"); line.setAttribute("d", d);
-    lab.setAttribute("y", f2(y + 1.5)); lab.textContent = Math.round(k * 100) + "%";
+    let d = `M150,${f2(y)}`; for (let x = 150; x <= 440; x += 6) d += `L${x},${f2(y + a * Math.sin(x / 16 + t * 3))}`;
+    lv.setAttribute("d", d + "L440,260L150,260Z"); ln.setAttribute("d", d);
   };
 });
 
-/* points: the outline traced, each anchor marked as it is reached */
+/* the outline traced, each anchor marked as it is reached */
 scene("nodes", 8, (svg) => {
-  svg.setAttribute("viewBox", "104 -14 373 210");
   const subs = parsePath(GEO.q), D = segsToD(subs);
-  el("path", { d: D, class: "hl", stroke: "#07101926", "stroke-width": 1 }, svg);
-  const draw = el("path", { d: D, class: "hl", stroke: "#004fff", "stroke-width": 1.5, pathLength: 1, "stroke-dasharray": "1 1" }, svg);
-  const hl = el("path", { class: "hl", stroke: "#004fff80", "stroke-width": .75 }, svg), dots = el("path", { fill: "#004fff" }, svg);
+  line({ d: D, stroke: "#07101926", "stroke-width": 1 }, svg);
+  const draw = line({ d: D, stroke: "#004fff", "stroke-width": 1.5, pathLength: 1, "stroke-dasharray": "1 1" }, svg);
+  const hl = line({ stroke: "#004fff80", "stroke-width": .75 }, svg), dots = el("path", { fill: "#004fff" }, svg);
   const sq = el("path", { fill: "#fff", stroke: "#004fff", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
   const all = subs.flatMap((s) => s.segs);
   const p = el("path", { d: D }, tmpSvg), L = p.getTotalLength(); p.remove();
-  const at = []; let acc = 0; for (const s of subs) { const q = el("path", { d: segsToD([s]) }, tmpSvg); for (const g of s.segs) { const q2 = el("path", { d: segsToD([{ segs: [g] }]).replace(/Z$/, "") }, tmpSvg); at.push(acc / L); acc += q2.getTotalLength(); q2.remove(); } q.remove(); }
+  const at = []; let acc = 0; for (const s of subs) for (const g of s.segs) { const q = el("path", { d: segsToD([{ segs: [g] }]).replace(/Z$/, "") }, tmpSvg); at.push(acc / L); acc += q.getTotalLength(); q.remove(); }
   return (t) => {
-    const [W] = size(svg), upp = 373 / W, k = ease(seg(t, .3, 6)), out = 1 - seg(t, 7.2, 8);
+    const upp = fit(svg, 292, 93, 250, 240), k = ease(seg(t, .3, 6)), out = 1 - seg(t, 7.2, 8);
     draw.setAttribute("stroke-dashoffset", f2(1 - k)); draw.setAttribute("opacity", f2(out));
     const m = nodeMarks([{ segs: all.filter((_, i) => at[i] <= k + .002) }], upp, 6);
     sq.setAttribute("d", m.sq); hl.setAttribute("d", m.hl); dots.setAttribute("d", m.dots);
@@ -640,33 +310,20 @@ scene("nodes", 8, (svg) => {
   };
 });
 
-/* misuse examples, drawn from the master wordmark */
-(() => {
-  const W = $("#wsrc").innerHTML;
-  const v = (inner, vb = "-40 -40 927 267") => `<svg viewBox="${vb}">${inner}</svg>`;
-  const items = [
-    ["Don't stretch or squash", v(`<g transform="translate(-85 18) scale(1.2 .8)" fill="#004fff">${W}</g>`)],
-    ["Don't rotate", v(`<g transform="rotate(-10 423 93)" fill="#004fff">${W}</g>`, "-40 -110 927 407")],
-    ["Don't outline", v(`<g fill="none" stroke="#004fff" stroke-width="4">${W}</g>`)],
-    ["Don't change the colour", v(`<g fill="#ff5a36">${W}</g>`)],
-    ["Don't add effects", v(`<defs><filter id="ds"><feDropShadow dx="10" dy="14" stdDeviation="6" flood-opacity=".45"/></filter></defs><g fill="#004fff" filter="url(#ds)">${W}</g>`)],
-    ["Don't use gradients", v(`<defs><linearGradient id="gr"><stop offset="0" stop-color="#004fff"/><stop offset="1" stop-color="#77aff2"/></linearGradient></defs><g fill="url(#gr)">${W}</g>`)],
-    ["Don't retype it", v(`<text x="423" y="171" text-anchor="middle" font-family="Mozilla Text,Arial" font-size="226" fill="#004fff" font-weight="600">LIQUID</text>`)],
-    ["Don't place it on low contrast", v(`<rect x="-40" y="-40" width="927" height="267" fill="#77aff2"/><g fill="#004fff">${W}</g>`)],
-  ];
-  $("#donts").innerHTML = items.map(([c, s]) => `<figure><div class="box">${s}</div><figcaption>${c}</figcaption></figure>`).join("");
-})();
+/* extreme crop of the tail, drifting slowly */
+scene("crop", 16, (svg) => {
+  el("path", { d: GEO.q, fill: "#004fff" }, svg);
+  return (t) => { const u = (1 - Math.cos(t / 16 * Math.PI * 2)) / 2; fit(svg, lerp(352, 330, u), lerp(160, 138, u), 70, 90); };
+});
 
 /* run */
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const only = new URLSearchParams(location.search).get("scene");
 if (only) {
-  // record mode: one scene fills the window; time is set from outside with window.__seek(t)
+  // record mode: one tile fills the window; time is set with window.__seek(t)
   document.body.classList.add("rec");
-  const st = document.querySelector(`[data-scene="${only}"]`).closest(".stage");
-  const box = document.createElement("div"); box.id = "recstage"; box.appendChild(st); document.body.appendChild(box);
-  const inst = mount(st.querySelector("svg"));
-  window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0);
+  const svg = document.querySelector(`[data-scene="${only}"]`); svg.closest(".t").classList.add("on");
+  const inst = mount(svg); window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0);
 } else {
   document.querySelectorAll("svg.scn").forEach(mount);
   const io = new IntersectionObserver((es) => es.forEach((e) => { const i = live.find((x) => x.svg === e.target); if (i) i.on = e.isIntersecting; }), { rootMargin: "120px" });
