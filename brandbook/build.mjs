@@ -37,3 +37,12 @@ html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => {
 });
 writeFileSync(join(here, "index.html"), html);
 console.log(`brandbook/index.html · ${(html.length / 1024).toFixed(0)} KB`);
+
+// the brand site (a scrolling web page) shares the same tokens; its assets load from ./brand
+const siteSrc = join(here, "..", "site", "src", "index.html");
+const site = readFileSync(siteSrc, "utf8").replace(/\{\{(\w+)\}\}/g, (m, k) => {
+  if (!(k in tokens)) throw new Error(`Unknown token ${m} in site`);
+  return tokens[k];
+});
+writeFileSync(join(here, "..", "site", "index.html"), site);
+console.log(`site/index.html · ${(site.length / 1024).toFixed(0)} KB`);
