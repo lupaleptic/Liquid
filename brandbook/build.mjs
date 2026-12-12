@@ -40,7 +40,10 @@ console.log(`brandbook/index.html · ${(html.length / 1024).toFixed(0)} KB`);
 
 // the brand site (a scrolling web page) shares the same tokens; its assets load from ./brand
 const siteSrc = join(here, "..", "site", "src", "index.html");
-const site = readFileSync(siteSrc, "utf8").replace(/\{\{(\w+)\}\}/g, (m, k) => {
+const site = readFileSync(siteSrc, "utf8")
+  .replace("{{PIP_JS}}", () => readFileSync(join(here, "..", "site", "src", "pip.js"), "utf8"))
+  .replace("{{ART_JS}}", () => readFileSync(join(here, "..", "site", "src", "art.js"), "utf8"))
+  .replace(/\{\{(\w+)\}\}/g, (m, k) => {
   if (k === "BOOK") return m;
   if (!(k in tokens)) throw new Error(`Unknown token ${m} in site`);
   return tokens[k];
