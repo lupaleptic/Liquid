@@ -143,11 +143,8 @@ const STORIES = (() => {
   const BIG = 60;
   const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
 
-  /* 15 · Salary advance, told as a topographic map: one height field, a few contour levels. A blank field; a banknote
-     The month is a tall vessel (high ground) whose basin fills with liquid (a lower plateau). Week marks stand
-     on its side. Before payday a mound of liquid lifts off the surface, arcs over and fills your own basin; the
-     month's surface drops by exactly that volume, then the month carries on to payday. It melts in through a
-     swirl and out through sheared strips. */
+  /* 15 · Salary advance, told as a topographic map (one height field, a few contour levels): a blank field, a banknote
+     rises out of the terrain, a hand comes up and takes hold of it, lifts it, and everything melts away in sheared strips. */
   const N = LQ.noise;
   const soft = (d, s) => 1 / (1 + Math.exp(d / s));
   const Uc = (x, y, cx, hx, bot, top, r) => {            // distance to the centre line of an open-topped vessel
