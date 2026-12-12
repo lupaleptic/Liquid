@@ -5,44 +5,51 @@ const STORIES = (() => {
   const BIG = 60;
   const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
 
-  /* 15 · Salary advance. Big open vessel = your month. Week marks on its side. The level rises with the days;
-     before payday a body of liquid lifts off the surface, arcs over and fills your own vessel, and the
-     month's level drops by exactly that volume. Then the month carries on to payday. */
-  const U = (x, y, cx, hx, bot, top, r) => {            // distance to an open-topped vessel wall (a U)
+  /* 15 · Salary advance, told as a topographic map: one height field, a few contour levels.
+     The month is a tall vessel (high ground) whose basin fills with liquid (a lower plateau). Week marks stand
+     on its side. Before payday a mound of liquid lifts off the surface, arcs over and fills your own basin; the
+     month's surface drops by exactly that volume, then the month carries on to payday. It melts in through a
+     swirl and out through sheared strips. */
+  const N = LQ.noise;
+  const soft = (d, s) => 1 / (1 + Math.exp(d / s));
+  const Uc = (x, y, cx, hx, bot, top, r) => {            // distance to the centre line of an open-topped vessel
     if (y < top) return Math.min(Math.hypot(x - cx + hx, y - top), Math.hypot(x - cx - hx, y - top));
-    return Math.abs(box(x, y, cx, (bot - 60) / 2, hx, (bot + 60) / 2, r));
+    return Math.abs(box(x, y, cx, (bot - 70) / 2, hx, (bot + 70) / 2, r));
   };
-  const A = { mx: -30, mh: 21, yx: 44, yh: 13, bot: 36, mtop: -30, ytop: 8, ins: 2.8 };
-  const A_EMPTY = A.bot - A.ins, A_FULL = -26, A_D = 7.5;                       // dip height in the month vessel
-  const A_W = 2 * (A.mh - A.ins), A_YW = 2 * (A.yh - A.ins);
-  const A_H = A_D * A_W / A_YW, A_R = Math.sqrt(A_D * A_W / Math.PI);        // same volume: your fill, drop radius
-  const advance = { dur: 15, bounds: [-80, 80, -54, 47], frame(t) {
-    const P = presence(t, 15, 1.4, 1.4), m = seg(t, 1.2, 13.2);
-    const form = ease(seg(t, 8.6, 9.6)), q = seg(t, 9.5, 10.9), land = ease(seg(t, 10.6, 11.6));
-    const L = lerp(A_EMPTY, A_FULL, m) + A_D * form;                            // month level (y down)
-    const YL = A_EMPTY + 2 - (A_H + 2) * land;                                           // your level
-    // the lifted body: grows out of the surface, rises above the rim, arcs over, melts into your vessel
-    const r = A_R * Math.sqrt(Math.max(form - land, 0) + 1e-6);
-    let bx = A.mx, by = lerp(L + 1, -41, ease(seg(t, 8.8, 9.6)));
-    if (q > 0) { bx = lerp(A.mx, A.yx, pour(q)); by = lerp(-41, Math.min(YL, A_EMPTY) - .8 * r, Math.pow(q, 3)) - 5 * Math.sin(Math.PI * Math.min(1, q * 1.6)); }
-    const live = form > .01 && land < .995;
-    const marks = [1, 2, 3, 4].map((k) => lerp(A_EMPTY, A_FULL, k / 4));
+  const A = { mx: -24, mh: 24, yx: 48, yh: 15, bot: 34, mtop: -34, ytop: 4, th: 11 };
+  const A_EMPTY = A.bot - A.th / 2 - 1, A_FULL = A.mtop + 8, A_D = 8;
+  const A_W = 2 * (A.mh - A.th / 2), A_YW = 2 * (A.yh - A.th / 2);
+  const A_H = A_D * A_W / A_YW, A_R = Math.sqrt(A_D * A_W / Math.PI);
+  const A_MARKS = [1, 2, 3, 4].map((k) => lerp(A_EMPTY, A_FULL, k / 4));
+  const advance = { dur: 16, bounds: [-86, 86, -60, 46], frame(t) {
+    const inn = 1 - ease(seg(t, 0, 2.2)), out = ease(seg(t, 13.8, 16));   // turbulence at the seams
+    const m = seg(t, 1.6, 13.6);
+    const form = ease(seg(t, 8.4, 9.5)), q = seg(t, 9.4, 10.9), land = ease(seg(t, 10.6, 11.8));
+    const L = lerp(A_EMPTY, A_FULL, m) + A_D * form;
+    const YL = A_EMPTY + 2 - (A_H + 2) * land;
+    const r = A_R * Math.sqrt(Math.max(form - land, 0));
+    let bx = A.mx, by = lerp(L + 2, -44, ease(seg(t, 8.6, 9.5)));
+    if (q > 0) { bx = lerp(A.mx, A.yx, pour(q)); by = lerp(-44, Math.min(YL, A_EMPTY) - .7 * r, Math.pow(q, 3)) - 5 * Math.sin(Math.PI * Math.min(1, q * 1.6)); }
+    const live = r > .3;
+    const vis = 1 - .85 * Math.max(inn, out);
     return {
-      levels: [0, -2.3, -4.8], glevels: [0], bg: .85, bgLevels: [.52], bgfreq: .018, bgClear: 16,
-      wfreq: .03, detail: 0, flow: .07,
-      warp: (x, y) => .55 + 1.1 * (live ? Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / 300) : 0) + (1 - P) * 9,
+      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .05,
+      detail: .004 * Math.max(inn, out),
+      warp: (x, y) => .9 + 14 * Math.max(inn, out) + (live ? 1.4 * Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / 260) : 0),
       f: (x, y) => {
-        const wave = .5 * Math.sin(x * .22 + t * 1.6);
-        let liq = Math.max(box(x, y, A.mx, -12, A.mh - A.ins, 48 - A.ins, 9), L + wave - y);
-        const you = Math.max(box(x, y, A.yx, -12, A.yh - A.ins, 48 - A.ins, 7), YL + wave - y);
-        if (live) liq = smin(liq, circle(x, y, bx, by, r), q > 0 ? 3 : 7);
-        liq = smin(liq, you, land > 0 && land < 1 ? 4 : .01);
-        return liq + (1 - P) * 60;
-      },
-      g: (x, y) => {
-        let d = Math.min(U(x, y, A.mx, A.mh, A.bot, A.mtop, 11) - 1, U(x, y, A.yx, A.yh, A.bot, A.ytop, 8) - 1);
-        for (let k = 0; k < 4; k++) d = Math.min(d, capsule(x, y, A.mx - A.mh - 9 - (k === 3 ? 3 : 0), marks[k], A.mx - A.mh - 4.5, marks[k], .9));
-        return d + (1 - P) * 60;
+        if (inn > 0) { const a = 2.6 * inn * Math.exp(-(x * x + y * y) / 2600), c = Math.cos(a), s = Math.sin(a); [x, y] = [x * c - y * s, x * s + y * c]; }
+        if (out > 0) x += 18 * out * N(y * .11, t * .4) + 6 * out * N(y * .5, 3);
+        const wave = .6 * Math.sin(x * .2 + t * 1.4);
+        // high ground: vessel walls and week marks
+        let wall = Math.min(Uc(x, y, A.mx, A.mh, A.bot, A.mtop, 12), Uc(x, y, A.yx, A.yh, A.bot, A.ytop, 9)) - A.th / 2;
+        for (let k = 0; k < 4; k++) { const xl = A.mx - A.mh - 10; wall = Math.min(wall, capsule(x, y, xl - (k === 3 ? 12 : 6), A_MARKS[k], xl, A_MARKS[k], 3)); }
+        // the liquid plateau
+        let liq = Math.max(box(x, y, A.mx, 0, A.mh - A.th / 2, 40, 8), L + wave - y);
+        liq = Math.min(liq, Math.max(box(x, y, A.yx, 0, A.yh - A.th / 2, 40, 6), YL + wave - y));
+        if (live) liq = smin(liq, circle(x, y, bx, by, r), q > 0 ? 3.5 : 8);
+        const hs = vis * Math.max(soft(wall, 1.7), .56 * soft(liq, 2.1));
+        const terrain = .2 * N(x * .02 + 40, y * .02 + t * .025) + .06 * N(x * .05 - t * .03, y * .05) - .025;
+        return hs + terrain * (1 - .85 * clamp(hs * 2.2));
       } };
   } };
 
