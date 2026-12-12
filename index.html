@@ -137,48 +137,64 @@ nav .r{margin-left:auto;display:flex;gap:8px}
 .thread{position:relative}
 .thread .pin{position:sticky;top:64px;height:calc(100vh - 64px);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .thread .track{display:flex;will-change:transform;padding:0 var(--side)}
+.ts{--night:#030b18;--soft:#f6f9ff;--tint:#eef4ff;--line:#cfdcf5;--blue:#004fff;--ink:#071019;--signal:#ff5a36}
 .ts{flex:none;width:var(--sw);aspect-ratio:16/9;position:relative;container-type:inline-size;overflow:hidden;color:var(--ink)}
 .ts+.ts{box-shadow:-1px 0 0 #0710191a}
-.ts.paper{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.ts.navy{background:var(--night);color:#fff}.ts.blue{background:var(--blue);color:#fff}
+.ts.paper{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.ts.navy{background:var(--night);color:#fff}
+.ts.blue{background:var(--blue);color:#fff}
 .ts.navy::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#2d5bd1 .12cqw,transparent .16cqw);background-size:2.5cqw 2.5cqw;opacity:.6}
 .tsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tsv *{vector-effect:non-scaling-stroke}
-.thr{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--pour)}
-.navy .thr{stroke:#6ea2ff}.blue .thr{stroke:#fff}
-.ta{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s var(--pour) .7s}
+.tsv .thr{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--pour)}
+.navy .thr{stroke:#6ea2ff}
+.blue .thr{stroke:#fff}
+.tsv .ta{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s var(--pour) .7s}
 .paper .ta{stroke:var(--blue)}
-.ta.dash{stroke:var(--signal);stroke-dasharray:.006 .012;stroke-dashoffset:0;opacity:0;transition:opacity .6s .9s}
-.ta.thin,.thin{stroke-width:1;fill:none;stroke:currentColor;opacity:.35}
+.tsv .ta.dash{stroke:var(--signal);stroke-dasharray:.006 .012;stroke-dashoffset:0;opacity:0;transition:opacity .6s .9s}
+.tsv .ta.thin,.tsv .thin{stroke-width:1;fill:none;stroke:currentColor;opacity:.35}
 .paper .thin{stroke:var(--blue)}
-.tf{opacity:0;transform:translateY(14px);transition:opacity .8s var(--pour),transform .8s var(--pour);transition-delay:calc(.9s + var(--i,0)*.25s);transform-box:fill-box}
-.tl{font:500 15px var(--sans);letter-spacing:.16em;text-transform:uppercase;fill:currentColor}
-.paper .tl{fill:var(--blue)}.tl.mu{opacity:.55}.paper .tl.mu{fill:var(--ink)}.tl.sg,.paper .tl.sg{fill:var(--signal)}
-.tm{font:400 30px var(--serif);fill:var(--ink)}
-.sg{fill:var(--signal)}
-.fillw{fill:#ffffff26}
-.node{fill:#fff;stroke:var(--blue);stroke-width:1.6}.nodein{fill:var(--blue)}
-.card{fill:var(--soft);stroke:var(--line)}
-.ring0{fill:none;stroke:#ffffff1f;stroke-width:22}
-.ringp{stroke:#6ea2ff!important;stroke-width:22;transition-duration:2.6s!important}
+.tsv .tf{opacity:0;transform:translateY(14px);transition:opacity .8s var(--pour),transform .8s var(--pour);transition-delay:calc(.9s + var(--i,0)*.25s);transform-box:fill-box}
+.tsv .tl{font:500 15px var(--sans);letter-spacing:.16em;text-transform:uppercase;fill:currentColor}
+.paper .tl{fill:var(--blue)}
+.tsv .tl.mu{opacity:.55}
+.paper .tl.mu{fill:var(--ink)}
+.tsv .tl.sg,.paper .tl.sg{fill:var(--signal)}
+.tsv .tm{font:400 30px var(--serif);fill:var(--ink)}
+.tsv .sg{fill:var(--signal)}
+.tsv .fillw{fill:#ffffff26}
+.tsv .node{fill:#fff;stroke:var(--blue);stroke-width:1.6}
+.tsv .nodein{fill:var(--blue)}
+.tsv .card{fill:var(--soft);stroke:var(--line)}
+.tsv .ring0{fill:none;stroke:#ffffff1f;stroke-width:22}
+.tsv .ringp{stroke:#6ea2ff!important;stroke-width:22;transition-duration:2.6s!important}
 .ts.on .ringp{stroke-dashoffset:.25!important}
-.tick{stroke:#ffffff80;stroke-width:1.4}
-.tbig{font:350 120px var(--serif);fill:#fff;letter-spacing:-4px}
-.track{stroke:#ffffff40;stroke-width:3}.trackon{stroke:#fff;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--pour);transition-delay:calc(1.1s + var(--i,0)*.25s)}
-.knob{fill:#fff}
-.bar{fill:var(--tint);stroke:var(--line)}.bar.on{fill:var(--blue);stroke:var(--blue)}
-.qend{fill:#ffffff}.fillq{fill:#6ea2ff2e}
-.ts.on .thr,.ts.on .ta,.ts.on .trackon{stroke-dashoffset:0}.ts.on .ta.dash{opacity:1}
+.tsv .tick{stroke:#ffffff80;stroke-width:1.4}
+.tsv .tbig{font:350 120px var(--serif);fill:#fff;letter-spacing:-4px}
+.tsv .track{stroke:#ffffff40;stroke-width:3}
+.tsv .trackon{stroke:#fff;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--pour);transition-delay:calc(1.1s + var(--i,0)*.25s)}
+.tsv .knob{fill:#fff}
+.tsv .bar{fill:var(--tint);stroke:var(--line)}
+.tsv .bar.on{fill:var(--blue);stroke:var(--blue)}
+.tsv .qend{fill:#ffffff}
+.tsv .fillq{fill:#6ea2ff2e}
+.ts.on .thr,.ts.on .ta,.ts.on .trackon{stroke-dashoffset:0}
+.ts.on .ta.dash{opacity:1}
 .ts.on .tf{opacity:1;transform:none}
 .tin{position:absolute;inset:0;padding:4.4cqw 6.8cqw;display:flex;flex-direction:column}
 .ttop,.tbot{display:flex;justify-content:space-between;align-items:center;font:500 .95cqw var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
 .paper .ttop span{color:var(--blue)}
-.twm{width:8cqw}.paper .twm{color:var(--blue)}
+.twm{width:8cqw}
+.paper .twm{color:var(--blue)}
 .th{font:350 6.2cqw/1.02 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-top:5.6cqw;max-width:52%}
-.th em{font-style:italic;color:var(--blue)}.navy .th em{color:#6ea2ff}.blue .th em{color:#fff;opacity:.75}
+.th em{font-style:italic;color:var(--blue)}
+.navy .th em{color:#6ea2ff}
+.blue .th em{color:#fff;opacity:.75}
 .th .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .th .w>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--pour);transition-delay:calc(.15s + var(--k)*.06s)}
 .ts.on .th .w>span{transform:none}
 .tbot{margin-top:auto}
+
 .tbar{display:flex;align-items:center;gap:18px;padding:22px var(--side) 0;font:500 9.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
 .tbar .prog{flex:1;height:1px;background:var(--line);position:relative}
 .tbar .prog i{position:absolute;left:0;top:-1px;height:3px;background:var(--blue);width:0}
@@ -331,7 +347,7 @@ footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;p
 
 <section class="sec" id="motion"><div class="wrap">
 <span class="tab">Motion</span>
-<div class="shead"><h2 class="d2">Everything <em>pours,</em> <span class="fade">then settles.</span></h2><p class="small">Nine loops for launches, product, social and the stage. 1920 × 1080, MP4.</p></div>
+<div class="shead"><h2 class="d2">The line draws, <em>then everything follows.</em></h2><p class="small">Nine loops cut from the thread, for launches, product, social and the stage. 1920 × 1080, MP4.</p></div>
 <div class="cells" id="vids"></div>
 </div></section>
 
@@ -454,7 +470,7 @@ const THREAD=[
   art:`${[[960,'Employee','requests'],[1200,'Employer','approves'],[1440,'Liquid','funds']].map(([x,a,b],i)=>`<g class="tf" style="--i:${i}"><circle cx="${x}" cy="120" r="20" class="node"/><circle cx="${x}" cy="120" r="8" class="nodein"/><path d="M${x} 140V600" class="thin"/><rect x="${x-105}" y="600" width="210" height="150" class="card"/><text x="${x-85}" y="640" class="tl mu">0${i+1}</text><text x="${x-85}" y="700" class="tm">${a}</text><text x="${x-85}" y="732" class="tm">${b}</text></g>`).join('')}`},
  {bg:'navy',sec:'Speed',h:'Twenty-four<br><em>hours.</em>',
   line:'M0 120H1600',
-  art:`<path d="M1150 120V140" class="thin"/><circle cx="1150" cy="400" r="260" class="tf ring0"/><circle cx="1150" cy="400" r="260" class="ta ringp" pathLength="1" transform="rotate(-90 1150 400)"/>${Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2,r1=i%6?228:214;return `<path class="tf tick" d="M${(1150+Math.sin(a)*r1).toFixed(1)} ${(400-Math.cos(a)*r1).toFixed(1)}L${(1150+Math.sin(a)*242).toFixed(1)} ${(400-Math.cos(a)*242).toFixed(1)}"/>`}).join('')}<text x="1150" y="440" text-anchor="middle" class="tbig" data-count="24" data-suf="h">0h</text>`},
+  art:`<path d="M1150 120V140" class="thin"/><circle cx="1150" cy="400" r="260" class="tf ring0"/><circle cx="1150" cy="400" r="260" class="ta ringp" pathLength="1" transform="rotate(-90 1150 400)"/>${Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2,r1=i%6?228:214;return `<path class="tf tick" d="M${(1150+Math.sin(a)*r1).toFixed(1)} ${(400-Math.cos(a)*r1).toFixed(1)}L${(1150+Math.sin(a)*242).toFixed(1)} ${(400-Math.cos(a)*242).toFixed(1)}"/>`}).join('')}<text x="1150" y="440" text-anchor="middle" class="tbig" data-count="24" data-suf="h">24h</text>`},
  {bg:'paper',sec:'Repayment',h:'Repaid from<br><em>payroll.</em>',
   line:'M0 120H900V220H1000V320H1100V420H1200V520H1300V620H1400V720H1600',
   art:`<g class="tf"><text x="905" y="90" class="tl">$1,200</text><text x="1420" y="700" class="tl">$0</text>${[1,2,3,4,5,6].map(k=>`<text x="${850+k*100}" y="${120+k*100+40}" class="tl mu" text-anchor="middle">P${k}</text>`).join('')}</g>`},
@@ -528,7 +544,7 @@ $('bgs').innerHTML=Object.entries(BGS).map(([k,b])=>`<div class="rv"><span class
 
 // ---------- motion
 const MO='brand/motion/';
-const VIDS=[['logo-reveal','Logo reveal','6 s'],['q-pour','Q pour','5 s'],['sky-cycle','Sky cycle','20 s'],['verify','Verify','5 s'],['notification','Notification','6 s'],['24h','24 hours','5 s'],['sweep-wipe','Sweep wipe','7.5 s'],['process','Process','6 s'],['rain-level','Rain to level','8 s']];
+const VIDS=[['thread','The thread','15 s'],['logo-reveal','Logo reveal','6 s'],['opening','Opening','6 s'],['contained-flow','Contained flow','6 s'],['process','Process','6 s'],['24h','24 hours','6 s'],['repayment','Repayment','6 s'],['limits','Limits','6 s'],['sign-off','Sign-off','6 s']];
 $('vids').innerHTML=VIDS.map(([f,n,s])=>`<div class="rv"><span class="lbl">${s} loop</span><video src="${MO}liquid-${f}.mp4" poster="${MO}liquid-${f}.jpg" muted loop playsinline preload="none" aria-label="${n} animation"></video><div class="row"><h3>${n}</h3><button class="dl" data-file="${MO}liquid-${f}.mp4">${DL}MP4</button></div></div>`).join('');
 const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else if(!v.autoplay)v.pause()}),{threshold:.35});
 document.querySelectorAll('#vids video').forEach(v=>vo.observe(v));

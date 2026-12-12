@@ -1,29 +1,29 @@
-// ---- animation stages
-const tick='<svg viewBox="0 0 24 24" style="width:calc(var(--v)*26);height:calc(var(--v)*26);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12 5 5L20 7" pathLength="30"/></svg>';
-$('vlist').innerHTML=['Identity','Tenure','Salary band','Approved limit'].map((l,i)=>`<div class="vchk" style="--d:${i};display:flex;gap:calc(var(--v)*14);align-items:center;font:400 calc(var(--v)*24) var(--sans)">${tick}${l}</div>`).join('');
-$('pnodes').innerHTML=['Request','Approve','Fund','Repay'].map((l,i)=>`<div style="display:grid;justify-items:center;gap:calc(var(--v)*16);margin-top:calc(var(--v)*-24)"><i class="pnode" style="--d:${i};width:calc(var(--v)*48);height:calc(var(--v)*48);border-radius:50%;border:2px solid #fff;display:block"></i><p style="font:400 calc(var(--v)*26) var(--sans);letter-spacing:-.02em">${l}</p></div>`).join('');
-sd=21;
-$('drops').innerHTML=Array.from({length:14},(_,i)=>{const x=(400+rnd()*200).toFixed(0),y=(rnd()*80).toFixed(0);return `<line class="drop" style="--d:${i}" x1="${x}" y1="${y}" x2="${x}" y2="${+y+26}"/>`}).join('');
-$('skyrainlines').innerHTML=rain(110,1000,562,30,.55);
+// ---- animation stages: thread frames played as one-shot loops
+const FRD=6000;
+document.querySelectorAll('.st[data-frame]').forEach(st=>{const i=+st.dataset.frame;st.style.background=({navy:'#030b18',paper:'#fff',blue:'#004fff'})[THREAD[i].bg];
+  st.innerHTML=threadSlide(THREAD[i],i,THREAD.length).replace('class="ts ','class="ts loop ')+`<p class="cap" style="display:none">${THREAD[i].sec}</p>`;
+  const h=st.querySelector('.th');let k=0;h.innerHTML=h.innerHTML.split(/(<br>|<em>|<\/em>)/).map(part=>/^</.test(part)?part:part.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w"><span style="--k:${k++}">${w}</span></span>`).join('')).join('')});
+$('ptrack').innerHTML=THREAD.map((s,i)=>threadSlide(s,i,THREAD.length).replace('class="ts ','class="ts on done ')).join('');
+// restart the one-shot frames every 6 s while they are on screen
+const restart=st=>st.getAnimations({subtree:true}).forEach(a=>{a.currentTime=0;a.play()});
+const vis=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){vis.add(e.target);restart(e.target)}else vis.delete(e.target)}));
+document.querySelectorAll('.st[data-frame]').forEach(s=>io.observe(s));
+setInterval(()=>{if(!document.body.classList.contains('solo'))vis.forEach(restart)},FRD);
 
 // ---- spec table + storyboard
 $('animspec').innerHTML='<tr>'+['Piece','Length','Easing','Use'].map(h=>`<th class="mo" style="text-align:left;font-weight:300;opacity:.6;padding:0 0 calc(var(--u)*12)">${h}</th>`).join('')+'</tr>'+[
-['Logo reveal','6 s','Pour','Film openers and closers, launches'],
-['Q pour','5 s','Pour','Loading, app launch, social intros'],
-['Sky cycle','10 s','Ease in-out','Backgrounds, long scroll stories'],
-['Verify','5 s','Pour, settle','Onboarding, how-it-works films'],
-['Notification','6 s','Pour','Product films, social ads'],
-['24 hours','5 s','Pour','Time promises, stats'],
-['Sweep wipe','7.5 s','Pour','Scene changes between messages'],
-['Process','6 s','Pour','Explainers, decks'],
-['Rain to level','8 s','Settle, linear','Ambient loops, screens, events']
+['The thread','15 s','Pour, linear','Deck openers, launch films, the site'],
+['Logo reveal','6 s','Pour','Film openers and closers'],
+['Opening','6 s','Pour','First frame of a deck or film'],
+['Contained flow','6 s','Pour, settle','The brand idea, explainers'],
+['Process','6 s','Pour','How it works, onboarding'],
+['24 hours','6 s','Pour','Time promises, stats'],
+['Repayment','6 s','Pour','Payroll and repayment stories'],
+['Limits','6 s','Pour','Employer controls, sales decks'],
+['Sign-off','6 s','Pour','Closers, end cards']
 ].map(r=>`<tr style="border-top:1px solid #0710191a">${r.map((c,i)=>`<td style="padding:calc(var(--u)*14) calc(var(--u)*10) calc(var(--u)*14) 0;${i==0?'font-weight:500':''}${i==1||i==2?';font-family:var(--mono);font-weight:300':''}">${c}</td>`).join('')}</tr>`).join('');
-const stq=(o,f,l)=>`<div><div style="aspect-ratio:16/9;background:var(--blue);border-radius:calc(var(--u)*6);display:grid;place-items:center"><svg viewBox="-30 -30 906 250" style="width:62%">${o}</svg></div><p class="mo mu" style="margin-top:calc(var(--u)*6)">${f} · ${l}</p></div>`;
-$('story').innerHTML=[
-stq('<path d="{{QD}}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="300 2000"/>','0.0 s','The Q starts to draw'),
-stq('<path d="{{QD}}" fill="none" stroke="#fff" stroke-width="2"/>','1.8 s','Outline closes'),
-stq('<path d="{{QD}}" fill="#fff"/><g fill="#fff" opacity=".5" transform="translate(0 60)">{{WL}}{{WI1}}</g>','2.6 s','Q fills, letters rise'),
-stq('<use href="#wmg" fill="#fff"/>','3.4 s','Hold the wordmark')].join('');
+$('story').innerHTML=[['0.0 s','The line enters','st0'],['1.6 s','The drawing follows','st1'],['2.2 s','Words rise, labels fade up','st2'],['3.4 s','Hold','st3']].map(([tm,l,c])=>`<div><div class="sb ${c}" style="aspect-ratio:16/9;position:relative;overflow:hidden">${threadSlide(THREAD[0],0,10).replace('class="ts ','class="ts on done ')}</div><p class="mo mu" style="margin-top:calc(var(--u)*8)">${tm} · ${l}</p></div>`).join('');
 
 // ---- infographics
 const ico=(i,v=32)=>`<svg viewBox="0 0 ${v} ${v}" style="width:calc(var(--u)*56);height:calc(var(--u)*56);fill:none;stroke:currentColor;stroke-width:${1.5*v/24};stroke-linecap:round;stroke-linejoin:round"><use href="#i-${i}"/></svg>`;

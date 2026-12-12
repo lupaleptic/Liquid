@@ -7,12 +7,14 @@
 <meta name="claude:search" content="Brand identity guidelines for Liquid, a workplace credit and salary advance company. A book of wide pages covering the brand idea, voice, logo construction, colour, typography, graphic devices, product, stationery, social and motion. Liquid Blue fields, a night-sky gradient system and a Q mark with a swept tail. Also called a brand book, style guide or logo guidelines.">
 <style>
 @font-face{font-family:"Mozilla Text";src:url(data:font/woff2;base64,{{MOZ}}) format("woff2");font-weight:200 700;font-display:block}
+@font-face{font-family:"Newsreader";src:url(data:font/woff2;base64,{{NEWS}}) format("woff2");font-weight:200 800;font-display:block}
+@font-face{font-family:"Newsreader";src:url(data:font/woff2;base64,{{NEWSI}}) format("woff2");font-weight:200 800;font-style:italic;font-display:block}
 @font-face{font-family:"Plex Mono";src:url(data:font/woff2;base64,{{PLEX300}}) format("woff2");font-weight:300}
 @font-face{font-family:"Plex Mono";src:url(data:font/woff2;base64,{{PLEX400}}) format("woff2");font-weight:400}
 :root{color-scheme:light dark;--bg:light-dark(#e6eaef,#04070c);--chrome:light-dark(#071019,#e7f1ff);
 --blue:#004fff;--ink:#071019;--paper:#fff;--mist:#f2f6fb;--signal:#ff5a36;
 --s0:#fff;--s1:#e7f1ff;--s2:#77aff2;--s3:#2165cd;--s4:#102b55;--s5:#030b18;
---sans:"Mozilla Text",Arial,sans-serif;--mono:"Plex Mono",ui-monospace,Menlo,monospace;
+--sans:"Mozilla Text",Arial,sans-serif;--serif:"Newsreader",Georgia,serif;--mono:"Plex Mono",ui-monospace,Menlo,monospace;
 --pour:cubic-bezier(.22,.8,.16,1);--settle:cubic-bezier(.3,1.3,.45,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -35,9 +37,12 @@ main{padding:8px max(2.5vw,16px) 64px;display:grid;gap:max(1.6vw,14px);max-width
 .ft{margin-top:auto;display:flex;justify-content:space-between;font:300 max(11px,calc(var(--u)*17))/1.4 var(--mono);opacity:.7}
 .blue{background:var(--blue);color:#fff}.ink{background:var(--ink);color:#fff}.night{background:var(--s5);color:#fff}.mist{background:var(--mist)}
 h1,h2,h3,p{margin:0}
-.d1{font:400 calc(var(--u)*150)/.95 var(--sans);letter-spacing:-.055em}
-.d2{font:400 calc(var(--u)*96)/1.02 var(--sans);letter-spacing:-.05em}
-.d3{font:400 calc(var(--u)*56)/1.08 var(--sans);letter-spacing:-.04em}
+.d1{font:350 calc(var(--u)*150)/.98 var(--serif);letter-spacing:-.035em}
+.d2{font:350 calc(var(--u)*100)/1.02 var(--serif);letter-spacing:-.03em}
+.d3{font:350 calc(var(--u)*60)/1.08 var(--serif);letter-spacing:-.02em}
+.d1,.d2,.d3{font-variation-settings:"opsz" 72}
+:is(.d1,.d2,.d3) em{font-style:italic;color:var(--blue)}
+:is(.blue,.st) :is(.d1,.d2,.d3) em{color:#fff;opacity:.72}:is(.ink,.night) :is(.d1,.d2,.d3) em{color:var(--s2)}
 .d4{font:400 calc(var(--u)*34)/1.18 var(--sans);letter-spacing:-.03em}
 .tx{font:400 max(13px,calc(var(--u)*22))/1.5 var(--sans);letter-spacing:-.01em}
 .sm{font:400 max(12px,calc(var(--u)*18))/1.45 var(--sans)}
@@ -85,7 +90,7 @@ h1,h2,h3,p{margin:0}
 .qdraw .qf{fill:#fff;stroke:none;animation:fill 4s var(--pour) infinite}
 .lvl{animation:level 4.5s var(--settle) infinite}
 .flw{animation:flow 9s linear infinite}
-.rain{animation:fall 1.6s linear infinite}
+.rain{animation:none}
 .wv{animation:wob 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.qdraw path{stroke-dashoffset:0}.qdraw .qf{opacity:1}}
 
@@ -105,6 +110,7 @@ h1,h2,h3,p{margin:0}
 .post{height:auto!important;width:100%;min-height:110vw}
 }
 {{MORE_CSS}}
+{{THREAD_CSS}}
 @media print{nav{display:none}main{padding:0;gap:0;max-width:none}.pg{border-radius:0;break-after:page;width:1920px}body{background:#fff}}
 </style>
 </head>
@@ -375,19 +381,19 @@ h1,h2,h3,p{margin:0}
 <div class="hd"><span>D / Typography</span><span>Typefaces</span><span>14</span></div>
 <div class="g c2 nar1" style="gap:calc(var(--u)*60)">
 <div style="display:grid;align-content:space-between;gap:calc(var(--u)*24)">
-<p class="mo" style="color:var(--s2)">Mozilla Text · variable 200–700</p>
-<p style="font:400 calc(var(--u)*300)/.9 var(--sans);letter-spacing:-.06em">Aa</p>
-<div style="display:flex;gap:calc(var(--u)*30);flex-wrap:wrap;font:400 calc(var(--u)*40) var(--sans);letter-spacing:-.03em"><span style="font-weight:200">Light</span><span style="font-weight:300">Book</span><span>Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:700">Bold</span></div>
-<p class="tx mu">For everything we say: headlines, interface and body copy. Headlines are set at Regular with tight tracking, −5% at display sizes. Its open, humane shapes carry the calm in our voice.</p>
+<p class="mo" style="color:var(--s2)">Newsreader · variable, display optical size</p>
+<p style="font:350 calc(var(--u)*300)/.9 var(--serif);letter-spacing:-.04em;font-variation-settings:'opsz' 72">A<em style="color:var(--s2)">a</em></p>
+<div style="display:flex;gap:calc(var(--u)*30);flex-wrap:wrap;font:350 calc(var(--u)*40) var(--serif);font-variation-settings:'opsz' 72"><span>Book 350</span><em>Book italic</em><span style="font-weight:500">Medium</span></div>
+<p class="tx mu">For what we stand behind: headlines, statements and big numbers. Set at Book 350 with tight tracking. One phrase in each headline turns italic and blue, the part we want remembered.</p>
 </div>
 <div style="display:grid;align-content:space-between;gap:calc(var(--u)*24)">
-<p class="mo" style="color:var(--s2)">IBM Plex Mono · Light and Regular</p>
-<p style="font:300 calc(var(--u)*300)/.9 var(--mono);letter-spacing:-.04em">24h</p>
-<div style="font:300 calc(var(--u)*40) var(--mono)">LQ2480 · $1,200.00</div>
-<p class="tx mu">For what we measure: amounts, limits, codes, dates and labels. Plex Mono makes every number line up and reads as exact, which is what people need from money.</p>
+<p class="mo" style="color:var(--s2)">Mozilla Text · variable 200–700</p>
+<p style="font:400 calc(var(--u)*300)/.9 var(--sans);letter-spacing:-.06em">Aa</p>
+<div style="display:flex;gap:calc(var(--u)*30);flex-wrap:wrap;font:400 calc(var(--u)*40) var(--sans);letter-spacing:-.03em"><span style="font-weight:300">Book</span><span>Regular</span><span style="font-weight:500">Medium</span></div>
+<p class="tx mu">For everything we explain: interface, body copy and labels. Its open, humane shapes carry the calm in our voice. Amounts and codes in product use IBM Plex Mono.</p>
 </div>
 </div>
-<div class="ft"><span>Fallbacks · Arial, then system sans · ui-monospace, Menlo</span><span>Both typefaces are open source</span></div>
+<div class="ft"><span>Fallbacks · Arial, then system sans · ui-monospace, Menlo</span><span>Newsreader, Mozilla Text and Plex Mono are open source</span></div>
 </div>
 </section>
 
@@ -404,22 +410,20 @@ h1,h2,h3,p{margin:0}
 <div class="in">
 <div class="hd"><span>E / Graphic language</span><span>Graphic devices</span><span>16</span></div>
 <div class="g c4" style="flex:1">
-<div class="tile" style="background:var(--blue)">
-<svg viewBox="0 0 400 300" style="flex:1;width:100%" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2" style="vector-effect:non-scaling-stroke">
-<path d="M-10 170 C 110 100 290 100 410 170" stroke-width="3"/><path d="M-10 200 C 110 130 290 130 410 200" opacity=".55"/><path d="M-10 230 C 110 160 290 160 410 230" opacity=".3"/><path d="M-10 260 C 110 190 290 190 410 260" opacity=".15"/></g></svg>
-<p class="d4">The sweep</p><p class="sm" style="opacity:.75">The level line from inside the Q. Use it to divide, underline and hold a number.</p>
+<div class="tile gd" style="background:#ffffff0a">
+<svg viewBox="0 0 400 300" style="flex:1;width:100%" aria-hidden="true"><path class="gdl" pathLength="1" d="M-10 230C90 230 170 230 236 226A82 82 0 1 1 238 226C270 232 330 250 410 262"/><path class="gdl gdl2" pathLength="1" d="M160 160C190 148 214 172 240 160S292 148 318 160"/></svg>
+<p class="d4">The line</p><p class="sm" style="opacity:.75">One continuous stroke that carries the story from frame to frame. It may loop into the Q, step, or hold a level, but it never breaks.</p>
 </div>
-<div class="tile" style="background:#ffffff10">
-<svg viewBox="0 0 400 300" style="flex:1;width:100%" aria-hidden="true" id="levels"></svg>
-<p class="d4">The level</p><p class="sm" style="opacity:.75">Containers filled to a line. Shows a limit and what's inside it, in product and in data.</p>
+<div class="tile gd" style="background:#ffffff0a">
+<svg viewBox="0 0 400 300" style="flex:1;width:100%" aria-hidden="true"><path d="M110 40V200A50 50 0 0 0 160 250H240A50 50 0 0 0 290 200V40" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M90 100H310" stroke="#ff5a36" stroke-width="1.4" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/><g class="gdlv"><path d="M111 150C150 138 180 162 200 150S260 138 289 150V200A49 49 0 0 1 240 249H160A49 49 0 0 1 111 200Z" fill="#6ea2ff40"/><path d="M111 150C150 138 180 162 200 150S260 138 289 150" fill="none" stroke="#6ea2ff" stroke-width="1.6" vector-effect="non-scaling-stroke"/></g><text x="316" y="104" class="lab" style="font-size:11px;fill:#ff5a36">LIMIT</text></svg>
+<p class="d4">The level</p><p class="sm" style="opacity:.75">A container filled to a line, below a limit set by the company. It shows what is used and what is left.</p>
 </div>
-<div class="tile" style="background:linear-gradient(var(--s3),var(--s5))">
-<svg viewBox="0 0 400 300" style="flex:1;width:100%" aria-hidden="true" id="rainbox"></svg>
-<p class="d4">Rain</p><p class="sm" style="opacity:.75">Thin falling strokes, always vertical. Heavier as the sky darkens. Ambient, never decoration on its own.</p>
+<div class="tile gd" style="background:#ffffff0a;padding:0"><div id="gdots" style="flex:1;position:relative;overflow:hidden"></div>
+<div style="padding:calc(var(--u)*28);padding-top:0;display:grid;gap:calc(var(--u)*14)"><p class="d4">The dot grid</p><p class="sm" style="opacity:.75">The working surface behind dark pages and screens. Regular, quiet and evenly lit. Never scattered or animated as rain.</p></div>
 </div>
-<div class="tile" style="background:#000">
-<svg viewBox="0 0 400 300" style="flex:1;width:100%" aria-hidden="true" id="flowbox"></svg>
-<p class="d4">Flow lines</p><p class="sm" style="opacity:.75">Horizontal lines that fade in from the left. Money moving through payroll, request to repayment.</p>
+<div class="tile gd" style="background:#fff;color:var(--ink)">
+<svg viewBox="0 0 400 300" style="flex:1;width:100%" aria-hidden="true"><g stroke="#cfdcf5" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"><path d="M0 60H400M0 150H400M0 240H400M100 0V300M300 0V300"/></g><rect x="104" y="64" width="192" height="82" fill="#f6f9ff" stroke="#004fff" stroke-width="1.2" vector-effect="non-scaling-stroke"/><g fill="#fff" stroke="#004fff" stroke-width="1.2"><rect x="100" y="60" width="8" height="8"/><rect x="292" y="60" width="8" height="8"/><rect x="100" y="142" width="8" height="8"/><rect x="292" y="142" width="8" height="8"/></g><text x="124" y="112" style="font:350 26px var(--serif);fill:#071019">Selected</text></svg>
+<p class="d4">Hairlines and handles</p><p class="sm" style="opacity:.65">One-pixel rules frame every grid. Square corner handles mark the thing in focus, as in a design file.</p>
 </div>
 </div>
 </div>
@@ -443,18 +447,14 @@ h1,h2,h3,p{margin:0}
 </section>
 
 <!-- 18 imagery: liquid light -->
-<section class="pg" aria-label="Imagery">
+<section class="pg" aria-label="Illustration">
 <div class="in">
-<div class="hd"><span>E / Graphic language</span><span>Imagery · liquid light</span><span>18</span></div>
-<div class="g" style="grid-template-columns:1.4fr 1fr 1fr">
-<div class="tile" style="padding:0;background:#fff"><div class="ll"><i style="width:70%;height:90%;left:-10%;top:10%;background:var(--blue)"></i><i style="width:50%;height:60%;right:-5%;top:-15%;background:var(--s2)"></i><i style="width:40%;height:40%;left:45%;bottom:-10%;background:#9ec8ff"></i></div><p class="mo" style="position:absolute;left:calc(var(--u)*24);bottom:calc(var(--u)*20);color:#fff">Day</p></div>
-<div class="tile" style="padding:0;background:var(--s3)"><div class="ll"><i style="width:80%;height:70%;left:20%;top:40%;background:var(--s4)"></i><i style="width:60%;height:50%;left:-20%;top:-10%;background:var(--s2)"></i><i style="width:30%;height:30%;left:30%;top:30%;background:var(--signal);opacity:.55"></i></div><p class="mo" style="position:absolute;left:calc(var(--u)*24);bottom:calc(var(--u)*20);color:#fff">Dusk</p></div>
-<div class="tile" style="padding:0;background:var(--s5)"><div class="ll"><i style="width:60%;height:50%;left:30%;top:-10%;background:var(--blue)"></i><i style="width:40%;height:40%;left:-10%;bottom:-10%;background:var(--s4)"></i></div><p class="mo" style="position:absolute;left:calc(var(--u)*24);bottom:calc(var(--u)*20);color:#fff">Night</p></div>
-</div>
+<div class="hd"><span>E / Graphic language</span><span>Illustration · lines that explain</span><span>18</span></div>
+<div class="g c3" id="figs" style="flex:1;gap:1px;background:#cfdcf5;border:1px solid #cfdcf5"></div>
 <div class="g c3" style="flex:none">
-<p class="tx"><b style="font-weight:500">Light, not objects.</b> Soft, out-of-focus fields of our sky colours stand in for pictures of money. Never cash, coins, cards or piggy banks.</p>
-<p class="tx"><b style="font-weight:500">People, in soft focus.</b> When we show people, they are real, at work or at home, shot shallow and in natural light. Never stock smiles holding a phone.</p>
-<p class="tx"><b style="font-weight:500">One time of day.</b> Each image belongs to one point on the sky. Match the image to where the story is on that sky.</p>
+<p class="tx"><b style="font-weight:500">One line, one idea.</b> Each drawing explains one part of the product: a limit, a flow, a payday. A blue line, a pale fill, small capital labels.</p>
+<p class="tx"><b style="font-weight:500">Diagrams, not pictures.</b> No people, mascots, coins, cards or piggy banks. Draw the system the money moves through, not the money.</p>
+<p class="tx"><b style="font-weight:500">Drawn in, not dropped in.</b> On screen the line draws itself, then the labels fade up. Signal marks the one thing that matters.</p>
 </div>
 </div>
 </section>
@@ -573,24 +573,24 @@ h1,h2,h3,p{margin:0}
 <div class="hd"><span>G / Motion</span><span>Motion principles</span><span>22</span></div>
 <div class="g c3" style="flex:1">
 <div class="tile" style="background:#ffffff0c">
-<div class="ctr" style="flex:1"><svg class="qdraw" viewBox="195 -6 196 199" style="height:calc(var(--u)*330)" aria-hidden="true"><path pathLength="1" d="{{QD}}"/><path class="qf" d="{{QD}}"/></svg></div>
-<p class="d4">Pour, don't pop</p><p class="sm mu">Things arrive like liquid: a confident start that slows to rest. Nothing bounces, flashes or spins.</p>
-<p class="mo" style="color:var(--s2)">Pour · cubic-bezier(.22,.8,.16,1) · 640 ms</p>
+<div class="ctr" style="flex:1"><svg viewBox="0 0 400 240" style="width:100%" aria-hidden="true"><path class="mpl" pathLength="1" d="M0 190C80 190 140 190 196 186A70 70 0 1 1 198 186C230 192 300 200 400 206"/></svg></div>
+<p class="d4">Draw the line</p><p class="sm mu">Everything starts as one stroke drawing itself in. Shapes, levels and labels follow the line, never the other way round.</p>
+<p class="mo" style="color:var(--s2)">Pour · cubic-bezier(.22,.8,.16,1) · 1.6 s</p>
+</div>
+<div class="tile" style="background:#ffffff0c">
+<div class="ctr" style="flex:1"><p class="mpw" style="font:350 calc(var(--u)*76)/1.04 var(--serif);letter-spacing:-.03em;font-variation-settings:'opsz' 72"><span class="w"><span style="--k:0">You</span></span> <span class="w"><span style="--k:1">set</span></span> <span class="w"><span style="--k:2">the</span></span><br><span class="w"><em style="--k:3;color:var(--s2)">limits.</em></span></p></div>
+<p class="d4">Rise, word by word</p><p class="sm mu">Headlines rise out of a mask one word at a time, 60 ms apart. Text never types on, spins or bounces.</p>
+<p class="mo" style="color:var(--s2)">Pour · 1 s · 60 ms stagger</p>
 </div>
 <div class="tile" style="background:#ffffff0c">
 <div class="ctr" style="flex:1"><div style="width:calc(var(--u)*230);height:calc(var(--u)*300);border:1.5px solid #fff;border-top:0;border-radius:0 0 calc(var(--u)*40) calc(var(--u)*40);position:relative;overflow:hidden">
-<div class="lvl" style="position:absolute;left:0;right:0;bottom:0;height:62%"><svg viewBox="0 0 400 200" preserveAspectRatio="none" style="position:absolute;inset:-20% 0 0;width:100%;height:120%"><path class="wv" d="M0 60 C 60 46 140 46 200 60 S 340 74 400 60 V200 H0Z" fill="var(--blue)"/></svg></div>
-<i style="position:absolute;left:0;right:0;top:20%;border-top:1px dashed #fff;opacity:.6"></i></div></div>
-<p class="d4">Settle to the level</p><p class="sm mu">Values fill toward their limit and settle with a small meniscus, never past the line the company set.</p>
+<div class="lvl" style="position:absolute;left:0;right:0;bottom:0;height:62%;background:#6ea2ff40;border-top:1.5px solid #6ea2ff"></div>
+<i style="position:absolute;left:0;right:0;top:20%;border-top:1px dashed var(--signal)"></i></div></div>
+<p class="d4">Settle to the level</p><p class="sm mu">Values fill toward their limit and settle, never past the line the company set. Numbers count up as they fill.</p>
 <p class="mo" style="color:var(--s2)">Settle · cubic-bezier(.3,1.3,.45,1) · 900 ms</p>
 </div>
-<div class="tile" style="background:#ffffff0c">
-<div style="flex:1;position:relative;overflow:hidden"><svg viewBox="0 0 800 300" preserveAspectRatio="none" class="flw" style="position:absolute;top:0;left:0;width:200%;height:100%" aria-hidden="true" id="motionflow"></svg></div>
-<p class="d4">Weather, not fireworks</p><p class="sm mu">Ambient motion is slow and continuous: rain, flow, the sky shifting with scroll. It can always be paused.</p>
-<p class="mo" style="color:var(--s2)">Ambient · linear · 6–12 s loops</p>
 </div>
-</div>
-<div class="ft"><span>Durations · quick 160 · base 320 · pour 640 · settle 900 · ambient 6000+ ms</span><span>All motion stops under reduced-motion settings</span></div>
+<div class="ft"><span>Durations · quick 160 · base 320 · draw 1600 · settle 900 · frame 6000 ms</span><span>All motion stops under reduced-motion settings</span></div>
 </div>
 </section>
 
@@ -611,6 +611,8 @@ h1,h2,h3,p{margin:0}
 </main>
 
 <script>
+{{ART_JS}}
+{{THREAD_JS}}
 {
 const $=s=>document.getElementById(s);
 const W='<svg class="lg" viewBox="0 0 846 186.69" style="width:%W" aria-hidden="true"><use href="#wmg"/></svg>';
@@ -669,9 +671,9 @@ $('skystops').innerHTML=[
 ].map(([n,h,f])=>`<div style="color:${f};border-top:1px solid currentColor;padding-top:calc(var(--u)*14)"><p class="d4" style="font-size:calc(var(--u)*30)">${n}</p><p class="mo">${h}</p></div>`).join('');
 
 $('scale').innerHTML=[
-['Display','Mozilla Text Regular · 150 / 0.95 · −5.5%','<span class="d1">Access to money.</span>'],
-['Headline','Mozilla Text Regular · 96 / 1.02 · −5%','<span class="d2">You set the limits.</span>'],
-['Title','Mozilla Text Regular · 56 / 1.08 · −4%','<span class="d3">Verified instantly, no paperwork.</span>'],
+['Display','Newsreader Book · 150 / 0.98 · −3.5%','<span class="d1">Access to <em>money.</em></span>'],
+['Headline','Newsreader Book · 100 / 1.02 · −3%','<span class="d2">You set <em>the limits.</em></span>'],
+['Title','Newsreader Book · 60 / 1.08 · −2%','<span class="d3">Verified instantly, no paperwork.</span>'],
 ['Body','Mozilla Text Regular · 22 / 1.5','<span class="tx" style="display:block;max-width:calc(var(--u)*980)">Liquid pulls identity, tenure, salary band and approved limit straight from your HR platform. Verification takes seconds, and no one on your team has to touch it.</span>'],
 ['Data','IBM Plex Mono Light · 34 / 1.2','<span style="font:300 calc(var(--u)*34) var(--mono)">$1,200.00 · LQ2480 · 24 h · 6 cycles</span>'],
 ['Label','IBM Plex Mono Light · 17 / 1.5 · sentence case','<span class="mo">Step 2 · Verification</span>']
@@ -686,24 +688,18 @@ $('grid32').setAttribute('d',Array.from({length:33},(_,i)=>`M${i} 0V32M0 ${i}H32
 // seeded random so every render matches
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 
-// level containers
-$('levels').innerHTML=[.35,.62,.88,.5,.74].map((v,i)=>{const x=20+i*76,h=230,y=40;const l=y+h*(1-v);
-return `<path d="M${x} ${y}V${y+h-12}a12 12 0 0 0 12 12h28a12 12 0 0 0 12-12V${y}" fill="none" stroke="#fff" stroke-width="1.5"/><clipPath id="lc${i}"><rect x="${x}" y="${y}" width="52" height="${h}" rx="12"/></clipPath><path clip-path="url(#lc${i})" d="M${x} ${l}q26 -8 52 0V${y+h}H${x}Z" fill="${i==2?'var(--signal)':'var(--blue)'}"/>`}).join('');
-
-// rain strokes
-const rain=(n,w,h,len,op)=>Array.from({length:n},()=>{const x=rnd()*w,y=rnd()*h,l=len*(.5+rnd());return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y+l).toFixed(1)}" stroke="#fff" stroke-opacity="${(op*(.4+rnd()*.6)).toFixed(2)}" stroke-width="1"/>`}).join('');
-$('rainbox').innerHTML=`<g class="rain">${rain(70,400,300,26,.7)}</g>`;
+// dot grid (replaces the old rain strokes): points of light on a regular grid
+const rain=(n,w,h,len,op)=>{const g=Math.max(14,Math.sqrt(w*h/n)/1.6);let d='';for(let y=g/2;y<h;y+=g)for(let x=g/2;x<w;x+=g)d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(g*.07).toFixed(2)}" fill="#fff" opacity="${op}"/>`;return d};
 $('postrain').innerHTML=`<g class="rain">${rain(60,400,500,30,.5)}</g>`;
-// rain on the sky page, heavier toward night
-$('rainfield').innerHTML=`<g class="rain">${Array.from({length:240},()=>{const x=rnd()*1920,t=x/1920,y=rnd()*1080,l=12+t*55;return rnd()<t*t?`<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${x.toFixed(0)}" y2="${(y+l).toFixed(0)}" stroke="#fff" stroke-opacity="${(.15+t*.3).toFixed(2)}"/>`:''}).join('')}</g>`;
-
-// flow lines: segments that fade in from the left
-const flow=(rows,w,h,id,seed)=>{sd=seed;let out='<defs><linearGradient id="fg'+id+'"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient></defs>';
-for(let r=0;r<rows;r++){const y=(r+.5)*h/rows;let x=0;let seg=w*.05;while(x<w){const len=Math.min(seg,w-x);out+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(len-3).toFixed(1)}" height="1.4" fill="url(#fg${id})"/>`;x+=len;seg*=1.5+rnd()*.5+r*.03}}return out};
-$('flowbox').innerHTML=flow(12,400,300,'a',3);
+// the thread (replaces the old flow lines): faint hairlines and one continuous line through them
+const flow=(rows,w,h,id,seed)=>{sd=seed;let out='';for(let r=1;r<rows;r++){const y=(r*h/rows).toFixed(1);out+=`<path d="M0 ${y}H${w}" stroke="#fff" stroke-opacity=".14" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>`}
+const y0=h*(.55+rnd()*.2),y1=h*(.2+rnd()*.2);out+=`<path d="M0 ${y0.toFixed(1)}C${(w*.45).toFixed(1)} ${y0.toFixed(1)} ${(w*.55).toFixed(1)} ${y1.toFixed(1)} ${w} ${y1.toFixed(1)}" stroke="#fff" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/>`;return out};
 $('postflow').innerHTML=flow(10,400,300,'b',5);
 $('envflow').innerHTML=flow(6,710,160,'c',9);
-const mf=flow(9,400,300,'d',11);$('motionflow').innerHTML=mf+`<g transform="translate(400 0)">${mf.replace(/<defs>.*?<\/defs>/,'')}</g>`;
+
+// graphic devices and illustration, drawn by the shared art module
+$('gdots').innerHTML=bg('dot-grid',600,420).replace('<svg ','<svg style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="xMidYMid slice" ');
+$('figs').innerHTML=['limit','flow','payroll'].map((k,i)=>`<div style="background:#fff;display:flex;flex-direction:column;padding:calc(var(--u)*24);gap:calc(var(--u)*12)"><p class="mo" style="color:var(--blue)">Fig. 0${i+1} · ${SCENES[k].t}</p><div class="fig" style="flex:1;display:grid;place-items:center">${scene(k).replace('<svg ','<svg style="width:100%;height:auto" ')}</div></div>`).join('');
 {{MORE_JS}}
 }
 </script>

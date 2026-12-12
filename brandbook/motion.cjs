@@ -8,7 +8,7 @@ const path = require("path");
 
 const out = path.join(__dirname, "..", "brand", "motion");
 const FPS = 30;
-const PIECES = { "logo-reveal": 6, "q-pour": 5, "sky-cycle": 20, verify: 5, notification: 6, "24h": 5, "sweep-wipe": 7.5, process: 6, "rain-level": 8 };
+const PIECES = { thread: 15, "logo-reveal": 6, opening: 6, "contained-flow": 6, process: 6, "24h": 6, repayment: 6, limits: 6, "sign-off": 6 };
 const only = process.argv.slice(2);
 
 (async () => {
