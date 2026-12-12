@@ -128,6 +128,19 @@ const LQ = (() => {
       for (const [k, arr] of paths) stroke(arr, LV ? 1 : k > 0 ? 1 - (k / (kout + 1)) * .75 : 1);
       for (let k = 0; k < GL.length; k++) stroke(gp[k], GA[k]);
       stroke(bgp, (LV ? 1 : .32) * bgOn);
+      // open strokes (hairs and the like), given in field coordinates; each point is moved through the inverse of the
+      // domain warp so it stays glued to the warped contours around it
+      if (st.lines && st.lines.length) {
+        const D = (x, y) => { const a = wf ? warp(x, y) : warp; return a > 0 ? [a * noise(x * wq + ts, y * wq - ts * .6), a * noise(x * wq + 17.3 - ts * .7, y * wq + ts)] : [0, 0]; };
+        ctx.globalAlpha = 1; ctx.lineJoin = "round"; ctx.beginPath();
+        for (const ln of st.lines) for (let q = 0; q < ln.length; q += 2) {
+          let x = ln[q], y = ln[q + 1];
+          for (let it = 0; it < 3; it++) { const w = D(x, y); x = ln[q] - w[0]; y = ln[q + 1] - w[1]; }
+          const px = (x - ox) * u + W / 2, py = (y - oy) * u + H / 2;
+          if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+      }
       ctx.globalAlpha = 1;
     }
     return { render, dur: scene.dur };
@@ -185,18 +198,38 @@ const STORIES = (() => {
     [-18, 43, 8, 8, 0, .22, .7, -.8], [22, -41, 10, -6, 4, .44, .94, .7], [-64, -34, 12, 6, 6, .55, .97, -.5],
     [88, 4, 9, -6, 2, .64, .97, .6], [-44, -6, 7, 5, -5, .1, .42, .9]];
   const NT = 72;
+  //               x     y    angle  len  curl  phase   (hand-local: wrist at the origin, fingers up)
+  const HAIRS = [[-5.5, -11, -.42, 3.8, .95, 0], [-.5, -15.5, -.3, 4.2, 1.1, 1.7], [4.5, -10.5, -.22, 3.6, .85, 3.1],
+    [-2.5, -1, -.38, 4, 1, 4.4], [3, 3.5, -.25, 3.6, .9, 5.6]];
   const advance = { dur: DUR, bounds: (W, H) => (W < H ? [-54, 58, -45, 45] : [-80, 80, -45, 45]), cell: 6, frame(tr, X, Y) {
     const t = tr * SP;                                                           // story time runs 1.35× real time
     const OX = X + 45, OY = Y + 85;                                              // just outside the visible frame
     //       t      x     y        angle  open  curl
-    const [hx, hy, ha, op, cu] = path([[0.9, 64, OY + 12, -.04, .8, .3], [1.9, 38, 50, -.38, 1, 0], [2.45, 45, 60, -.22, 1.05, .1],
+    const HK = [[0.9, 64, OY + 12, -.04, .8, .3], [1.9, 38, 50, -.38, 1, 0], [2.45, 45, 60, -.22, 1.05, .1],
       [2.85, 32, 26, -.6, 1, .05], [3.05, 31, 24, -.62, .6, 1], [3.55, 40, 44, -.4, .85, .4], [4.05, 48, 58, -.18, 1, 0],
       [4.5, 8, 44, -.93, 1, .05], [4.72, 7, 43, -.95, .6, 1], [5.2, 30, 55, -.1, .6, 1], [5.6, 22, 48, -.32, .6, 1],
-      [6.0, 26, 52, -.2, .6, 1], [7.0, 50, OY + 12, .22, .6, 1]], t);
+      [6.0, 26, 52, -.2, .6, 1], [7.0, 50, OY + 12, .22, .6, 1]];
+    const [hx, hy, ha, op, cu] = path(HK, t), [px0, py0] = path(HK, t - .04);
     const open = clamp(op, 0, 1.1), curl = clamp(cu), pose = handPose(open, curl);
     const sq = 1 + .05 * bump(t, 3.02, 3.32) + .09 * bump(t, 4.7, 5.15);             // the fist squashes as it closes
     const hc = Math.cos(ha), hn = Math.sin(ha), ix = 1 / (HS * sq), iy = sq / HS;
     const toWorld = (lx, ly) => [hx + HS * (hc * lx - hn * ly), hy + HS * (hn * lx + hc * ly)];
+    // nails on the fingertips and the thumb; they slip out of sight as the fingers curl into the fist
+    const NL = [];
+    const nail = (s, v, w, l, back) => { if (v < .04) return; const dx = s[2] - s[0], dy = s[3] - s[1], dl = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / dl, uy = dy / dl; NL.push([s[2] - ux * back, s[3] - uy * back, ux, uy, w * v, l * v, .7 * w * v]); };
+    for (let k = 0; k < 4; k++) nail(pose.f[k], 1 - ease(seg(clamp(curl * 1.3 - (3 - k) * .1), .1, .45)), 1.75, 2.2, .3);
+    nail(pose.t, 1 - ease(seg(curl, .1, .45)), 2.05, 2.5, 0);
+    // a few hairs on the back of the hand and the wrist: they trail behind the hand's motion and settle when it stops
+    const vx = (hx - px0) / .04, vy = (hy - py0) / .04, vlx = hc * vx + hn * vy, vly = hc * vy - hn * vx, hairs = [];
+    for (const [rx, ry, th, len, k0, ph] of HAIRS) {
+      const bend = k0 + clamp(-(vlx * Math.cos(th) + vly * Math.sin(th)) * .011, -1, 1) + .12 * Math.sin(t * 6 + ph), pts = [];
+      let qx = rx, qy = ry;
+      for (let i = 0; i <= 10; i++) {                                           // straight at the root, curling at the tip
+        pts.push(hx - 8 + HS * (hc * qx * sq - hn * qy / sq), hy + HS * (hn * qx * sq + hc * qy / sq));
+        const a = th + bend * Math.pow((i + .5) / 10, 1.6); qx += Math.sin(a) * len / 10; qy -= Math.cos(a) * len / 10;
+      }
+      hairs.push(pts);
+    }
     // A: blows in high, drifts into reach face-on, and flips away just as the fist closes
     const esc = pour(seg(t, 2.95, 4.1)), [ay, aa, ab] = flutter(t, .3, 1 - esc);
     const [ax, ay0] = path([[0, -X - 30, -34], [1.1, -36, -28], [2.0, -18, -27], [2.85, -12, -32], [3.05, -6, -42], [3.4, 8, -58], [3.9, 24, -Y - 50]], t);
@@ -228,7 +261,7 @@ const STORIES = (() => {
     }
     let gv = BIG;
     return {
-      levels: [.16, .33, .48, .7], bg: 0, wfreq: .04, flow: .14, detail: 0, warp: 1.15,
+      levels: [.16, .33, .48, .7, 1.3], lines: hairs, bg: 0, wfreq: .04, flow: .14, detail: 0, warp: 1.15,
       gstep: RG, gcount: RK, galpha: (L) => { const r = L + phase; return clamp((r - 2.4) / 2.4) * clamp((reach - r) / 10) * clamp((RMAX - r) / 28) * fadeEnd; },
       f: (x, y) => {
         x += 8;                                                                      // the action sits a little left of centre
@@ -246,9 +279,12 @@ const STORIES = (() => {
         }
         const ex = x - hx, ey = y - hy, lx = (hc * ex + hn * ey) * ix, ly = (hc * ey - hn * ex) * iy;
         let h = Math.min(box(lx, ly, 0, -15, 12, 13, 7), capsule(lx, ly, 0, -4, 0, 230, 10));
-        for (let k = 0; k < 4; k++) { const s = pose.f[k]; h = Math.min(h, capsule(lx, ly, s[0], s[1], s[2], s[3], 3.7)); }
+        for (let k = 0; k < 4; k++) { const s = pose.f[k]; h = smin(h, capsule(lx, ly, s[0], s[1], s[2], s[3], 3.7), 1.4); }   // soft valleys between fingers
+        const tl = capsule(lx, ly, pose.t[0], pose.t[1], pose.t[2], pose.t[3], 4.2);
+        let nl = BIG;                                                                // nails: little plates raised above the skin
+        if (h < 1 || tl < 1) for (let k = 0; k < NL.length; k++) { const q = NL[k], px = lx - q[0], py = ly - q[1]; nl = Math.min(nl, box(px * q[3] - py * q[2], px * q[2] + py * q[3], 0, 0, q[4], q[5], q[6])); }
         h *= HS;
-        const th = HS * capsule(lx, ly, pose.t[0], pose.t[1], pose.t[2], pose.t[3], 4.2);
+        const th = HS * tl;
         let bs = BIG, hb = 0;
         for (let i = 0; i < BL.length; i++) {
           const b = BL[i], ex = x - b.cx, ey = y - b.cy, r = Math.sqrt(ex * ex + ey * ey), wgt = 1 - (r - 1.5 * b.R) / 30;
@@ -259,7 +295,7 @@ const STORIES = (() => {
           if (d < bs) bs = d;
         }
         gv = smin(smin(ns, Math.min(h, th), 5), bs, 5);
-        return Math.max(nd < 14 ? .58 * soft(nd, 1.9) : 0, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0, hb);
+        return Math.max(nd < 14 ? .58 * soft(nd, 1.9) : 0, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0, hb, nl < 3 ? 1.3 - .3 * HS * nl : 0);
       },
       g: () => gv - phase,
     };

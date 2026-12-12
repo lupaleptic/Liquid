@@ -92,6 +92,19 @@ const LQ = (() => {
       for (const [k, arr] of paths) stroke(arr, LV ? 1 : k > 0 ? 1 - (k / (kout + 1)) * .75 : 1);
       for (let k = 0; k < GL.length; k++) stroke(gp[k], GA[k]);
       stroke(bgp, (LV ? 1 : .32) * bgOn);
+      // open strokes (hairs and the like), given in field coordinates; each point is moved through the inverse of the
+      // domain warp so it stays glued to the warped contours around it
+      if (st.lines && st.lines.length) {
+        const D = (x, y) => { const a = wf ? warp(x, y) : warp; return a > 0 ? [a * noise(x * wq + ts, y * wq - ts * .6), a * noise(x * wq + 17.3 - ts * .7, y * wq + ts)] : [0, 0]; };
+        ctx.globalAlpha = 1; ctx.lineJoin = "round"; ctx.beginPath();
+        for (const ln of st.lines) for (let q = 0; q < ln.length; q += 2) {
+          let x = ln[q], y = ln[q + 1];
+          for (let it = 0; it < 3; it++) { const w = D(x, y); x = ln[q] - w[0]; y = ln[q + 1] - w[1]; }
+          const px = (x - ox) * u + W / 2, py = (y - oy) * u + H / 2;
+          if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+      }
       ctx.globalAlpha = 1;
     }
     return { render, dur: scene.dur };
