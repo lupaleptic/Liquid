@@ -10,7 +10,8 @@ const b64 = (p) => readFileSync(join(brand, "fonts", p)).toString("base64");
 const svg = (p) => readFileSync(join(brand, "logo", "svg", p), "utf8");
 const inner = (s) => s.match(/<g fill="[^"]+">([\s\S]*)<\/g><\/svg>/)[1];
 
-const q = inner(svg("liquid-q-mark-blue.svg"));
+const geo = JSON.parse(readFileSync(join(brand, "logo", "geometry.json"), "utf8"));
+const q = `<path d="${geo.q}"/>`;
 const assist = svg("liquid-assist-blue.svg");
 const tokens = {
   MOZ: b64("MozillaText-Variable.woff2"),
@@ -22,6 +23,7 @@ const tokens = {
   QD: q.match(/d="([^"]+)"/)[1],
   WORD: inner(svg("liquid-wordmark-blue.svg")),
   ASSIST: inner(assist),
+  GEO: JSON.stringify(geo),
   ASW: assist.match(/viewBox="0 0 ([\d.]+) /)[1],
 };
 

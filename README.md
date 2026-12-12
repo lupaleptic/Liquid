@@ -12,7 +12,9 @@ Brand identity for Liquid: access to money, without giving up control of it.
 | --- | --- |
 | `brandbook/index.html` | The brand book: 36 pages, self-contained, with live animations |
 | `brandbook/Liquid-Brand-Identity.pdf` | The same book as a 1920 × 1080 PDF |
-| `brand/logo/svg/` | Wordmark, Q mark, lockup and Liquid Assist in blue, ink and white; app icon; favicon |
+| `brand/logo/svg/` | Logo 2.0: wordmark, Q symbol (and small-size cut), horizontal and stacked lockups, Liquid Assist in blue, ink and white; app icons, avatar, favicon |
+| `brand/logo/motion/` | Logo motion studies: 7 MP4s at 1920 × 1080 |
+| `brand/logo/liquid-logo-kit.zip` | Everything above in one download |
 | `brand/logo/png/` | Transparent PNGs of every logo, 2048 px on the long side |
 | `brand/motion/` | Animation pack: 9 looping MP4s at 1920 × 1080 with poster frames |
 | `brand/templates/` | 21 templates as PNG at real size: slides, social, digital, print, app store |
@@ -31,7 +33,8 @@ Brand identity for Liquid: access to money, without giving up control of it.
 ## Rebuilding
 
 ```bash
-python3 tools/logos.py . brand/source/liquid-logo-blue.svg   # regenerate logo SVGs
+node tools/logo.mjs && node tools/logo-png.cjs                # logo SVGs and PNGs from brand/logo/geometry.json
+node tools/logo-motion.cjs                                    # logo motion MP4s (serve the repo on :8765 first)
 node brandbook/build.mjs                                      # rebuild the book
 node brandbook/export.cjs                                     # PNG logos, template PNGs, PDF (needs Playwright)
 node brandbook/motion.cjs                                     # MP4 animation pack (needs Playwright + ffmpeg)
