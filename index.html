@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid brand</title>
+<meta name="claude:search" content="The Liquid brand site: a scrolling guide to the identity of Liquid, a workplace credit and salary advance company. Visitors read the brand idea, logo rules, colours, type, graphics, motion, infographics and templates, copy colour codes, watch the animations and download logos, videos, templates and tokens. The background deepens from morning white to night as you scroll. Also called brand guidelines, brand portal or brand kit.">
+<style>
+@font-face{font-family:"Mozilla Text";src:url(brand/fonts/MozillaText-Variable.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(brand/fonts/ibm-plex-mono-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(brand/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light;--blue:#004fff;--ink:#071019;--mist:#f2f6fb;--signal:#ff5a36;--night:#030b18;
+--sky:#fff;--fg:#071019;--mute:#071019a3;--line:#0710191f;
+--sans:"Mozilla Text",Arial,sans-serif;--mono:"Plex Mono",ui-monospace,Menlo,monospace;
+--pour:cubic-bezier(.22,.8,.16,1);--settle:cubic-bezier(.3,1.3,.45,1);--w:1240px}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--sky);color:var(--fg);font:17px/1.55 var(--sans);overflow-x:clip;transition:color .4s}
+img,video{max-width:100%;display:block}
+svg{display:block}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.band{padding:clamp(64px,9vw,140px) max(5vw,16px)}
+.wrap{max-width:var(--w);margin:auto}
+.h1{font:400 clamp(52px,9vw,132px)/.95 var(--sans);letter-spacing:-.055em}
+.h2{font:400 clamp(38px,5.6vw,80px)/1.02 var(--sans);letter-spacing:-.05em}
+.h3{font:400 clamp(24px,2.6vw,34px)/1.15 var(--sans);letter-spacing:-.03em}
+.lead{font:400 clamp(19px,1.8vw,24px)/1.45 var(--sans);letter-spacing:-.015em;max-width:44ch}
+.mono{font:300 14px/1.5 var(--mono)}
+.mute{color:var(--mute)}
+.kick{font:300 14px/1.4 var(--mono);color:var(--mute);margin-bottom:18px;display:block}
+.grid{display:grid;gap:clamp(14px,1.6vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{border-radius:14px;padding:clamp(20px,2.4vw,32px);position:relative;overflow:hidden}
+.paper,.mistc{--fg:#071019;--mute:#071019a3;--line:#0710191f;color:var(--fg)}.blue,.inkc{--fg:#fff;--mute:#ffffffb3;--line:#ffffff2e;color:var(--fg)}
+.paper{background:#fff}.blue{background:var(--blue)}.inkc{background:var(--ink)}.mistc{background:var(--mist)}
+.sec-head{display:grid;gap:22px;margin-bottom:clamp(36px,5vw,64px);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:end}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid currentColor;background:transparent;color:inherit;font:400 16px var(--sans);cursor:pointer;text-decoration:none;transition:background .3s var(--pour),color .3s var(--pour)}
+.btn.solid{background:#fff;color:var(--blue);border-color:#fff}
+.btn.fill{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.chip:focus-visible,nav a:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid currentColor;background:transparent;color:inherit;font:300 13px var(--mono);cursor:pointer;text-decoration:none}
+.chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ico{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lg{fill:currentColor}
+
+/* nav */
+nav{position:fixed;top:12px;left:max(2vw,12px);right:max(2vw,12px);z-index:20;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 20px;border-radius:99px;background:#ffffffd9;color:var(--ink);backdrop-filter:blur(16px);box-shadow:0 4px 30px #00103a14}
+nav .wm{width:92px;flex:none}
+nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav .links a{flex:none;text-decoration:none;font-size:14px;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:99px}
+nav .links a:hover,nav .links a.on{background:#0710190f}
+nav .cta{flex:none;margin-left:6px}
+@media(max-width:900px){nav .links{display:none}}
+
+/* hero */
+.hero{min-height:100svh;background:var(--blue);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:120px max(5vw,16px) clamp(40px,6vw,80px)}
+.hero .bigq{position:absolute;height:min(112vh,1240px);right:-34vw;top:-10vh;color:#fff;opacity:.98}
+@media(max-width:800px){.hero .bigq{height:78svh;top:-6svh;right:-52vw;color:rgba(255,255,255,.14)}}
+.hero .wrap{width:100%;position:relative;z-index:1}
+.hero .rev{width:min(560px,70vw);margin-bottom:clamp(28px,4vw,48px)}
+.hero p.lead{margin:22px 0 34px}
+.hero .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:clamp(40px,6vw,80px);font:300 13px var(--mono);opacity:.8}
+.lr{transform-box:fill-box;animation:lr 1.4s var(--pour) both;animation-delay:calc(.9s + var(--d)*90ms)}
+@keyframes lr{from{transform:translateY(120%)}to{transform:none}}
+.lq{fill:transparent;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:1;animation:lq 1.6s var(--pour) both}
+@keyframes lq{0%{stroke-dashoffset:1;fill:transparent}70%{stroke-dashoffset:0;fill:transparent}100%{stroke-dashoffset:0;fill:#fff}}
+.qin{animation:qin 1.8s var(--pour) both}
+@keyframes qin{from{transform:translate(8vw,6vh) scale(.92);opacity:0}to{transform:none;opacity:.98}}
+
+/* idea */
+.idea svg text{font:300 9px var(--mono);fill:currentColor}
+.parts{display:grid;gap:18px}
+.parts div{border-top:1px solid var(--line);padding-top:16px}
+
+/* voice */
+.say{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.say s{text-decoration-thickness:1px;color:var(--mute)}
+
+/* logo */
+.logo-tile{min-height:240px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.logo-tile .art{flex:1;display:grid;place-items:center;padding:20px 0}
+.dont{position:relative}
+.dont::after{content:"";position:absolute;inset:12px;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--signal) calc(50% - 1px),var(--signal) calc(50% + 1px),transparent calc(50% + 1px));pointer-events:none}
+
+/* colour */
+.sw{min-height:240px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;border:0;text-align:left;font:inherit;cursor:pointer;width:100%}
+.sw dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:0;font:300 13px/1.5 var(--mono)}.sw dd{margin:0}
+.sw .copied{position:absolute;right:20px;top:20px;font:300 13px var(--mono);opacity:0;transition:opacity .3s}
+.sw.ok .copied{opacity:1}
+.skybar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:14px;overflow:hidden}
+.skybar button{min-height:180px;border:0;padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;font:inherit;cursor:pointer}
+@media(max-width:700px){.skybar{grid-template-columns:repeat(2,1fr)}}
+
+/* type */
+.spec{font:400 clamp(110px,18vw,260px)/.85 var(--sans);letter-spacing:-.06em}
+.scale div{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:20px;align-items:baseline;padding:20px 0;border-top:1px solid var(--line)}
+@media(max-width:700px){.scale div{grid-template-columns:1fr}}
+
+/* graphics */
+.dev{min-height:340px;display:flex;flex-direction:column;gap:12px}
+.dev svg{flex:1;width:100%;min-height:160px}
+.rain{animation:fall 1.6s linear infinite}
+@keyframes fall{from{transform:translateY(-40%)}to{transform:translateY(40%)}}
+.flw{animation:flow 9s linear infinite}
+@keyframes flow{to{transform:translateX(-50%)}}
+.icons button{aspect-ratio:1;border:0;border-radius:14px;background:var(--mist);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:18px;cursor:pointer;font:400 14px var(--sans)}
+.icons svg{width:40px;height:40px}
+.ll{position:absolute;inset:0;filter:blur(50px);transform:scale(1.3)}
+.ll i{position:absolute;border-radius:50%}
+
+/* motion */
+.vid{padding:0;background:#000}
+.vid video{width:100%;aspect-ratio:16/9;object-fit:cover}
+.vid .inf{padding:16px 18px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:#fff}
+.vid .inf p{font:400 18px/1.2 var(--sans)}
+.tok{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+
+/* infographics */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px;position:relative}
+.steps .n{width:56px;height:56px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:300 18px var(--mono);margin-bottom:18px}
+.mx{width:100%;border-collapse:collapse}
+.mx th{font:300 13px var(--mono);color:var(--mute);text-align:center;padding:0 8px 14px}
+.mx td{padding:14px 8px;border-top:1px solid #0710191a}
+.mx td+td{text-align:center}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%}
+.tl{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;height:360px;align-items:end}
+.tl div{display:grid;grid-template-rows:auto 1fr auto;height:100%;gap:8px}
+@media(max-width:700px){.tl{grid-template-columns:repeat(3,1fr);height:auto}.tl div{height:200px}}
+
+/* templates */
+.tgal{columns:3 280px;column-gap:18px}
+.tgal figure{break-inside:avoid;margin:0 0 18px;background:#ffffff14;border-radius:14px;padding:12px;backdrop-filter:blur(4px)}
+.tgal img{border-radius:8px;width:100%;height:auto;box-shadow:0 10px 30px #00000033}
+.tgal figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px 2px;flex-wrap:wrap}
+.tgal figcaption b{font-weight:400}
+
+/* downloads */
+.kit{min-height:260px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.kit .h3{max-width:14ch}
+footer{background:var(--blue);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:99px;font:300 14px var(--mono);z-index:30;transition:transform .5s var(--pour);max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lq{stroke-dashoffset:0;fill:#fff}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="qg"><path d="M355.17,147.49c15.4-15.33,24.61-36.6,24.61-61.05,0-49.78-38.12-86.45-89.12-86.45s-89.36,36.91-89.36,86.45,37.88,86.45,89.36,86.45c19.04,0,36.28-5.11,50.41-14.11,13.58,13.46,20.27,27.9,20.27,27.9h23.32l-5.5-9.9c-7.49-12.34-15.59-21.93-23.99-29.29ZM219.02,86.45c0-40.55,30.6-70.42,71.63-70.42s71.15,29.87,71.15,70.42c0,20.5-7.77,38.27-20.71,50.83-42.91-25.25-88.75-2.63-98.29,2.64-14.77-12.65-23.78-31.48-23.78-53.46ZM290.66,156.87c-14.97,0-28.53-3.99-39.75-11,32.93-16.19,58.31-10.13,76.39,1.7-10.56,5.95-23.01,9.3-36.64,9.3Z"/></g><g id="wmg"><polygon points="17.97 1.46 0 1.46 0 171.44 113.16 171.44 113.16 155.9 17.97 155.9 17.97 1.46"/><rect x="143.02" y="1.46" width="17.97" height="169.98"/><path d="M355.17,147.49c15.4-15.33,24.61-36.6,24.61-61.05,0-49.78-38.12-86.45-89.12-86.45s-89.36,36.91-89.36,86.45,37.88,86.45,89.36,86.45c19.04,0,36.28-5.11,50.41-14.11,13.58,13.46,20.27,27.9,20.27,27.9h23.32l-5.5-9.9c-7.49-12.34-15.59-21.93-23.99-29.29ZM219.02,86.45c0-40.55,30.6-70.42,71.63-70.42s71.15,29.87,71.15,70.42c0,20.5-7.77,38.27-20.71,50.83-42.91-25.25-88.75-2.63-98.29,2.64-14.77-12.65-23.78-31.48-23.78-53.46ZM290.66,156.87c-14.97,0-28.53-3.99-39.75-11,32.93-16.19,58.31-10.13,76.39,1.7-10.56,5.95-23.01,9.3-36.64,9.3Z"/><path d="M540.77,98.1c0,40.31-18.94,58.76-52.21,58.76s-51.96-18.46-51.96-58.76V1.46h-17.97v97.37c0,48.81,26.47,74.06,69.93,74.06s69.69-25.25,69.69-74.06V1.46h-17.48v96.65Z"/><rect x="612.4" y="1.46" width="17.97" height="169.98"/><path d="M754.93,1.46h-69.21v169.98h69.21c54.39,0,91.06-34.97,91.06-84.99S809.33,1.46,754.93,1.46ZM753.96,155.9h-50.26V17h50.26c45.17,0,74.31,28.65,74.31,69.45s-29.14,69.45-74.31,69.45Z"/></g><g id="asg"><polygon points="17.97 1.46 0 1.46 0 171.44 113.16 171.44 113.16 155.9 17.97 155.9 17.97 1.46"/><rect x="143.02" y="1.46" width="17.97" height="169.98"/><path d="M355.17,147.49c15.4-15.33,24.61-36.6,24.61-61.05,0-49.78-38.12-86.45-89.12-86.45s-89.36,36.91-89.36,86.45,37.88,86.45,89.36,86.45c19.04,0,36.28-5.11,50.41-14.11,13.58,13.46,20.27,27.9,20.27,27.9h23.32l-5.5-9.9c-7.49-12.34-15.59-21.93-23.99-29.29ZM219.02,86.45c0-40.55,30.6-70.42,71.63-70.42s71.15,29.87,71.15,70.42c0,20.5-7.77,38.27-20.71,50.83-42.91-25.25-88.75-2.63-98.29,2.64-14.77-12.65-23.78-31.48-23.78-53.46ZM290.66,156.87c-14.97,0-28.53-3.99-39.75-11,32.93-16.19,58.31-10.13,76.39,1.7-10.56,5.95-23.01,9.3-36.64,9.3Z"/><path d="M540.77,98.1c0,40.31-18.94,58.76-52.21,58.76s-51.96-18.46-51.96-58.76V1.46h-17.97v97.37c0,48.81,26.47,74.06,69.93,74.06s69.69-25.25,69.69-74.06V1.46h-17.48v96.65Z"/><rect x="612.4" y="1.46" width="17.97" height="169.98"/><path d="M754.93,1.46h-69.21v169.98h69.21c54.39,0,91.06-34.97,91.06-84.99S809.33,1.46,754.93,1.46ZM753.96,155.9h-50.26V17h50.26c45.17,0,74.31,28.65,74.31,69.45s-29.14,69.45-74.31,69.45Z"/><path transform="translate(918 171.44)" d="M4.37205804347826 0.0 43.70148847826086 -105.38759999999999H57.867720217391295L97.21624260869564 0.0H85.51287326086955L51.51009869565217 -93.79878239130433H49.67727086956521L15.693588260869562 0.0ZM19.47379565217391 -27.606969130434777 21.535726956521735 -37.152947391304345H79.55618282608694L81.61811413043478 -27.606969130434777ZM144.02971999999997 1.5273565217391303Q129.61529282608694 1.5273565217391303 121.3484756521739 -4.085678695652174Q113.08165847826085 -9.698713913043477 110.1796810869565 -21.726646521739127H121.52030326086954V-21.650278695652172Q121.52030326086954 -19.168324347826083 123.36267706521737 -15.855869891304344Q125.2050508695652 -12.543415434782608 130.1021377173913 -10.099644999999999Q134.99922456521736 -7.65587456521739 144.02971999999997 -7.65587456521739Q154.6830317391304 -7.65587456521739 160.79245782608692 -11.397898043478259Q166.90188391304343 -15.139921521739128 166.90188391304343 -21.95575Q166.90188391304343 -26.900566739130433 163.19804434782606 -29.60207858695652Q159.49420478260868 -32.303590434782606 150.52098521739129 -34.17460217391304L132.95638521739127 -37.68752217391304Q121.25301586956519 -40.15038456521739 115.7927163043478 -45.171569130434776Q110.33241673913041 -50.192753695652165 110.33241673913041 -58.84140999999999Q110.33241673913041 -70.31567586956521 119.04789489130432 -76.70193532608695Q127.76337304347824 -83.08819478260868 143.57151304347823 -83.08819478260868Q157.83320456521736 -83.08819478260868 166.0141079347826 -77.47515956521738Q174.19501130434782 -71.86212434782608 177.09698869565216 -59.834191739130425H165.89001021739128V-59.91055956521738Q165.89001021739128 -62.39251391304347 164.04763641304345 -65.70496836956521Q162.20526260869562 -69.01742282608694 157.39408956521737 -71.46119326086955Q152.5829165217391 -73.90496369565216 143.57151304347823 -73.90496369565216Q133.2045806521739 -73.90496369565216 127.31471206521736 -70.16294021739128Q121.42484347826084 -66.42091673913042 121.42484347826084 -59.60508826086956Q121.42484347826084 -54.660271521739126 125.05231521739128 -51.90148380434782Q128.67978695652172 -49.14269608695651 137.366627173913 -47.386236086956515L154.93122717391302 -44.00695978260869Q166.787332173913 -41.56318934782608 172.3144535869565 -36.54200478260869Q177.84157499999998 -31.5208202173913 177.84157499999998 -22.853071956521735Q177.84157499999998 -11.397898043478259 168.98290717391302 -4.935270760869564Q160.12423934782606 1.5273565217391303 144.02971999999997 1.5273565217391303ZM228.33979999999997 1.5273565217391303Q213.9253728260869 1.5273565217391303 205.65855565217387 -4.085678695652174Q197.39173847826083 -9.698713913043477 194.4897610869565 -21.726646521739127H205.83038326086952V-21.650278695652172Q205.83038326086952 -19.168324347826083 207.67275706521735 -15.855869891304344Q209.51513086956518 -12.543415434782608 214.4122177173913 -10.099644999999999Q219.30930456521736 -7.65587456521739 228.33979999999997 -7.65587456521739Q238.9931117391304 -7.65587456521739 245.10253782608692 -11.397898043478259Q251.21196391304343 -15.139921521739128 251.21196391304343 -21.95575Q251.21196391304343 -26.900566739130433 247.50812434782603 -29.60207858695652Q243.80428478260865 -32.303590434782606 234.83106521739126 -34.17460217391304L217.26646521739127 -37.68752217391304Q205.5630958695652 -40.15038456521739 200.1027963043478 -45.171569130434776Q194.6424967391304 -50.192753695652165 194.6424967391304 -58.84140999999999Q194.6424967391304 -70.31567586956521 203.3579748913043 -76.70193532608695Q212.07345304347822 -83.08819478260868 227.88159304347823 -83.08819478260868Q242.14328456521736 -83.08819478260868 250.32418793478257 -77.47515956521738Q258.5050913043478 -71.86212434782608 261.40706869565213 -59.834191739130425H250.20009021739128V-59.91055956521738Q250.20009021739128 -62.39251391304347 248.35771641304345 -65.70496836956521Q246.51534260869562 -69.01742282608694 241.70416956521734 -71.46119326086955Q236.8929965217391 -73.90496369565216 227.88159304347823 -73.90496369565216Q217.51466065217386 -73.90496369565216 211.62479206521735 -70.16294021739128Q205.73492347826084 -66.42091673913042 205.73492347826084 -59.60508826086956Q205.73492347826084 -54.660271521739126 209.36239521739128 -51.90148380434782Q212.9898669565217 -49.14269608695651 221.676707173913 -47.386236086956515L239.24130717391301 -44.00695978260869Q251.097412173913 -41.56318934782608 256.6245335869565 -36.54200478260869Q262.15165499999995 -31.5208202173913 262.15165499999995 -22.853071956521735Q262.15165499999995 -11.397898043478259 253.292987173913 -4.935270760869564Q244.43431934782603 1.5273565217391303 228.33979999999997 1.5273565217391303ZM289.91135978260866 0.0V-72.85490608695652H275.4587486956521V-81.56083826086956H300.85105086956514V0.0ZM288.15489978260865 -96.45256434782607V-108.63323260869564H301.8629245652173V-96.45256434782607ZM357.09595478260866 1.5273565217391303Q342.6815276086956 1.5273565217391303 334.4147104347826 -4.085678695652174Q326.1478932608695 -9.698713913043477 323.2459158695652 -21.726646521739127H334.58653804347824V-21.650278695652172Q334.58653804347824 -19.168324347826083 336.42891184782604 -15.855869891304344Q338.27128565217384 -12.543415434782608 343.1683724999999 -10.099644999999999Q348.06545934782605 -7.65587456521739 357.09595478260866 -7.65587456521739Q367.74926652173906 -7.65587456521739 373.8586926086956 -11.397898043478259Q379.96811869565215 -15.139921521739128 379.96811869565215 -21.95575Q379.96811869565215 -26.900566739130433 376.2642791304347 -29.60207858695652Q372.56043956521734 -32.303590434782606 363.58721999999995 -34.17460217391304L346.02261999999996 -37.68752217391304Q334.3192506521739 -40.15038456521739 328.8589510869565 -45.171569130434776Q323.3986515217391 -50.192753695652165 323.3986515217391 -58.84140999999999Q323.3986515217391 -70.31567586956521 332.114129673913 -76.70193532608695Q340.8296078260869 -83.08819478260868 356.6377478260869 -83.08819478260868Q370.89943934782605 -83.08819478260868 379.08034271739126 -77.47515956521738Q387.2612460869565 -71.86212434782608 390.1632234782608 -59.834191739130425H378.95624499999997V-59.91055956521738Q378.95624499999997 -62.39251391304347 377.1138711956521 -65.70496836956521Q375.2714973913043 -69.01742282608694 370.46032434782603 -71.46119326086955Q365.64915130434775 -73.90496369565216 356.6377478260869 -73.90496369565216Q346.27081543478255 -73.90496369565216 340.38094684782607 -70.16294021739128Q334.49107826086953 -66.42091673913042 334.49107826086953 -59.60508826086956Q334.49107826086953 -54.660271521739126 338.11854999999997 -51.90148380434782Q341.7460217391304 -49.14269608695651 350.4328619565217 -47.386236086956515L367.9974619565217 -44.00695978260869Q379.8535669565217 -41.56318934782608 385.3806883695652 -36.54200478260869Q390.90780978260864 -31.5208202173913 390.90780978260864 -22.853071956521735Q390.90780978260864 -11.397898043478259 382.0491419565217 -4.935270760869564Q373.1904741304347 1.5273565217391303 357.09595478260866 1.5273565217391303ZM430.29451608695643 0.0Q422.3713541304347 0.0 422.3713541304347 -7.923161956521738V-104.77665739130434H433.3110452173912V-8.705932173913043H460.49799130434775V0.0ZM402.8020986956521 -72.85490608695652V-81.56083826086956H460.49799130434775V-72.85490608695652Z"/></g>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></symbol>
+<symbol id="cp" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-person" viewBox="0 0 32 32"><circle cx="16" cy="10" r="5"/><path d="M6 28v-5a10 10 0 0 1 20 0v5"/></symbol>
+<symbol id="i-company" viewBox="0 0 32 32"><path d="M6 29V5h20v24M2 29h28M12 10h2m4 0h2m-8 6h2m4 0h2m-7 13v-7h6v7"/></symbol>
+<symbol id="i-sync" viewBox="0 0 32 32"><path d="M27 10a12 12 0 0 0-21-2M5 2v7h7M5 22a12 12 0 0 0 21 2M27 30v-7h-7"/></symbol>
+<symbol id="i-phone" viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 25h4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 3 6 7v8c0 7 4.5 11.5 10 14 5.5-2.5 10-7 10-14V7z"/><path d="m11.5 16 3 3 6-6"/></symbol>
+<symbol id="i-limit" viewBox="0 0 32 32"><path d="M6 6v16a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4V6"/><path d="M6 15c4-2.5 16-2.5 20 0"/></symbol>
+<symbol id="i-payroll" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" rx="2"/><path d="M4 12h24M10 3v6M22 3v6M10 18h4m4 0h4m-12 5h4"/></symbol>
+</defs></svg>
+
+<nav aria-label="Sections">
+<a href="#top" aria-label="Liquid brand, top"><svg class="wm lg" viewBox="0 0 846 186.69"><use href="#wmg"/></svg></a>
+<div class="links" id="navlinks">
+<a href="#idea">Idea</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#graphics">Graphics</a><a href="#motion">Motion</a><a href="#infographics">Infographics</a><a href="#templates">Templates</a>
+</div>
+<a class="btn fill cta" href="#downloads">Brand kit</a>
+</nav>
+
+<header class="hero" id="top">
+<svg class="bigq lg qin" viewBox="201.3 0 183.36 186.69" aria-hidden="true"><use href="#qg"/></svg>
+<div class="wrap">
+<svg class="rev" viewBox="-20 -30 886 240" role="img" aria-label="Liquid">
+<defs><clipPath id="lrc"><rect x="-20" y="-12" width="886" height="200"/></clipPath></defs>
+<g clip-path="url(#lrc)" fill="#fff"><g class="lr" style="--d:0"><polygon points="17.97 1.46 0 1.46 0 171.44 113.16 171.44 113.16 155.9 17.97 155.9 17.97 1.46"/></g><g class="lr" style="--d:1"><rect x="143.02" y="1.46" width="17.97" height="169.98"/></g><g class="lr" style="--d:3"><path d="M540.77,98.1c0,40.31-18.94,58.76-52.21,58.76s-51.96-18.46-51.96-58.76V1.46h-17.97v97.37c0,48.81,26.47,74.06,69.93,74.06s69.69-25.25,69.69-74.06V1.46h-17.48v96.65Z"/></g><g class="lr" style="--d:4"><rect x="612.4" y="1.46" width="17.97" height="169.98"/></g><g class="lr" style="--d:5"><path d="M754.93,1.46h-69.21v169.98h69.21c54.39,0,91.06-34.97,91.06-84.99S809.33,1.46,754.93,1.46ZM753.96,155.9h-50.26V17h50.26c45.17,0,74.31,28.65,74.31,69.45s-29.14,69.45-74.31,69.45Z"/></g></g>
+<path class="lq" pathLength="1" d="M355.17,147.49c15.4-15.33,24.61-36.6,24.61-61.05,0-49.78-38.12-86.45-89.12-86.45s-89.36,36.91-89.36,86.45,37.88,86.45,89.36,86.45c19.04,0,36.28-5.11,50.41-14.11,13.58,13.46,20.27,27.9,20.27,27.9h23.32l-5.5-9.9c-7.49-12.34-15.59-21.93-23.99-29.29ZM219.02,86.45c0-40.55,30.6-70.42,71.63-70.42s71.15,29.87,71.15,70.42c0,20.5-7.77,38.27-20.71,50.83-42.91-25.25-88.75-2.63-98.29,2.64-14.77-12.65-23.78-31.48-23.78-53.46ZM290.66,156.87c-14.97,0-28.53-3.99-39.75-11,32.93-16.19,58.31-10.13,76.39,1.7-10.56,5.95-23.01,9.3-36.64,9.3Z"/></svg>
+<h1 class="h1">Brand identity</h1>
+<p class="lead">Everything you need to make Liquid look, sound and move like Liquid. Access to money, without giving up control of it.</p>
+<div class="chips" style="gap:12px"><a class="btn solid" href="#downloads">Download the brand kit</a><a class="btn" href="#idea">Start with the idea</a></div>
+<div class="meta"><span>Version 1.0 · December 2026</span><span>Scroll sets the weather</span></div>
+</div>
+</header>
+
+<main>
+
+<section class="band" id="idea">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">The brand idea</span><h2 class="h1">Contained flow.</h2></div>
+<p class="lead">Liquid holds two things at once: freedom for the employee, control for the company. The Q mark draws it. A bowl that sets the limit, and a level of liquid moving freely inside it.</p></div>
+<div class="grid g2" style="align-items:center">
+<div class="card blue idea" style="aspect-ratio:4/3;display:grid;place-items:center">
+<svg viewBox="150 -20 420 230" style="width:100%" aria-label="The Q explained: bowl, level, release">
+<use href="#qg" fill="#fff"/>
+<g fill="none" stroke="#fff" stroke-width="1"><path d="M368 40 L410 22 H560"/><path d="M296 128 L360 108 H560"/><path d="M370 182 L410 196 H560"/></g>
+<circle cx="368" cy="40" r="2.2" fill="#fff"/><circle cx="296" cy="128" r="2.2" fill="#fff"/><circle cx="370" cy="182" r="2.2" fill="#fff"/>
+<text x="412" y="16">The bowl · the limit</text><text x="412" y="102">The level · money in motion</text><text x="412" y="190">The release · funded, repaid</text>
+</svg></div>
+<div class="parts">
+<div><p class="h3">The bowl</p><p class="mute">The company approves a limit once. Everything happens inside it.</p></div>
+<div><p class="h3">The level</p><p class="mute">Within that limit, money moves when people need it: requested, approved, funded.</p></div>
+<div><p class="h3">The release</p><p class="mute">The swept terminal carries it out and back: repaid through payroll, nothing to chase.</p></div>
+<div><p class="mono mute">The promise</p><p class="h3">You set the limits. Liquid runs the rest.</p></div>
+</div>
+</div>
+
+<div style="margin-top:clamp(64px,8vw,120px)">
+<span class="kick">Voice</span>
+<div class="grid g3" style="margin-bottom:40px">
+<div><p class="h3">Calm</p><p class="mute">Money is personal. We never rush, hype or alarm. Short sentences, plain words, no exclamation marks.</p></div>
+<div><p class="h3">Exact</p><p class="mute">We name the number, the limit and the time. "Under 24 hours", never "fast". Numbers are set as numerals.</p></div>
+<div><p class="h3">On your side</p><p class="mute">Fair and transparent. We say what it costs and how it's repaid. Never the language of payday lenders.</p></div>
+</div>
+<div id="says"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="logo">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Logo</span><h2 class="h2">The wordmark, and the Q that stands alone.</h2></div>
+<p class="lead">Use the supplied artwork, never retype the name. Keep clear space of 4x on every side, where x is the width of the I stem.</p></div>
+<div class="card blue" style="display:grid;place-items:center;min-height:clamp(260px,40vw,480px);margin-bottom:22px"><svg class="lg" viewBox="0 0 846 186.69" style="width:min(64%,720px)" role="img" aria-label="Liquid wordmark"><use href="#wmg"/></svg></div>
+<div class="grid g4" id="logos"></div>
+<div class="grid g2" style="margin-top:22px">
+<div class="card paper"><p class="mono mute" style="margin-bottom:18px">Clear space · 4x</p>
+<svg viewBox="-110 -110 1066 406.69" style="width:100%" aria-label="Clear space around the wordmark">
+<rect x="-72" y="-72" width="990" height="330.69" fill="none" stroke="#004fff" stroke-dasharray="6 6"/>
+<use href="#wmg" fill="#004fff"/>
+<g fill="#004fff" opacity=".18"><rect x="-72" y="40" width="72" height="17.97"/><rect x="846" y="40" width="72" height="17.97"/><rect x="300" y="-72" width="17.97" height="72"/><rect x="300" y="186.69" width="17.97" height="72"/></g>
+</svg>
+<p class="mute" style="margin-top:16px">Minimum size: wordmark 80 px or 20 mm, Q mark 16 px or 5 mm, lockup 120 px or 30 mm.</p></div>
+<div class="card paper"><p class="mono mute" style="margin-bottom:18px">Don't</p><div class="grid" id="donts" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="colour">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Colour</span><h2 class="h2">Liquid Blue leads. The sky does the rest.</h2></div>
+<p class="lead">Five core colours and one continuous sky, from morning white to night. Tap any colour to copy its hex.</p></div>
+<div class="grid" id="swatches" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))"></div>
+<div style="display:flex;height:22px;border-radius:6px;overflow:hidden;margin:22px 0 8px" aria-label="Proportion of use"><i style="flex:40;background:#004fff"></i><i style="flex:30;background:#f2f6fb"></i><i style="flex:18;background:#071019"></i><i style="flex:10;background:linear-gradient(90deg,#fff,#77aff2,#2165cd,#030b18)"></i><i style="flex:2;background:#ff5a36"></i></div>
+<p class="mono mute">Proportion of use · Blue 40 · Paper 30 · Ink 18 · Sky 10 · Signal 2</p>
+<div style="margin-top:clamp(48px,6vw,90px)">
+<div class="sec-head" style="margin-bottom:28px"><h3 class="h2">Scroll sets the weather.</h3><p class="lead">This page is the rule in action: its background moves through the sky as you read. Text is ink through Day, white from Dusk on.</p></div>
+<div class="skybar" id="sky"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="type">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Typography</span><h2 class="h2">One voice for what we say, one for what we measure.</h2></div></div>
+<div class="grid g2">
+<div class="card inkc"><p class="mono" style="color:#77aff2">Mozilla Text · variable 200–700</p><p class="spec">Aa</p><p style="display:flex;gap:18px;flex-wrap:wrap;font-size:24px;letter-spacing:-.02em"><span style="font-weight:200">Light</span><span style="font-weight:300">Book</span><span>Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:700">Bold</span></p><p style="margin-top:20px;opacity:.7">Headlines, interface and body copy. Headlines at Regular with tight tracking, −5% at display sizes.</p></div>
+<div class="card inkc"><p class="mono" style="color:#77aff2">IBM Plex Mono · Light and Regular</p><p class="spec" style="font-family:var(--mono);font-weight:300;letter-spacing:-.04em">24h</p><p style="font:300 24px var(--mono)">LQ2480 · $1,200.00</p><p style="margin-top:20px;opacity:.7">Amounts, limits, codes, dates and labels. Every number lines up and reads as exact.</p></div>
+</div>
+<div class="scale" id="scale" style="margin-top:40px"></div>
+</div>
+</section>
+
+<section class="band" id="graphics">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Graphic language</span><h2 class="h2">Four devices, all from the Q.</h2></div>
+<p class="lead">The sweep, the level, rain and flow lines. Use one at a time, and let it carry meaning: a limit, a level, money moving.</p></div>
+<div class="grid g4">
+<div class="card blue dev"><svg viewBox="0 0 400 300" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><path d="M-10 170C110 100 290 100 410 170" stroke-width="3"/><path d="M-10 200C110 130 290 130 410 200" opacity=".55"/><path d="M-10 230C110 160 290 160 410 230" opacity=".3"/><path d="M-10 260C110 190 290 190 410 260" opacity=".15"/></g></svg><p class="h3">The sweep</p><p style="opacity:.75">The level line from inside the Q. Divides, underlines and holds a number.</p></div>
+<div class="card inkc dev"><svg viewBox="0 0 400 300" id="levels" aria-hidden="true"></svg><p class="h3">The level</p><p style="opacity:.75">Containers filled to a line. A limit and what's inside it.</p></div>
+<div class="card dev" style="background:linear-gradient(#2165cd,#030b18);color:#fff"><svg viewBox="0 0 400 300" aria-hidden="true"><g class="rain" id="rainbox"></g></svg><p class="h3">Rain</p><p style="opacity:.75">Thin vertical strokes, heavier as the sky darkens. Ambient only.</p></div>
+<div class="card dev" style="background:#000;color:#fff"><div style="flex:1;position:relative;overflow:hidden;min-height:160px"><svg viewBox="0 0 800 300" preserveAspectRatio="none" class="flw" style="position:absolute;top:0;left:0;width:200%;height:100%" id="flowbox" aria-hidden="true"></svg></div><p class="h3">Flow lines</p><p style="opacity:.75">Lines that fade in from the left. Money moving through payroll.</p></div>
+</div>
+<div class="grid g2" style="margin-top:clamp(48px,6vw,90px);align-items:start">
+<div><span class="kick">Iconography</span><h3 class="h3" style="margin-bottom:12px">One line, drawn the same way.</h3><p class="mute" style="margin-bottom:24px">1.5 px strokes on a 24 or 32 px grid, round caps and joins, no fills. Tap an icon to copy its SVG.</p>
+<div class="grid icons" id="icons" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px"></div></div>
+<div><span class="kick">Imagery · liquid light</span><h3 class="h3" style="margin-bottom:12px">Light, not objects.</h3><p class="mute" style="margin-bottom:24px">Soft fields of our sky colours stand in for pictures of money: never cash, coins or piggy banks. People, when shown, are real and in soft focus.</p>
+<div class="grid" style="grid-template-columns:1.4fr 1fr;gap:10px">
+<div class="card" style="aspect-ratio:3/4;background:#fff;padding:0;grid-row:span 2"><div class="ll"><i style="width:70%;height:90%;left:-10%;top:10%;background:#004fff"></i><i style="width:50%;height:60%;right:-5%;top:-15%;background:#77aff2"></i><i style="width:40%;height:40%;left:45%;bottom:-10%;background:#9ec8ff"></i></div></div>
+<div class="card" style="background:#2165cd;padding:0;aspect-ratio:1"><div class="ll"><i style="width:80%;height:70%;left:20%;top:40%;background:#102b55"></i><i style="width:30%;height:30%;left:30%;top:30%;background:#ff5a36;opacity:.55"></i></div></div>
+<div class="card" style="background:#030b18;padding:0;aspect-ratio:1"><div class="ll"><i style="width:60%;height:50%;left:30%;top:-10%;background:#004fff"></i></div></div>
+</div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="motion">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Motion</span><h2 class="h2">Pour, don't pop.</h2></div>
+<p class="lead">Things arrive like liquid, settle to their level, and ambient motion behaves like weather. Nine loops, ready to download at 1920 × 1080.</p></div>
+<div class="grid g3" id="videos"></div>
+<div class="grid g2" style="margin-top:40px">
+<div id="tokens"></div>
+<div class="card mistc"><p class="h3" style="margin-bottom:10px">Rules of thumb</p><p class="mute">Nothing bounces, flashes or spins. Values fill toward their limit and never pass it. End frames hold for at least 1.5 seconds. Every animation stops under reduced-motion settings.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="infographics">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Infographics</span><h2 class="h2">From request to repayment.</h2></div>
+<p class="lead">How we explain the product: few shapes, numbers in Plex Mono, labels on the data.</p></div>
+<div class="card blue" style="margin-bottom:22px"><div class="steps" id="steps"></div></div>
+<div class="grid g2">
+<div class="card paper" style="grid-column:1/-1"><p class="h3" style="margin-bottom:6px">Who does what</p><p class="mute" style="margin-bottom:20px">You approve once. Liquid handles the rest.</p><div class="scroll"><table class="mx" id="mx"></table></div>
+<p class="mono mute" style="margin-top:14px"><i class="dot" style="background:#004fff;vertical-align:middle"></i> does it &nbsp; <i class="dot" style="border:2px solid #004fff;vertical-align:middle"></i> optional</p></div>
+</div>
+<div class="card mistc" style="margin-top:22px"><p class="h3" style="margin-bottom:6px">One advance, start to finish</p><p class="mute" style="margin-bottom:20px">Balance left after each payday.</p><div class="tl" id="tl"></div><p class="mono mute" style="margin-top:14px">Sample: $1,200 repaid in 6 payroll deductions. Fees and terms not shown.</p></div>
+</div>
+</section>
+
+<section class="band" id="templates">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Templates</span><h2 class="h2">Start from these, not from blank.</h2></div>
+<p class="lead">Slides, social, digital, print and app store. Each downloads as a PNG at its real size.</p></div>
+<div class="chips" id="tfilter" style="margin-bottom:28px"></div>
+<div class="tgal" id="tgal"></div>
+</div>
+</section>
+
+<section class="band" id="downloads">
+<div class="wrap">
+<div class="sec-head"><div><span class="kick">Brand kit</span><h2 class="h2">Download everything.</h2></div>
+<p class="lead">Each pack is zipped on the spot from the files on this page.</p></div>
+<div class="grid g3" id="kits"></div>
+<p class="mono mute" id="dlnote" style="margin-top:20px"></p>
+</div>
+</section>
+
+</main>
+
+<footer class="band">
+<div class="wrap" style="display:grid;gap:40px">
+<svg class="lg" viewBox="201.3 0 183.36 186.69" style="height:96px;width:auto;align-self:start" aria-hidden="true"><use href="#qg"/></svg>
+<p class="h1" style="max-width:12ch">You set the limits. Liquid runs the rest.</p>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px" class="mono"><span>hello@useliquid.com</span><a href="brandbook/">Open the full brand book</a><span>Liquid brand identity · v1.0</span></div>
+</div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const I=(id,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const toastEl=$('toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2600)};
+
+// ---------- downloads
+let saver=null;
+const dlReady=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).then(d=>{saver=d;return d}).catch(()=>null);
+async function save(name,data){
+  if(!saver){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
+  try{await saver.save({filename:name,data});return true}
+  catch(e){toast(e?.code==='declined'?'Download cancelled':e?.code==='rate_limited'?'One download at a time, try again':'Download unavailable here');return false}
+}
+async function saveFile(path){
+  const r=await fetch(path);if(!r.ok){toast('File not found');return}
+  await save(path.split('/').pop(),await r.blob());
+}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch{toast('Copy was blocked')}}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-file]');if(d){e.preventDefault();saveFile(d.dataset.file)}
+  const c=e.target.closest('[data-copy]');if(c){copy(c.dataset.copy,c.dataset.msg||'Copied');c.classList.add('ok');setTimeout(()=>c.classList.remove('ok'),1400)}
+  const k=e.target.closest('[data-kit]');if(k)zipKit(k.dataset.kit,k);
+});
+
+// ---------- voice
+$('says').innerHTML=[['Funded in under 24 hours.','Instant cash, right now!'],['Request up to the limit your company approved.','Unlock thousands today.'],['Repaid automatically through payroll.','Easy repayments, no worries.'],["Your finance team doesn't review individual requests unless you want it to.",'Totally hands-off. Zero effort!']]
+.map(([y,n])=>`<div class="say"><div><p class="mono" style="color:var(--blue)">We say</p><p class="h3">${y}</p></div><div><p class="mono" style="color:var(--signal)">Not</p><p class="h3"><s>${n}</s></p></div></div>`).join('');
+
+// ---------- logos
+const L='brand/logo/';
+const logos=[['wordmark','Wordmark','0 0 846 186.69','#wmg','62%'],['q-mark','Q mark','201.3 0 183.36 186.69','#qg','34%'],['lockup','Lockup',null,null,'78%'],['assist','Liquid Assist','0 0 1383.23 186.69','#asg','86%']];
+const art=(l,c)=>l[0]==='lockup'?`<svg class="lg" viewBox="0 0 1177.36 186.69" style="width:${l[4]};color:${c}"><g transform="translate(-201.3 0)"><use href="#qg"/></g><rect x="255.36" y="1.46" width="4" height="169.98"/><g transform="translate(331.36 0)"><use href="#wmg"/></g></svg>`:`<svg class="lg" viewBox="${l[2]}" style="${l[0]==='q-mark'?'height:90px':'width:'+l[4]};color:${c}"><use href="${l[3]}"/></svg>`;
+const fileChips=(n,cols)=>cols.map(c=>`<a class="chip" href="${L}svg/liquid-${n}-${c}.svg" data-file="${L}svg/liquid-${n}-${c}.svg">${I('dl')}${c} svg</a><a class="chip" href="${L}png/liquid-${n}-${c}.png" data-file="${L}png/liquid-${n}-${c}.png">${I('dl')}png</a>`).join('');
+$('logos').innerHTML=logos.map(l=>`<div class="card paper logo-tile"><p class="mono mute">${l[1]}</p><div class="art" style="background:#fff">${art(l,'#004fff')}</div><div class="art blue" style="border-radius:10px">${art(l,'#fff')}</div><div class="chips">${fileChips(l[0],['blue','ink','white'])}</div></div>`).join('')+
+`<div class="card paper logo-tile"><p class="mono mute">App icon</p><div class="art"><img src="${L}png/liquid-app-icon.png" alt="Liquid app icon" style="width:120px"></div><div class="chips"><a class="chip" href="${L}svg/liquid-app-icon.svg" data-file="${L}svg/liquid-app-icon.svg">${I('dl')}svg</a><a class="chip" href="${L}png/liquid-app-icon.png" data-file="${L}png/liquid-app-icon.png">${I('dl')}png 2048</a><a class="chip" href="${L}svg/liquid-favicon.svg" data-file="${L}svg/liquid-favicon.svg">${I('dl')}favicon</a></div></div>`;
+$('donts').innerHTML=[['Stretch','transform:scaleX(1.5)','#004fff'],['Recolour','','#ff5a36'],['Outline','fill:none;stroke:#004fff;stroke-width:5','#004fff'],['Rotate','transform:rotate(-12deg)','#004fff'],['Effects','filter:drop-shadow(4px 6px 3px #0009)','#004fff'],['Low contrast','','#77aff2']]
+.map(([l,s,c],i)=>`<div class="dont" style="background:${i==5?'#2165cd':'#f2f6fb'};border-radius:10px;padding:26px 12px 12px;display:grid;gap:14px"><svg class="lg" viewBox="0 0 846 186.69" style="width:80%;margin:auto;overflow:visible;color:${c};${s}" aria-hidden="true"><use href="#wmg"/></svg><p class="mono" style="color:#071019">${l}</p></div>`).join('');
+
+// ---------- colour
+const sw=[['Liquid Blue','#004FFF','0 79 255','100 69 0 0','Primary. Fields, logo, actions.','#004fff','#fff'],['Ink','#071019','7 16 25','72 36 0 90','Text and night grounds.','#071019','#fff'],['Paper','#FFFFFF','255 255 255','0 0 0 0','Grounds.','#fff','#071019'],['Mist','#F2F6FB','242 246 251','5 2 0 2','Quiet panels.','#f2f6fb','#071019'],['Signal','#FF5A36','255 90 54','0 65 79 0','Rare highlight. Never for text.','#ff5a36','#fff']];
+$('swatches').innerHTML=sw.map(([n,h,r,c,u,b,f])=>`<button class="card sw" style="background:${b};color:${f};box-shadow:inset 0 0 0 1px #0710191a" data-copy="${h}" data-msg="${n} ${h} copied"><span class="copied">Copied</span><span class="h3">${n}</span><span><span style="display:block;opacity:.75;margin-bottom:10px;font-size:15px">${u}</span><dl><dt>HEX</dt><dd>${h}</dd><dt>RGB</dt><dd>${r}</dd><dt>CMYK</dt><dd>${c}</dd></dl></span></button>`).join('');
+const SKY=[['Morning','#FFFFFF','#071019',0],['Dawn','#E7F1FF','#071019',.18],['Day','#77AFF2','#071019',.42],['Dusk','#2165CD','#fff',.62],['Deep','#102B55','#fff',.82],['Night','#030B18','#fff',1]];
+$('sky').innerHTML=SKY.map(([n,h,f])=>`<button style="background:${h};color:${f}" data-copy="${h}" data-msg="${n} ${h} copied"><span class="h3">${n}</span><span class="mono">${h}</span></button>`).join('');
+
+// ---------- type scale
+$('scale').innerHTML=[['Display','150 / 0.95 · −5.5%','<span style="font:400 clamp(44px,7vw,96px)/1 var(--sans);letter-spacing:-.055em">Access to money.</span>'],['Headline','96 / 1.02 · −5%','<span style="font:400 clamp(34px,5vw,64px)/1.05 var(--sans);letter-spacing:-.05em">You set the limits.</span>'],['Title','56 / 1.08 · −4%','<span class="h3">Verified instantly, no paperwork.</span>'],['Body','22 / 1.5','<span>Liquid pulls identity, tenure, salary band and approved limit straight from your HR platform.</span>'],['Data · Plex Mono','34 / 1.2','<span style="font:300 24px var(--mono)">$1,200.00 · LQ2480 · 24 h</span>'],['Label · Plex Mono','17 / 1.5','<span class="mono">Step 2 · Verification</span>']]
+.map(([n,s,e])=>`<div><p>${n}<br><span class="mono mute">${s}</span></p>${e}</div>`).join('');
+
+// ---------- graphics
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+$('levels').innerHTML=[.35,.62,.88,.5,.74].map((v,i)=>{const x=20+i*76,h=230,y=40,l=y+h*(1-v);return `<path d="M${x} ${y}V${y+h-12}a12 12 0 0 0 12 12h28a12 12 0 0 0 12-12V${y}" fill="none" stroke="#fff" stroke-width="1.5"/><clipPath id="lc${i}"><rect x="${x}" y="${y}" width="52" height="${h}" rx="12"/></clipPath><path clip-path="url(#lc${i})" d="M${x} ${l}q26 -8 52 0V${y+h}H${x}Z" fill="${i==2?'#ff5a36':'#004fff'}"/>`}).join('');
+$('rainbox').innerHTML=Array.from({length:70},()=>{const x=rnd()*400,y=rnd()*300,l=26*(.5+rnd());return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y+l).toFixed(1)}" stroke="#fff" stroke-opacity="${(.7*(.4+rnd()*.6)).toFixed(2)}"/>`}).join('');
+const flow=(rows,w,h)=>{let o='<defs><linearGradient id="fg"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient></defs>';for(let r=0;r<rows;r++){const y=(r+.5)*h/rows;let x=0,s=w*.05;while(x<w){const len=Math.min(s,w-x);o+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(len-3).toFixed(1)}" height="1.4" fill="url(#fg)"/>`;x+=len;s*=1.5+rnd()*.5+r*.03}}return o};
+const fl=flow(9,400,300);$('flowbox').innerHTML=fl+`<g transform="translate(400 0)">${fl.replace(/<defs>.*?<\/defs>/,'')}</g>`;
+const ICONS=[['arrow','Next',24],['arrow-up','Out',24],['check','Approved',24],['plus','Add',24],['person','Employee',32],['company','Company',32],['sync','Payroll sync',32],['payroll','Pay cycle',32],['phone','Request',32],['clock','24 hours',32],['shield','Verified',32],['limit','Limit',32]];
+$('icons').innerHTML=ICONS.map(([i,l,v])=>{const inner=document.getElementById('i-'+i).innerHTML.trim();const code=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${v} ${v}" fill="none" stroke="currentColor" stroke-width="${1.5*v/24}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+return `<button data-copy='${code.replace(/'/g,'&#39;')}' data-msg="${l} icon SVG copied"><svg viewBox="0 0 ${v} ${v}" class="ico" style="stroke-width:${1.5*v/24}"><use href="#i-${i}"/></svg>${l}</button>`}).join('');
+
+// ---------- motion
+const M='brand/motion/';
+const VIDS=[['logo-reveal','Logo reveal','6 s'],['q-pour','Q pour','5 s'],['sky-cycle','Sky cycle','20 s'],['verify','Verify','5 s'],['notification','Notification','6 s'],['24h','24 hours','5 s'],['sweep-wipe','Sweep wipe','7.5 s'],['process','Process','6 s'],['rain-level','Rain to level','8 s']];
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('videos').innerHTML=VIDS.map(([f,n,d])=>`<div class="card vid"><video src="${M}liquid-${f}.mp4" poster="${M}liquid-${f}.jpg" muted loop playsinline preload="none" ${rm?'':'data-auto'} aria-label="${n} animation"></video><div class="inf"><div><p>${n}</p><span class="mono" style="opacity:.6">${d} · 1920 × 1080</span></div><a class="chip" href="${M}liquid-${f}.mp4" data-file="${M}liquid-${f}.mp4">${I('dl')}mp4</a></div></div>`).join('');
+const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.35});
+document.querySelectorAll('video[data-auto]').forEach(v=>vo.observe(v));
+$('tokens').innerHTML=[['Pour','cubic-bezier(.22,.8,.16,1)','640 ms · arrivals'],['Settle','cubic-bezier(.3,1.3,.45,1)','900 ms · values'],['Ambient','linear','6–12 s loops']].map(([n,v,u])=>`<div class="tok"><div><p class="h3">${n}</p><span class="mono mute">${u}</span></div><button class="chip" data-copy="${v}" data-msg="${n} easing copied">${I('cp')}${v}</button></div>`).join('');
+
+// ---------- infographics
+const ico=(i,v=32)=>`<svg viewBox="0 0 ${v} ${v}" class="ico" style="width:44px;height:44px;stroke-width:${1.5*v/24};margin-bottom:14px"><use href="#i-${i}"/></svg>`;
+$('steps').innerHTML=[['phone','Download and enter a company code','No separate account setup.','Minutes'],['shield','Verified instantly, no paperwork','Identity, tenure, salary band and limit come from your HR platform.','Seconds'],['limit','Request within the approved limit','Liquid underwrites and approves it instantly.','Instantly'],['payroll','Funded in 24 hours, repaid through payroll','No invoices to issue, no repayments to chase.','Under 24 h']]
+.map(([i,t,d,tm],n)=>`<div><div class="n">${n+1}</div>${ico(i)}<p class="h3" style="margin-bottom:8px">${t}</p><p style="opacity:.75;margin-bottom:14px">${d}</p><span class="chip" style="min-height:34px">${tm}</span></div>`).join('');
+const F='<i class="dot" style="background:#004fff"></i>',O='<i class="dot" style="border:2px solid #004fff"></i>';
+$('mx').innerHTML='<tr><th></th><th>Company</th><th>Liquid</th><th>Employee</th></tr>'+[['Approve a company limit',F,'',''],['Share the company code',F,'',''],['Download the app and request','','',F],['Verify identity, tenure and salary','',F,''],['Underwrite and approve',O,F,''],['Disburse funds','',F,''],['Deduct repayment through payroll','',F,''],['Reconcile into payroll','',F,'']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const tl=[['Day 0','Request',1200,'#004fff'],['Day 1','Funded',1200,'#ff5a36']];for(let k=1;k<=6;k++)tl.push([`Payday ${k}`,'−$200',1200-200*k,'#77aff2']);tl.push(['Done','$0',0,'#071019']);
+$('tl').innerHTML=tl.map(([d,t,b,c])=>`<div><p class="mono">${d}<br><b style="font:400 18px var(--sans)">${t}</b></p><div style="display:flex;align-items:end"><i style="width:100%;height:${Math.max(b/12,1.5)}%;background:${c};border-radius:6px 6px 0 0"></i></div><p class="mono mute">$${b.toLocaleString('en-US')}</p></div>`).join('');
+
+// ---------- templates
+const T='brand/templates/';
+const TPL=[['slide-cover','Slide · cover','Presentation','1920 × 1080'],['slide-section','Slide · section','Presentation','1920 × 1080'],['slide-statement','Slide · statement','Presentation','1920 × 1080'],['slide-stat','Slide · big number','Presentation','1920 × 1080'],['slide-content','Slide · two columns','Presentation','1920 × 1080'],['slide-close','Slide · closing','Presentation','1920 × 1080'],
+['story-coming-soon','Story · coming soon','Social','1080 × 1920'],['story-steps','Story · how it works','Social','1080 × 1920'],['post-quote','Post · quote','Social','1080 × 1080'],['carousel','Carousel · 3 frames','Social','3240 × 1350'],
+['og-image','Link preview','Digital','1200 × 630'],['linkedin-banner','Profile banner','Digital','1584 × 396'],['web-hero','Website hero','Digital','1440 × 900'],['newsletter','Email newsletter','Digital','600 px wide'],
+['one-pager','One-pager','Print','A4'],['poster','Poster','Print','A2'],['invitation','Invitation','Print','5 × 7 in'],['hiring','Hiring post','Print','1080 × 1080'],
+['store-1','App store · request','Product','1290 × 2796'],['store-2','App store · limit','Product','1290 × 2796'],['store-3','App store · repayments','Product','1290 × 2796']];
+const cats=['All',...new Set(TPL.map(t=>t[2]))];let cat='All';
+const drawT=()=>{$('tgal').innerHTML=TPL.filter(t=>cat==='All'||t[2]===cat).map(([f,n,c,s])=>`<figure><img src="${T}liquid-${f}.png" alt="${n} template" loading="lazy"><figcaption><span><b>${n}</b><br><span class="mono" style="opacity:.6">${s}</span></span><a class="chip" href="${T}liquid-${f}.png" data-file="${T}liquid-${f}.png">${I('dl')}png</a></figcaption></figure>`).join('');
+$('tfilter').innerHTML=cats.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}" style="${c===cat?'background:currentColor':''}"><span style="${c===cat?'color:var(--sky)':''}">${c}</span></button>`).join('')};
+$('tfilter').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;drawT()}});
+drawT();
+
+// ---------- kits (zipped in the browser)
+const svgs=['wordmark','q-mark','lockup','assist'].flatMap(n=>['blue','ink','white'].map(c=>`liquid-${n}-${c}`)).concat(['liquid-app-icon','liquid-favicon']);
+const KITS={
+ logos:{t:'Logo pack',d:'Wordmark, Q mark, lockup and Liquid Assist in three colours, app icon and favicon. SVG and PNG.',files:svgs.flatMap(n=>[`${L}svg/${n}.svg`,`${L}png/${n}.png`]),z:'liquid-logos.zip',c:'blue'},
+ motion:{t:'Motion pack',d:'Nine looping MP4s at 1920 × 1080 with poster frames.',files:VIDS.flatMap(([f])=>[`${M}liquid-${f}.mp4`,`${M}liquid-${f}.jpg`]),z:'liquid-motion.zip',c:'inkc'},
+ templates:{t:'Templates',d:'21 PNG templates at real size: slides, social, digital, print and app store.',files:TPL.map(([f])=>`${T}liquid-${f}.png`),z:'liquid-templates.zip',c:'paper'},
+ tokens:{t:'Tokens and fonts',d:'Colour, sky, type and motion tokens as CSS and JSON, with Mozilla Text and IBM Plex Mono.',files:['brand/tokens/tokens.css','brand/tokens/tokens.json','brand/fonts/MozillaText-Variable.woff2','brand/fonts/ibm-plex-mono-latin-300-normal.woff2','brand/fonts/ibm-plex-mono-latin-400-normal.woff2','brand/fonts/ibm-plex-mono-latin-500-normal.woff2'],z:'liquid-tokens.zip',c:'mistc'},
+ all:{t:'Everything',d:'The whole kit in one file: logos, motion, templates, tokens and fonts.',files:null,z:'liquid-brand-kit.zip',c:'blue'}};
+KITS.all.files=['logos','motion','templates','tokens'].flatMap(k=>KITS[k].files);
+$('kits').innerHTML=Object.entries(KITS).map(([k,v])=>`<div class="card ${v.c} kit"><div><p class="h3" style="margin-bottom:10px">${v.t}</p><p style="opacity:.75">${v.d}</p></div><div class="chips"><button class="btn ${v.c==='blue'||v.c==='inkc'?'solid':'fill'}" data-kit="${k}">${I('dl','ico" style="width:18px;height:18px')}<span>Download .zip</span></button><span class="mono" style="opacity:.6;align-self:center">${v.files.length} files</span></div></div>`).join('')+
+`<div class="card paper kit"><div><p class="h3" style="margin-bottom:10px">Brand book</p><p class="mute">The full 36-page guidelines, with construction, specs and every page of templates.</p></div><a class="btn fill" href="brandbook/">Open the brand book</a></div>`;
+async function zipKit(k,btn){
+  const kit=KITS[k];if(!window.JSZip){toast('Zip library did not load');return}
+  const lab=btn.querySelector('span');const old=lab.textContent;btn.disabled=true;
+  try{const z=new JSZip();let n=0;
+    for(const p of kit.files){const r=await fetch(p);if(r.ok)z.file(p.replace(/^brand\//,''),await r.blob());lab.textContent=`Packing ${++n}/${kit.files.length}`}
+    const blob=await z.generateAsync({type:'blob'},m=>lab.textContent=`Zipping ${m.percent|0}%`);
+    lab.textContent=old;await save(kit.z,blob);
+  }catch{toast('Could not build the zip')}finally{lab.textContent=old;btn.disabled=false}
+}
+
+
+// ---------- the sky follows the scroll
+const stops=SKY.map(s=>[s[3],s[1].match(/\w\w/g).map(h=>parseInt(h,16))]);
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const lum=c=>c.reduce((s,v,i)=>{v/=255;return s+(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)*[.2126,.7152,.0722][i]},0);
+const root=document.documentElement;let raf=0;
+function weather(){raf=0;const h=document.body.scrollHeight-innerHeight;const p=Math.min(1,Math.max(0,(scrollY-innerHeight*.6)/(h-innerHeight*.6)));
+  let i=stops.findIndex(s=>s[0]>=p);i=Math.max(1,i);const [p0,c0]=stops[i-1],[p1,c1]=stops[i];const t=(p-p0)/((p1-p0)||1);const c=mix(c0,c1,t*t*(3-2*t));
+  const dark=lum(c)<=.179;root.style.setProperty('--sky',`rgb(${c})`);root.style.setProperty('--fg',dark?'#fff':'#071019');root.style.setProperty('--mute',dark?'#ffffffa8':'#071019a3');root.style.setProperty('--line',dark?'#ffffff26':'#0710191f');}
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(weather)},{passive:true});addEventListener('resize',weather);weather();
+
+// nav highlight
+const secs=[...document.querySelectorAll('main section[id]')];const links=[...document.querySelectorAll('#navlinks a')];
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>so.observe(s));
+}
+</script>
+</body>
+</html>

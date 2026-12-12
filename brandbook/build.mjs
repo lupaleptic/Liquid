@@ -41,8 +41,11 @@ console.log(`brandbook/index.html · ${(html.length / 1024).toFixed(0)} KB`);
 // the brand site (a scrolling web page) shares the same tokens; its assets load from ./brand
 const siteSrc = join(here, "..", "site", "src", "index.html");
 const site = readFileSync(siteSrc, "utf8").replace(/\{\{(\w+)\}\}/g, (m, k) => {
+  if (k === "BOOK") return m;
   if (!(k in tokens)) throw new Error(`Unknown token ${m} in site`);
   return tokens[k];
 });
-writeFileSync(join(here, "..", "site", "index.html"), site);
+// claude.ai copy links the brand book artifact; the GitHub Pages copy at the repo root links ./brandbook/
+writeFileSync(join(here, "..", "site", "index.html"), site.replaceAll("{{BOOK}}", "https://claude.ai/artifact/VBhzpf9U6Vubz6kbvWFztn"));
+writeFileSync(join(here, "..", "index.html"), site.replaceAll("{{BOOK}}", "brandbook/"));
 console.log(`site/index.html · ${(site.length / 1024).toFixed(0)} KB`);

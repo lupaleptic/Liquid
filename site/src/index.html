@@ -341,7 +341,7 @@ footer{background:var(--blue);color:#fff}
 <div class="wrap" style="display:grid;gap:40px">
 <svg class="lg" viewBox="201.3 0 183.36 186.69" style="height:96px;width:auto;align-self:start" aria-hidden="true"><use href="#qg"/></svg>
 <p class="h1" style="max-width:12ch">You set the limits. Liquid runs the rest.</p>
-<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px" class="mono"><span>hello@useliquid.com</span><a href="https://claude.ai/artifact/VBhzpf9U6Vubz6kbvWFztn">Open the full brand book</a><span>Liquid brand identity · v1.0</span></div>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px" class="mono"><span>hello@useliquid.com</span><a href="{{BOOK}}">Open the full brand book</a><span>Liquid brand identity · v1.0</span></div>
 </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -358,7 +358,7 @@ const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout
 let saver=null;
 const dlReady=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).then(d=>{saver=d;return d}).catch(()=>null);
 async function save(name,data){
-  if(!saver){toast('Downloads open on claude.ai for signed-in viewers');return false}
+  if(!saver){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
   try{await saver.save({filename:name,data});return true}
   catch(e){toast(e?.code==='declined'?'Download cancelled':e?.code==='rate_limited'?'One download at a time, try again':'Download unavailable here');return false}
 }
@@ -448,7 +448,7 @@ const KITS={
  all:{t:'Everything',d:'The whole kit in one file: logos, motion, templates, tokens and fonts.',files:null,z:'liquid-brand-kit.zip',c:'blue'}};
 KITS.all.files=['logos','motion','templates','tokens'].flatMap(k=>KITS[k].files);
 $('kits').innerHTML=Object.entries(KITS).map(([k,v])=>`<div class="card ${v.c} kit"><div><p class="h3" style="margin-bottom:10px">${v.t}</p><p style="opacity:.75">${v.d}</p></div><div class="chips"><button class="btn ${v.c==='blue'||v.c==='inkc'?'solid':'fill'}" data-kit="${k}">${I('dl','ico" style="width:18px;height:18px')}<span>Download .zip</span></button><span class="mono" style="opacity:.6;align-self:center">${v.files.length} files</span></div></div>`).join('')+
-`<div class="card paper kit"><div><p class="h3" style="margin-bottom:10px">Brand book</p><p class="mute">The full 36-page guidelines, with construction, specs and every page of templates.</p></div><a class="btn fill" href="https://claude.ai/artifact/VBhzpf9U6Vubz6kbvWFztn">Open the brand book</a></div>`;
+`<div class="card paper kit"><div><p class="h3" style="margin-bottom:10px">Brand book</p><p class="mute">The full 36-page guidelines, with construction, specs and every page of templates.</p></div><a class="btn fill" href="{{BOOK}}">Open the brand book</a></div>`;
 async function zipKit(k,btn){
   const kit=KITS[k];if(!window.JSZip){toast('Zip library did not load');return}
   const lab=btn.querySelector('span');const old=lab.textContent;btn.disabled=true;
@@ -458,7 +458,7 @@ async function zipKit(k,btn){
     lab.textContent=old;await save(kit.z,blob);
   }catch{toast('Could not build the zip')}finally{lab.textContent=old;btn.disabled=false}
 }
-dlReady.then(d=>{if(!d)$('dlnote').textContent='Downloads work when you open this page on claude.ai while signed in. Elsewhere, file links open in a new tab.'});
+
 
 // ---------- the sky follows the scroll
 const stops=SKY.map(s=>[s[3],s[1].match(/\w\w/g).map(h=>parseInt(h,16))]);

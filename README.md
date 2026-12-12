@@ -1,5 +1,7 @@
 # Liquid brand identity · v1.0
 
+**Live site:** https://lupaleptic.github.io/Liquid/ · brand book: https://lupaleptic.github.io/Liquid/brandbook/
+
 Brand identity for Liquid: access to money, without giving up control of it.
 
 **The idea: contained flow.** The Q mark is a bowl that sets the limit, holding a level of liquid that moves freely inside it. You set the limits; Liquid runs the rest. Every device in the system grows from that sweep.

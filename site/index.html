@@ -358,7 +358,7 @@ const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout
 let saver=null;
 const dlReady=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).then(d=>{saver=d;return d}).catch(()=>null);
 async function save(name,data){
-  if(!saver){toast('Downloads open on claude.ai for signed-in viewers');return false}
+  if(!saver){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
   try{await saver.save({filename:name,data});return true}
   catch(e){toast(e?.code==='declined'?'Download cancelled':e?.code==='rate_limited'?'One download at a time, try again':'Download unavailable here');return false}
 }
@@ -458,7 +458,7 @@ async function zipKit(k,btn){
     lab.textContent=old;await save(kit.z,blob);
   }catch{toast('Could not build the zip')}finally{lab.textContent=old;btn.disabled=false}
 }
-dlReady.then(d=>{if(!d)$('dlnote').textContent='Downloads work when you open this page on claude.ai while signed in. Elsewhere, file links open in a new tab.'});
+
 
 // ---------- the sky follows the scroll
 const stops=SKY.map(s=>[s[3],s[1].match(/\w\w/g).map(h=>parseInt(h,16))]);
