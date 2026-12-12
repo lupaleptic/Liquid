@@ -43,18 +43,19 @@ const LQ = (() => {
     function render(t) {
       const W = canvas.clientWidth || 1600, H = canvas.clientHeight || 900, dpr = Math.min(2, devicePixelRatio || 1);
       if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
-      const bd = scene.bounds || [-45, 45, -45, 45], u = Math.min(W / (bd[1] - bd[0]), H / (bd[3] - bd[2]));
+      const bd = (typeof scene.bounds === "function" ? scene.bounds(W, H) : scene.bounds) || [-45, 45, -45, 45], u = Math.min(W / (bd[1] - bd[0]), H / (bd[3] - bd[2]));
       const ox = (bd[0] + bd[1]) / 2, oy = (bd[2] + bd[3]) / 2, X = W / 2 / u, Y = H / 2 / u;
       const st = scene.frame(t, X, Y);
       const cell = scene.cell || Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
       if (cx !== nx || cy !== ny) { nx = cx; ny = cy; F = new Float32Array(nx * ny); G = new Float32Array(nx * ny); Hf = new Float32Array(nx * ny); }
-      const LVmax = st.levels ? Math.max(...st.levels) : 0, BGC = st.bgClear ?? 8, warp = st.warp ?? .6, wf = typeof warp === "function", ts = t * (st.flow ?? .12), wq = st.wfreq ?? .07, dq = st.detail ?? .16, bq = st.bgfreq ?? .028;
+      const hasBg = (st.bg ?? .6) > 0, LVmax = st.levels ? Math.max(...st.levels) : 0, BGC = st.bgClear ?? 8, warp = st.warp ?? .6, wf = typeof warp === "function", ts = t * (st.flow ?? .12), wq = st.wfreq ?? .07, dq = st.detail ?? .16, bq = st.bgfreq ?? .028;
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
         const x = (i * cell - W / 2) / u + ox, y = (j * cell - H / 2) / u + oy, a = wf ? warp(x, y) : warp;
         let wx = x, wy = y, det = 0;
         if (a > 0) { wx += a * noise(x * wq + ts, y * wq - ts * .6); wy += a * noise(x * wq + 17.3 - ts * .7, y * wq + ts); if (dq) det = a * dq * noise(x * .26 - ts * 2, y * .26 + ts * 1.6); }
         F[j * nx + i] = st.f(wx, wy) + det;
         if (st.g) Hf[j * nx + i] = st.g(wx, wy) + det;
+        if (!hasBg) continue;
         G[j * nx + i] = noise(x * bq + ts * .25 + 50, y * bq - ts * .2);
         if (st.levels) { const near = Math.min(F[j * nx + i], st.g ? Hf[j * nx + i] : 1e9) - LVmax; G[j * nx + i] -= 1.4 * ease(1 - near / BGC); }
       }

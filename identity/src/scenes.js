@@ -5,21 +5,28 @@ const STORIES = (() => {
   const BIG = 60;
   const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
 
-  /* 15 · Salary advance, told as a topographic map (one height field, a few contour levels).
-     Banknotes flutter across a blank field. A hand rises, winds up, lunges, and misses: the note flips away.
-     It resets, winds up again, and snatches the next one out of the air, crumpling it in its fist, and pulls it home. */
+  /* 15 · Salary advance, told as a topographic map (one height field, a few contour levels). A seamless loop in
+     constant motion: from clean blue, banknotes blow in tumbling; a hand swoops up, winds up, lunges and misses (the
+     note flips away); it turns, lunges again and snatches the next one, crumpling it in its fist, then carries it out
+     of frame, and the blue is clean again for the next pass. */
   const N = LQ.noise;
   const soft = (d, s) => 1 / (1 + Math.exp(d / s));
-  const keys = (K, t) => {                                // eased interpolation through keyframes [t, ...values]
+  // smooth motion through keyframes [t, ...values] (Catmull-Rom): passes through every key without stopping on it
+  const path = (K, t) => {
+    const n = K.length;
     if (t <= K[0][0]) return K[0].slice(1);
-    for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const k = ease((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[i].slice(1).map((v, j) => lerp(K[i - 1][j + 1], v, k)); }
-    return K[K.length - 1].slice(1);
+    if (t >= K[n - 1][0]) return K[n - 1].slice(1);
+    let i = 1; while (t > K[i][0]) i++;
+    const p0 = K[Math.max(0, i - 2)], p1 = K[i - 1], p2 = K[i], p3 = K[Math.min(n - 1, i + 1)];
+    const h = p2[0] - p1[0], u = (t - p1[0]) / h, u2 = u * u, u3 = u2 * u, out = [];
+    for (let j = 1; j < p1.length; j++) {
+      const a = p1[j], b = p2[j];
+      const m1 = p0 === p1 ? b - a : (b - p0[j]) / (p2[0] - p0[0]) * h;
+      const m2 = p3 === p2 ? b - a : (p3[j] - a) / (p3[0] - p1[0]) * h;
+      out.push((2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m1 + (3 * u2 - 2 * u3) * b + (u3 - u2) * m2);
+    }
+    return out;
   };
-  //            t     x    y    angle  open curl
-  const HAND = [[2.4, 66, 110, -.15, .5, .6], [3.7, 40, 54, -.38, 1, 0], [4.05, 42, 57, -.33, 1, 0], [4.5, 50, 66, -.22, .9, .15],
-    [4.85, 35, 27, -.58, 1, .05], [5.1, 33, 25, -.6, .6, 1], [5.45, 38, 44, -.45, .8, .5], [5.9, 46, 56, -.24, 1, 0],
-    [6.3, 52, 64, -.16, .9, .15], [6.62, 27, 44, -.72, 1, .05], [6.85, 26, 43, -.74, .6, 1], [7.5, 30, 56, -.1, .6, 1],
-    [7.85, 22, 49, -.24, .6, 1], [8.2, 24, 52, -.18, .6, 1], [12, 24, 52, -.18, .6, 1]];
   const rot = (x, y, a) => [Math.cos(a) * x + Math.sin(a) * y, -Math.sin(a) * x + Math.cos(a) * y];
   const noteD = (x, y, cx, cy, a, flip, bend, sc) => {
     let [lx, ly] = rot(x - cx, y - cy, a); lx /= sc; ly /= sc;
@@ -29,51 +36,64 @@ const STORIES = (() => {
     if (c > .45) d = Math.max(d, -ring(circle(lx, ly / c, 0, 0, 6), .9 * c));
     return d * sc;
   };
+  // the hand, wrist at the origin, pointing up: palm, four fingers (pinky → index), forearm; the thumb is separate
+  const FB = [-9, -3, 3, 9], FL = [12.5, 16.5, 18, 16], FS = [-.36, -.12, .1, .3];
   const handD = (lx, ly, open, curl) => {
-    let d = Math.min(box(lx, ly, 0, -15, 12, 13, 7), capsule(lx, ly, 0, -4, 0, 90, 10));
-    const bx = [-9, -3, 3, 9], L = [15, 18, 17, 13], sp = [-.34, -.11, .11, .32];
-    for (let k = 0; k < 4; k++) { const a = sp[k] * open, l = L[k] * (1 - .8 * curl); d = Math.min(d, capsule(lx, ly, bx[k], -26, bx[k] + Math.sin(a) * l, -26 - Math.cos(a) * l, 3.7)); }
+    let d = Math.min(box(lx, ly, 0, -15, 12, 13, 7), capsule(lx, ly, 0, -4, 0, 230, 10));
+    for (let k = 0; k < 4; k++) {
+      const c = clamp(curl * 1.3 - (3 - k) * .1), a = FS[k] * open, l = FL[k] * (1 - .8 * c);
+      d = Math.min(d, capsule(lx, ly, FB[k], -26, FB[k] + Math.sin(a) * l, -26 - Math.cos(a) * l, 3.7));
+    }
     return d;
   };
   const thumbD = (lx, ly, open, curl) => {
-    const a = lerp(lerp(.35, .7, open), -1.45, curl), l = lerp(13, 13, curl), bx = 11, by = lerp(-12, -18, curl);
-    return capsule(lx, ly, bx, by, bx + Math.sin(a) * l, by - Math.cos(a) * l, 4.2);
+    const a = lerp(lerp(.35, .72, open), -1.45, curl), by = lerp(-12, -18, curl);
+    return capsule(lx, ly, 11, by, 11 + Math.sin(a) * 13, by - Math.cos(a) * 13, 4.2);
   };
-  const HS = 1.25;
-  const advance = { dur: 12, bounds: [-80, 80, -45, 45], cell: 6, frame(t) {
-    const T = ease(seg(t, 0, 1.4)) * (1 - ease(seg(t, 11.2, 12))), out = ease(seg(t, 9.6, 11.6));
-    const [hx, hy, ha, open, curl] = keys(HAND, t);
-    const grip = bump(t, 6.8, 7.3), sq = 1 + .07 * grip;                         // squash on the catch
+  const HS = 1.25, TAU = Math.PI * 2;
+  const flutter = (t, ph, k = 1) => [2.5 * k * Math.sin(t * 2.2 + ph), .42 * k * Math.sin(t * 1.6 + ph), 4 * k * Math.sin(t * 2.9 + ph)];
+  const advance = { dur: 7.6, bounds: (W, H) => (W < H ? [-54, 58, -45, 45] : [-80, 80, -45, 45]), cell: 6, frame(t, X, Y) {
+    const OX = X + 45, OY = Y + 85;                                              // just outside the visible frame
+    //       t      x     y        angle  open  curl
+    const [hx, hy, ha, op, cu] = path([[0.9, 64, OY + 12, -.04, .8, .3], [1.9, 38, 50, -.38, 1, 0], [2.45, 45, 60, -.22, 1.05, .1],
+      [2.85, 32, 26, -.6, 1, .05], [3.05, 31, 24, -.62, .6, 1], [3.55, 40, 44, -.4, .85, .4], [4.05, 48, 58, -.18, 1, 0],
+      [4.5, 8, 44, -.93, 1, .05], [4.72, 7, 43, -.95, .6, 1], [5.2, 30, 55, -.1, .6, 1], [5.6, 22, 48, -.32, .6, 1],
+      [6.0, 26, 52, -.2, .6, 1], [7.0, 50, OY + 12, .22, .6, 1]], t);
+    const open = clamp(op, 0, 1.1), curl = clamp(cu);
+    const sq = 1 + .05 * bump(t, 3.02, 3.32) + .09 * bump(t, 4.7, 5.15);             // the fist squashes as it closes
     const toWorld = (lx, ly) => { const s = Math.sin(ha), c = Math.cos(ha); return [hx + HS * (c * lx - s * ly), hy + HS * (s * lx + c * ly)]; };
-    // note A: drifts in, the hand nearly has it, it flips away up and out of frame
-    const aIn = seg(t, .8, 4.8), esc = pour(seg(t, 4.72, 6.3));
-    const A1 = [lerp(-100, 3, pour(aIn)) + 70 * esc, lerp(-40, -21, aIn) + 2.5 * Math.sin(t * 2.2) - 60 * esc,
-      .45 * Math.sin(t * 1.6) + 2.4 * esc, t * 1.7 + 6 * esc, 4 * Math.sin(t * 2.9), .85];
-    // note B: drifts in and gets caught, then rides home crumpled in the fist
-    const bIn = seg(t, 2.8, 6.75), att = ease(seg(t, 6.62, 6.95));
-    const fx = lerp(-108, -9, ease(bIn)), fy = lerp(22, 3, bIn) + 4 * Math.sin(t * 1.9 + 1);
-    const [gx, gy] = toWorld(0, -27);
-    const B1 = [lerp(fx, gx, att), lerp(fy, gy, att), lerp(.35 * Math.sin(t * 1.4 + 2), ha + Math.PI / 2 + .25, att),
-      lerp(t * 1.25 + 1, 0, att), lerp(3.5 * Math.sin(t * 2.4 + 1), 9, att), lerp(1.12, 1, att)];
-    // note C: small and far, drifts through and away
-    const cIn = seg(t, 7.2, 11.4);
-    const C1 = [lerp(-98, 100, cIn), lerp(-30, -38, cIn) + 5 * Math.sin(t * 1.5), .6 * Math.sin(t * 1.3 + 4), t * 2.1 + 3, 3 * Math.sin(t * 3.3), .62];
-    const notes = [A1, B1, C1];
+    // A: blows in high, drifts into reach face-on, and flips away just as the fist closes
+    const esc = pour(seg(t, 2.95, 4.1)), [ay, aa, ab] = flutter(t, .3, 1 - esc);
+    const [ax, ay0] = path([[0, -X - 30, -34], [1.1, -36, -28], [2.0, -18, -27], [2.85, -12, -32], [3.05, -6, -42], [3.4, 8, -58], [3.9, 24, -Y - 50]], t);
+    const A1 = [ax, ay0 + ay, aa + 2.6 * esc, 1.7 * (t - 2.9) + 7 * esc, ab, .85];
+    // B: drifts in low and slower, out of reach, until the second lunge snatches it; then it rides out in the fist
+    const [bx, by0] = path([[0.3, -OX - 10, 34], [1.5, -55, 27], [3.0, -45, 22], [4.0, -36, 19], [4.72, -30, 17]], t), [byf, ba, bb] = flutter(t, 1.7, .9);
+    const att = ease(seg(t, 4.46, 4.76)), [gx, gy] = toWorld(0, -36), tc = Math.max(0, t - 4.72);
+    const B1 = [lerp(bx, gx, att), lerp(by0 + byf, gy, att), lerp(ba, ha + Math.PI / 2 + .25, att), lerp(1.25 * (t - 4.72), 0, att),
+      lerp(bb, 9 + 3.5 * Math.sin(tc * 14) * Math.exp(-tc * 4), att), lerp(1.12, 1, att)];
+    // C and D: smaller notes passing through behind the action
+    const [cx, cy] = path([[1.5, -OX, -Y - 12], [4.6, -5, -32], [7.75, OX, -32]], t), [cyf, ca, cb] = flutter(t, 4, .8);
+    const C1 = [cx, cy + cyf, ca + .5, 3 + 2.1 * t, cb, .62];
+    const [dx, dy] = path([[5.0, -OX, 24], [6.4, -12, 6], [7.8, OX, -12]], t), [dyf, da, db] = flutter(t, 2.4, .9);
+    const D1 = [dx, dy + dyf, da - .3, 2 + 2.4 * t, db, .74];
+    const notes = [A1, B1, C1, D1];
+    const [w0x, w0y] = toWorld(0, -4), [w1x, w1y] = toWorld(0, 230);
     return {
-      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .05, detail: .004 * out,
-      warp: .9 + 13 * out,
+      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .06, detail: 0, warp: .8,
       f: (x, y) => {
-        if (out > 0) x += 18 * out * N(y * .11, t * .4) + 6 * out * N(y * .5, 3);
+        x += 8;                                                                      // the action sits a little left of centre
         let n = BIG;
-        for (const q of notes) if (Math.abs(x - q[0]) < 50 && Math.abs(y - q[1]) < 50) n = Math.min(n, noteD(x, y, q[0], q[1], q[2], q[3], q[4], q[5]));
+        for (const q of notes) if (Math.abs(x - q[0]) < 46 && Math.abs(y - q[1]) < 46) n = Math.min(n, noteD(x, y, q[0], q[1], q[2], q[3], q[4], q[5]));
         let hs = n < 14 ? .58 * soft(n, 1.9) : 0;
         if ((x - hx) ** 2 + (y - hy) ** 2 < 9000) {
           let [lx, ly] = rot(x - hx, y - hy, ha); lx /= HS * sq; ly /= HS / sq;
           const h = HS * handD(lx, ly, open, curl), th = HS * thumbD(lx, ly, open, curl);
           hs = Math.max(hs, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0);
-        } else if (x > hx - 30 && y > hy) hs = Math.max(hs, soft(Math.abs(x - hx - Math.sin(ha) * (hy - y)) - 12.5, 1.7));
-        const terrain = .2 * N(x * .02 + 40, y * .02 + t * .025) + .06 * N(x * .05 - t * .03, y * .05) - .025;
-        return (1 - .85 * out) * hs + T * terrain * (1 - .85 * clamp(hs * 2.2));
+        } else {
+          const h = capsule(x, y, w0x, w0y, w1x, w1y, 10 * HS);
+          if (h < 14) hs = Math.max(hs, soft(h, 1.7));
+        }
+        return hs;
       } };
   } };
 
