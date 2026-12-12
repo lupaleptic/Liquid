@@ -8,10 +8,12 @@ Brand identity for Liquid: access to money, without giving up control of it.
 
 | Path | Contents |
 | --- | --- |
-| `brandbook/index.html` | The brand book: 23 pages, self-contained, open in any browser |
+| `brandbook/index.html` | The brand book: 36 pages, self-contained, with live animations |
 | `brandbook/Liquid-Brand-Identity.pdf` | The same book as a 1920 × 1080 PDF |
 | `brand/logo/svg/` | Wordmark, Q mark, lockup and Liquid Assist in blue, ink and white; app icon; favicon |
 | `brand/logo/png/` | Transparent PNGs of every logo, 2048 px on the long side |
+| `brand/motion/` | Animation pack: 9 looping MP4s at 1920 × 1080 with poster frames |
+| `brand/templates/` | 21 templates as PNG at real size: slides, social, digital, print, app store |
 | `brand/tokens/` | Colour, sky, type, motion tokens as CSS variables and JSON |
 | `brand/fonts/` | Mozilla Text (variable 200–700) and IBM Plex Mono 300/400/500 |
 | `brand/source/` | The supplied Illustrator file |
@@ -29,7 +31,8 @@ Brand identity for Liquid: access to money, without giving up control of it.
 ```bash
 python3 tools/logos.py . brand/source/liquid-logo-blue.svg   # regenerate logo SVGs
 node brandbook/build.mjs                                      # rebuild the book
-node brandbook/export.cjs                                     # PNG logos + PDF (needs Playwright)
+node brandbook/export.cjs                                     # PNG logos, template PNGs, PDF (needs Playwright)
+node brandbook/motion.cjs                                     # MP4 animation pack (needs Playwright + ffmpeg)
 ```
 
-Edit the book in `brandbook/src/book.html`; `build.mjs` inlines fonts and logo geometry into `brandbook/index.html`.
+Edit the book in `brandbook/src/` (`book.html` for chapters A–G, `more.*` for animation, infographics and templates); `build.mjs` inlines fonts and logo geometry into `brandbook/index.html`.

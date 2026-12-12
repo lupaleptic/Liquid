@@ -23,7 +23,14 @@ const tokens = {
   ASW: assist.match(/viewBox="0 0 ([\d.]+) /)[1],
 };
 
-let html = readFileSync(join(here, "src", "book.html"), "utf8");
+// the wordmark's letters, in drawing order L I Q U I D, for letter-by-letter animation
+const parts = tokens.WORD.match(/<(polygon|rect|path)[^>]*\/>/g);
+Object.assign(tokens, { WL: parts[0], WI1: parts[1], WU: parts[3], WI2: parts[4], WD: parts[5] });
+const src = (f) => readFileSync(join(here, "src", f), "utf8");
+let html = src("book.html")
+  .replace("{{MORE_CSS}}", () => src("more.css"))
+  .replace("{{MORE_PAGES}}", () => src("more.html"))
+  .replace("{{MORE_JS}}", () => src("more.js"));
 html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => {
   if (!(k in tokens)) throw new Error(`Unknown token ${m}`);
   return tokens[k];

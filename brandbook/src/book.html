@@ -104,6 +104,7 @@ h1,h2,h3,p{margin:0}
 #palette{grid-template-columns:1fr 1fr!important;grid-template-rows:none!important}#palette>*{min-height:150px}
 .post{height:auto!important;width:100%;min-height:110vw}
 }
+{{MORE_CSS}}
 @media print{nav{display:none}main{padding:0;gap:0;max-width:none}.pg{border-radius:0;break-after:page;width:1920px}body{background:#fff}}
 </style>
 </head>
@@ -135,7 +136,7 @@ h1,h2,h3,p{margin:0}
 <nav aria-label="Sections">
 <svg class="id lg" viewBox="0 0 846 186.69" role="img" aria-label="Liquid"><use href="#wmg"/></svg>
 <div class="scroll">
-<a href="#foundation">Foundation</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Typography</a><a href="#graphics">Graphic language</a><a href="#applications">Applications</a><a href="#motion">Motion</a>
+<a href="#foundation">Foundation</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Typography</a><a href="#graphics">Graphic language</a><a href="#applications">Applications</a><a href="#motion">Motion</a><a href="#animation">Animation</a><a href="#infographics">Infographics</a><a href="#templates">Templates</a>
 </div>
 </nav>
 
@@ -593,7 +594,9 @@ h1,h2,h3,p{margin:0}
 </div>
 </section>
 
-<!-- 23 back cover -->
+{{MORE_PAGES}}
+
+<!-- 36 back cover -->
 <section class="pg blue" aria-label="Back cover">
 <div class="in">
 <div class="hd"><span>Liquid</span><span>Brand identity guidelines</span><span>v1.0</span></div>
@@ -622,8 +625,11 @@ $('toc').innerHTML=[
 ['D','Typography','Typefaces · Hierarchy','14'],
 ['E','Graphic language','Devices · Iconography · Imagery','16'],
 ['F','Applications','Product · Stationery · Social','19'],
-['G','Motion','Principles','22']
-].map(([l,t,s,p])=>`<div style="display:grid;grid-template-columns:calc(var(--u)*60) 1fr auto;gap:calc(var(--u)*20);padding:calc(var(--u)*20) 0;border-top:1px solid #0710192a;align-items:baseline"><span class="mo mu">${l}</span><span><span class="d4">${t}</span><br><span class="sm mu">${s}</span></span><span class="mo">${p}</span></div>`).join('');
+['G','Motion','Principles','22'],
+['H','Animation pack','Hero pieces · System pieces · Specifications','23'],
+['I','Infographics','How it works · Money flow · Roles · Timeline · Data','26'],
+['J','Templates','Presentation · Social · Digital · Print · Product','31']
+].map(([l,t,s,p])=>`<div style="display:grid;grid-template-columns:calc(var(--u)*60) 1fr auto;gap:calc(var(--u)*20);padding:calc(var(--u)*17) 0;border-top:1px solid #0710192a;align-items:baseline"><span class="mo mu">${l}</span><span><span class="d4" style="font-size:calc(var(--u)*38)">${t}</span> &nbsp;<span class="sm mu">${s}</span></span><span class="mo">${p}</span></div>`).join('');
 
 $('voice').innerHTML=[
 ['Funded in under 24 hours.','Instant cash, right now!'],
@@ -698,6 +704,7 @@ $('flowbox').innerHTML=flow(12,400,300,'a',3);
 $('postflow').innerHTML=flow(10,400,300,'b',5);
 $('envflow').innerHTML=flow(6,710,160,'c',9);
 const mf=flow(9,400,300,'d',11);$('motionflow').innerHTML=mf+`<g transform="translate(400 0)">${mf.replace(/<defs>.*?<\/defs>/,'')}</g>`;
+{{MORE_JS}}
 }
 </script>
 </body>
