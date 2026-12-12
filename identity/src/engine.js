@@ -28,9 +28,9 @@ const LQ = (() => {
   const bump = (t, a, b) => Math.sin(Math.PI * seg(t, a, b));
   const presence = (t, dur, inn = .9, out = .9) => ease(seg(t, 0, inn)) * (1 - ease(seg(t, dur - out, dur)));
   const S = {
-    circle: (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) - r,
-    box: (x, y, cx, cy, hx, hy, r) => { const qx = Math.abs(x - cx) - hx + r, qy = Math.abs(y - cy) - hy + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; },
-    capsule: (x, y, ax, ay, bx, by, r) => { const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, h = clamp((px * dx + py * dy) / (dx * dx + dy * dy || 1)); return Math.hypot(px - dx * h, py - dy * h) - r; },
+    circle: (x, y, cx, cy, r) => { const dx = x - cx, dy = y - cy; return Math.sqrt(dx * dx + dy * dy) - r; },
+    box: (x, y, cx, cy, hx, hy, r) => { const qx = Math.abs(x - cx) - hx + r, qy = Math.abs(y - cy) - hy + r, mx = qx > 0 ? qx : 0, my = qy > 0 ? qy : 0; return Math.sqrt(mx * mx + my * my) + Math.min(Math.max(qx, qy), 0) - r; },
+    capsule: (x, y, ax, ay, bx, by, r) => { const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, h = clamp((px * dx + py * dy) / (dx * dx + dy * dy || 1)), ex = px - dx * h, ey = py - dy * h; return Math.sqrt(ex * ex + ey * ey) - r; },
     smin: (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); },
     ring: (d, w) => Math.abs(d) - w,
   };
@@ -77,11 +77,11 @@ const LQ = (() => {
           else arr.push(p[0], p[1], p[6], p[7], p[2], p[3], p[4], p[5]);
         }
       };
-      const GL = st.glevels || [0], gp = [], LV = st.levels || null, far = LV ? Math.max(...LV) + (st.bgClear ?? 5) : (kout + 1.5) * gap, bgOn = st.bg ?? .6, bgL = st.bgLevels || [.46, .52];
+      const GS = st.gstep || 0, GL = GS ? Array.from({ length: st.gcount }, (_, k) => k * GS) : st.glevels || [0], GA = GL.map((L) => (st.galpha ? st.galpha(L) : 1)), gp = GL.map(() => []), LV = st.levels || null, far = LV ? Math.max(...LV) + (st.bgClear ?? 5) : (kout + 1.5) * gap, bgOn = st.bg ?? .6, bgL = st.bgLevels || [.46, .52];
       for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
         const k0 = j * nx + i, a = F[k0], b = F[k0 + 1], c = F[k0 + nx + 1], d = F[k0 + nx];
         let lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
-        if (st.g) { const ha = Hf[k0], hb = Hf[k0 + 1], hc = Hf[k0 + nx + 1], hd = Hf[k0 + nx]; for (const L of GL) if (Math.min(ha, hb, hc, hd) < L && Math.max(ha, hb, hc, hd) > L) add(gp, ha, hb, hc, hd, L, i, j); lo = Math.min(lo, ha, hb, hc, hd); }
+        if (st.g) { const ha = Hf[k0], hb = Hf[k0 + 1], hc = Hf[k0 + nx + 1], hd = Hf[k0 + nx], glo = Math.min(ha, hb, hc, hd), ghi = Math.max(ha, hb, hc, hd); const ka = GS ? Math.max(0, Math.ceil(glo / GS)) : 0, kb = GS ? Math.min(GL.length - 1, Math.floor(ghi / GS)) : GL.length - 1; for (let k = ka; k <= kb; k++) if (GA[k] > .01 && glo < GL[k] && ghi > GL[k]) add(gp[k], ha, hb, hc, hd, GL[k], i, j); lo = Math.min(lo, glo); }
         if (LV) { for (let k = 0; k < LV.length; k++) if (LV[k] > lo && LV[k] < hi) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, LV[k], i, j); } }
         else { const ks = Math.max(-kin, Math.ceil(lo / gap)), ke = Math.min(kout, Math.floor(hi / gap));
         for (let k = ks; k <= ke; k++) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, k * gap, i, j); } }
@@ -90,7 +90,7 @@ const LQ = (() => {
       ctx.strokeStyle = ink; ctx.lineWidth = theme.lw || 1.25; ctx.lineCap = "round";
       const stroke = (arr, alpha) => { if (!arr.length) return; ctx.globalAlpha = alpha; ctx.beginPath(); for (let q = 0; q < arr.length; q += 4) { ctx.moveTo(arr[q], arr[q + 1]); ctx.lineTo(arr[q + 2], arr[q + 3]); } ctx.stroke(); };
       for (const [k, arr] of paths) stroke(arr, LV ? 1 : k > 0 ? 1 - (k / (kout + 1)) * .75 : 1);
-      stroke(gp, 1);
+      for (let k = 0; k < GL.length; k++) stroke(gp[k], GA[k]);
       stroke(bgp, (LV ? 1 : .32) * bgOn);
       ctx.globalAlpha = 1;
     }

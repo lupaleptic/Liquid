@@ -5,10 +5,10 @@ const STORIES = (() => {
   const BIG = 60;
   const fillCircle = (x, y, cx, cy, r) => (r > .05 ? circle(x, y, cx, cy, r) : BIG);
 
-  /* 15 · Salary advance, told as a topographic map (one height field, a few contour levels). A seamless loop in
-     constant motion: from clean blue, banknotes blow in tumbling; a hand swoops up, winds up, lunges and misses (the
-     note flips away); it turns, lunges again and snatches the next one, crumpling it in its fist, then carries it out
-     of frame, and the blue is clean again for the next pass. */
+  /* 15 · Salary advance. A fast seamless loop in constant motion: from clean blue, banknotes blow in tumbling; a hand
+     swoops up, lunges and misses (the note flips away), lunges again and snatches the next one, crumpling it in its
+     fist, and carries it out of frame. Drawn as a topographic map: the shapes are a height field with a few contour
+     levels, and every shape sends contour ripples flowing outward until the whole frame is busy with lines. */
   const N = LQ.noise;
   const soft = (d, s) => 1 / (1 + Math.exp(d / s));
   // smooth motion through keyframes [t, ...values] (Catmull-Rom): passes through every key without stopping on it
@@ -28,40 +28,28 @@ const STORIES = (() => {
     return out;
   };
   const rot = (x, y, a) => [Math.cos(a) * x + Math.sin(a) * y, -Math.sin(a) * x + Math.cos(a) * y];
-  const noteD = (x, y, cx, cy, a, flip, bend, sc) => {
-    let [lx, ly] = rot(x - cx, y - cy, a); lx /= sc; ly /= sc;
-    ly -= bend * ((lx / 26) ** 2 - .3);
-    const c = Math.max(.1, Math.abs(Math.cos(flip))), hh = 12 * c;
-    let d = box(lx, ly, 0, 0, 26, hh, 3 * c);
-    if (c > .45) d = Math.max(d, -ring(circle(lx, ly / c, 0, 0, 6), .9 * c));
-    return d * sc;
-  };
-  // the hand, wrist at the origin, pointing up: palm, four fingers (pinky → index), forearm; the thumb is separate
+  // the hand, wrist at the origin, pointing up: palm, four fingers (pinky → index) and forearm, then the thumb.
+  // Finger and thumb segments depend only on the pose, so they are worked out once per frame.
   const FB = [-9, -3, 3, 9], FL = [12.5, 16.5, 18, 16], FS = [-.36, -.12, .1, .3];
-  const handD = (lx, ly, open, curl) => {
-    let d = Math.min(box(lx, ly, 0, -15, 12, 13, 7), capsule(lx, ly, 0, -4, 0, 230, 10));
-    for (let k = 0; k < 4; k++) {
-      const c = clamp(curl * 1.3 - (3 - k) * .1), a = FS[k] * open, l = FL[k] * (1 - .8 * c);
-      d = Math.min(d, capsule(lx, ly, FB[k], -26, FB[k] + Math.sin(a) * l, -26 - Math.cos(a) * l, 3.7));
-    }
-    return d;
-  };
-  const thumbD = (lx, ly, open, curl) => {
+  const handPose = (open, curl) => {
+    const f = FB.map((b, k) => { const c = clamp(curl * 1.3 - (3 - k) * .1), a = FS[k] * open, l = FL[k] * (1 - .8 * c); return [b, -26, b + Math.sin(a) * l, -26 - Math.cos(a) * l]; });
     const a = lerp(lerp(.35, .72, open), -1.45, curl), by = lerp(-12, -18, curl);
-    return capsule(lx, ly, 11, by, 11 + Math.sin(a) * 13, by - Math.cos(a) * 13, 4.2);
+    return { f, t: [11, by, 11 + Math.sin(a) * 13, by - Math.cos(a) * 13] };
   };
-  const HS = 1.25, TAU = Math.PI * 2;
+  const HS = 1.25, SP = 1.9, DUR = 7.6 / SP, RG = 2.6, RK = 50, RMAX = RG * RK;
   const flutter = (t, ph, k = 1) => [2.5 * k * Math.sin(t * 2.2 + ph), .42 * k * Math.sin(t * 1.6 + ph), 4 * k * Math.sin(t * 2.9 + ph)];
-  const advance = { dur: 7.6, bounds: (W, H) => (W < H ? [-54, 58, -45, 45] : [-80, 80, -45, 45]), cell: 6, frame(t, X, Y) {
+  const advance = { dur: DUR, bounds: (W, H) => (W < H ? [-54, 58, -45, 45] : [-80, 80, -45, 45]), cell: 6, frame(tr, X, Y) {
+    const t = tr * SP;                                                           // story time runs 1.9× real time
     const OX = X + 45, OY = Y + 85;                                              // just outside the visible frame
     //       t      x     y        angle  open  curl
     const [hx, hy, ha, op, cu] = path([[0.9, 64, OY + 12, -.04, .8, .3], [1.9, 38, 50, -.38, 1, 0], [2.45, 45, 60, -.22, 1.05, .1],
       [2.85, 32, 26, -.6, 1, .05], [3.05, 31, 24, -.62, .6, 1], [3.55, 40, 44, -.4, .85, .4], [4.05, 48, 58, -.18, 1, 0],
       [4.5, 8, 44, -.93, 1, .05], [4.72, 7, 43, -.95, .6, 1], [5.2, 30, 55, -.1, .6, 1], [5.6, 22, 48, -.32, .6, 1],
       [6.0, 26, 52, -.2, .6, 1], [7.0, 50, OY + 12, .22, .6, 1]], t);
-    const open = clamp(op, 0, 1.1), curl = clamp(cu);
+    const open = clamp(op, 0, 1.1), curl = clamp(cu), pose = handPose(open, curl);
     const sq = 1 + .05 * bump(t, 3.02, 3.32) + .09 * bump(t, 4.7, 5.15);             // the fist squashes as it closes
-    const toWorld = (lx, ly) => { const s = Math.sin(ha), c = Math.cos(ha); return [hx + HS * (c * lx - s * ly), hy + HS * (s * lx + c * ly)]; };
+    const hc = Math.cos(ha), hn = Math.sin(ha), ix = 1 / (HS * sq), iy = sq / HS;
+    const toWorld = (lx, ly) => [hx + HS * (hc * lx - hn * ly), hy + HS * (hn * lx + hc * ly)];
     // A: blows in high, drifts into reach face-on, and flips away just as the fist closes
     const esc = pour(seg(t, 2.95, 4.1)), [ay, aa, ab] = flutter(t, .3, 1 - esc);
     const [ax, ay0] = path([[0, -X - 30, -34], [1.1, -36, -28], [2.0, -18, -27], [2.85, -12, -32], [3.05, -6, -42], [3.4, 8, -58], [3.9, 24, -Y - 50]], t);
@@ -74,27 +62,38 @@ const STORIES = (() => {
     // C and D: smaller notes passing through behind the action
     const [cx, cy] = path([[1.5, -OX, -Y - 12], [4.6, -5, -32], [7.75, OX, -32]], t), [cyf, ca, cb] = flutter(t, 4, .8);
     const C1 = [cx, cy + cyf, ca + .5, 3 + 2.1 * t, cb, .62];
-    const [dx, dy] = path([[5.0, -OX, 24], [6.4, -12, 6], [7.8, OX, -12]], t), [dyf, da, db] = flutter(t, 2.4, .9);
+    const [dx, dy] = path([[5.0, -OX, 24], [6.3, -12, 6], [7.55, OX, -12]], t), [dyf, da, db] = flutter(t, 2.4, .9);
     const D1 = [dx, dy + dyf, da - .3, 2 + 2.4 * t, db, .74];
-    const notes = [A1, B1, C1, D1];
-    const [w0x, w0y] = toWorld(0, -4), [w1x, w1y] = toWorld(0, 230);
+    // each note: position, rotation, 1/scale, bend, how face-on it is (foreshortening of the tumble), scale
+    const NQ = [A1, B1, C1, D1].map((q) => ({ x: q[0], y: q[1], c: Math.cos(q[2]), s: Math.sin(q[2]), k: 1 / q[5], bend: q[4], f: Math.max(.1, Math.abs(Math.cos(q[3]))), sc: q[5] }));
+    // ripples: contour rings at a fixed spacing that flow outward from every shape; they spread in from nothing at the
+    // start of the loop and fade at its end, so the loop opens and closes on clean blue
+    const phase = RG * ((tr / DUR * 14) % 1), reach = RMAX * pour(seg(tr, 0, 1.1)), fadeEnd = 1 - ease(seg(tr, DUR - .4, DUR));
+    let gv = BIG;
     return {
-      levels: [.16, .33, .48, .7], bg: 0, wfreq: .028, flow: .06, detail: 0, warp: .8,
+      levels: [.16, .33, .48, .7], bg: 0, wfreq: .04, flow: .14, detail: 0, warp: 1.15,
+      gstep: RG, gcount: RK, galpha: (L) => { const r = L + phase; return clamp((r - 2.4) / 2.4) * clamp((reach - r) / 10) * clamp((RMAX - r) / 28) * fadeEnd; },
       f: (x, y) => {
         x += 8;                                                                      // the action sits a little left of centre
-        let n = BIG;
-        for (const q of notes) if (Math.abs(x - q[0]) < 46 && Math.abs(y - q[1]) < 46) n = Math.min(n, noteD(x, y, q[0], q[1], q[2], q[3], q[4], q[5]));
-        let hs = n < 14 ? .58 * soft(n, 1.9) : 0;
-        if ((x - hx) ** 2 + (y - hy) ** 2 < 9000) {
-          let [lx, ly] = rot(x - hx, y - hy, ha); lx /= HS * sq; ly /= HS / sq;
-          const h = HS * handD(lx, ly, open, curl), th = HS * thumbD(lx, ly, open, curl);
-          hs = Math.max(hs, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0);
-        } else {
-          const h = capsule(x, y, w0x, w0y, w1x, w1y, 10 * HS);
-          if (h < 14) hs = Math.max(hs, soft(h, 1.7));
+        let ns = BIG, nd = BIG;
+        for (let i = 0; i < 4; i++) {
+          const q = NQ[i], ex = x - q.x, ey = y - q.y, lx = (q.c * ex + q.s * ey) * q.k;
+          const bx = lx > 29.9 ? 1.15 : lx < -29.9 ? -1.15 : lx / 26, ly = (q.c * ey - q.s * ex) * q.k - q.bend * (bx * bx - .3);
+          const d = box(lx, ly, 0, 0, 26, 12 * q.f, 3 * q.f), sil = d * q.sc;
+          ns = i ? smin(ns, sil, 6) : sil;
+          const e = d < 2 && q.f > .45 ? Math.max(d, -ring(circle(lx, ly / q.f, 0, 0, 6), .9 * q.f)) * q.sc : sil;
+          if (e < nd) nd = e;
         }
-        return hs;
-      } };
+        const ex = x - hx, ey = y - hy, lx = (hc * ex + hn * ey) * ix, ly = (hc * ey - hn * ex) * iy;
+        let h = Math.min(box(lx, ly, 0, -15, 12, 13, 7), capsule(lx, ly, 0, -4, 0, 230, 10));
+        for (let k = 0; k < 4; k++) { const s = pose.f[k]; h = Math.min(h, capsule(lx, ly, s[0], s[1], s[2], s[3], 3.7)); }
+        h *= HS;
+        const th = HS * capsule(lx, ly, pose.t[0], pose.t[1], pose.t[2], pose.t[3], 4.2);
+        gv = smin(ns, Math.min(h, th), 5);
+        return Math.max(nd < 14 ? .58 * soft(nd, 1.9) : 0, h < 14 ? soft(h, 1.7) : 0, th < 14 ? 1.16 * soft(th, 1.5) : 0);
+      },
+      g: () => gv - phase,
+    };
   } };
 
   /* 16 · Earned wage access: one drop for every day worked; the level rises day by day; a calendar fills above */
