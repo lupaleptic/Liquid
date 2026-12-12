@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid identity</title>
+<meta name="claude:search" content="Liquid identity: a full-screen grid of contour-line animations telling Liquid's product stories: salary advance, earned wage access, limits, repayment, 24 hours, instant transfer, employer and employees, payroll cycle, security, no hidden fees and approval.">
+<style>
+:root{--g:10px}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;overflow-x:clip}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--g);padding:var(--g)}
+.t{position:relative;overflow:hidden;aspect-ratio:16/9;grid-column:1/-1}
+.t.h{aspect-ratio:4/5;grid-column:auto}
+.t.first{aspect-ratio:auto;height:calc(100vh - 2 * var(--g));min-height:480px}
+.t canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:700px){.t.h{grid-column:1/-1}}
+body.rec .grid{display:block;padding:0}body.rec .t:not(.on){display:none}
+body.rec .t.on{position:fixed;inset:0;aspect-ratio:auto;height:100%}
+</style>
+</head>
+<body>
+<main class="grid">
+  <div class="t first"><canvas data-story="advance"></canvas></div>
+  <div class="t h"><canvas data-story="earned"></canvas></div>
+  <div class="t h"><canvas data-story="limits" data-theme="night"></canvas></div>
+  <div class="t"><canvas data-story="day"></canvas></div>
+  <div class="t h"><canvas data-story="repay" data-theme="stone"></canvas></div>
+  <div class="t h"><canvas data-story="transfer"></canvas></div>
+  <div class="t"><canvas data-story="payroll"></canvas></div>
+  <div class="t h"><canvas data-story="secure" data-theme="night"></canvas></div>
+  <div class="t h"><canvas data-story="approve"></canvas></div>
+  <div class="t"><canvas data-story="employer" data-theme="stone"></canvas></div>
+  <div class="t"><canvas data-story="clear"></canvas></div>
+</main>
+<script>
+{{ENGINE}}
+{{SCENES}}
+const THEMES = { blue: { bg: "#004fff", ink: "#020818" }, night: { bg: "#050608", ink: "#3f7dff" }, stone: { bg: "#e9e6df", ink: "#004fff" } };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const params = new URLSearchParams(location.search), only = window.STORY_ONLY || params.get("story");
+const make = (c) => LQ.mount(c, STORIES[c.dataset.story], THEMES[c.dataset.theme || "blue"]);
+if (only) {
+  // one story fills the window: plays live, or with ?rec is driven frame by frame through window.__seek(t)
+  document.body.classList.add("rec");
+  const c = document.querySelector(`[data-story="${only}"]`); c.closest(".t").classList.add("on");
+  const inst = make(c); window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0);
+  if (!params.has("rec")) { const t0 = performance.now(); let n = 0; const loop = (now) => { if (n++ % 2 === 0) inst.render(reduce ? inst.dur * .6 : ((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+} else {
+  const live = [...document.querySelectorAll("canvas[data-story]")].map((c) => ({ c, inst: make(c), on: false, t0: performance.now() }));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const l = live.find((x) => x.c === e.target); if (l) l.on = e.isIntersecting; }), { rootMargin: "80px" });
+  live.forEach((l) => { io.observe(l.c); l.inst.render(l.inst.dur * .6); });
+  let n = 0; const tick = (now) => { if (!reduce && n++ % 2 === 0) for (const l of live) if (l.on) l.inst.render(((now - l.t0) / 1000) % l.inst.dur); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

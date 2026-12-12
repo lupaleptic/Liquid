@@ -1,0 +1,94 @@
+/* Liquid contour engine.
+   Every scene returns a signed distance field f(x, y) for its shapes at time t (units: 1 = 1% of the tile's short side,
+   origin at the centre, y down). The engine wobbles the field with noise, then draws its contour rings with marching squares.
+   Everything is a pure function of time, so a scene can play live or be recorded frame by frame. */
+const LQ = (() => {
+  // ---------- 2D simplex noise ----------
+  const perm = new Uint8Array(512), grad = [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]];
+  { const p = []; let s = 1337; for (let i = 0; i < 256; i++) p[i] = i; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+  const F2 = .5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+  function noise(x, y) {
+    const s = (x + y) * F2, i = Math.floor(x + s), j = Math.floor(y + s), t = (i + j) * G2;
+    const x0 = x - i + t, y0 = y - j + t, i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+    const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2, ii = i & 255, jj = j & 255;
+    let n = 0, q;
+    q = .5 - x0 * x0 - y0 * y0; if (q > 0) { const g = grad[perm[ii + perm[jj]] & 7]; q *= q; n += q * q * (g[0] * x0 + g[1] * y0); }
+    q = .5 - x1 * x1 - y1 * y1; if (q > 0) { const g = grad[perm[ii + i1 + perm[jj + j1]] & 7]; q *= q; n += q * q * (g[0] * x1 + g[1] * y1); }
+    q = .5 - x2 * x2 - y2 * y2; if (q > 0) { const g = grad[perm[ii + 1 + perm[jj + 1]] & 7]; q *= q; n += q * q * (g[0] * x2 + g[1] * y2); }
+    return 70 * n;
+  }
+
+  // ---------- helpers ----------
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const ease = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+  const pour = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+  const easeIn = (x) => { x = clamp(x); return x * x * x; };
+  const bump = (t, a, b) => Math.sin(Math.PI * seg(t, a, b));
+  const presence = (t, dur, inn = .9, out = .9) => ease(seg(t, 0, inn)) * (1 - ease(seg(t, dur - out, dur)));
+  const S = {
+    circle: (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) - r,
+    box: (x, y, cx, cy, hx, hy, r) => { const qx = Math.abs(x - cx) - hx + r, qy = Math.abs(y - cy) - hy + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; },
+    capsule: (x, y, ax, ay, bx, by, r) => { const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, h = clamp((px * dx + py * dy) / (dx * dx + dy * dy || 1)); return Math.hypot(px - dx * h, py - dy * h) - r; },
+    smin: (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); },
+    ring: (d, w) => Math.abs(d) - w,
+  };
+
+  // ---------- renderer ----------
+  function mount(canvas, scene, theme = {}) {
+    const ctx = canvas.getContext("2d");
+    const bg = theme.bg || "#004fff", ink = theme.ink || "#061033", gapU = theme.gap || 2.5;
+    let F = null, G = null, nx = 0, ny = 0;
+    function render(t) {
+      const W = canvas.clientWidth || 1600, H = canvas.clientHeight || 900, dpr = Math.min(2, devicePixelRatio || 1);
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+      const u = Math.min(W, H) / 90, X = W / 2 / u, Y = H / 2 / u;
+      const st = scene.frame(t, X, Y);
+      const cell = Math.max(4, Math.min(W, H) / 170), cx = Math.ceil(W / cell) + 1, cy = Math.ceil(H / cell) + 1;
+      if (cx !== nx || cy !== ny) { nx = cx; ny = cy; F = new Float32Array(nx * ny); G = new Float32Array(nx * ny); }
+      const warp = st.warp ?? .6, wf = typeof warp === "function", ts = t * (st.flow ?? .12);
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const x = (i * cell - W / 2) / u, y = (j * cell - H / 2) / u, a = wf ? warp(x, y) : warp;
+        let wx = x, wy = y, det = 0;
+        if (a > 0) { wx += a * noise(x * .07 + ts, y * .07 - ts * .6); wy += a * noise(x * .07 + 17.3 - ts * .7, y * .07 + ts); det = a * .16 * noise(x * .26 - ts * 2, y * .26 + ts * 1.6); }
+        F[j * nx + i] = st.f(wx, wy) + det;
+        G[j * nx + i] = noise(x * .028 + ts * .25 + 50, y * .028 - ts * .2);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const gap = (st.gap ?? gapU), kin = st.kin ?? 5, kout = st.kout ?? 3, gx = cell;
+      const paths = new Map(), bgp = [];
+      const add = (arr, a, b, c, d, L, i, j) => {
+        // a TL, b TR, c BR, d BL; crossings on top, right, bottom, left
+        const p = [];
+        const x0 = i * gx, y0 = j * gx;
+        if ((a > L) !== (b > L)) p.push(x0 + gx * (L - a) / (b - a), y0);
+        if ((b > L) !== (c > L)) p.push(x0 + gx, y0 + gx * (L - b) / (c - b));
+        if ((d > L) !== (c > L)) p.push(x0 + gx * (L - d) / (c - d), y0 + gx);
+        if ((a > L) !== (d > L)) p.push(x0, y0 + gx * (L - a) / (d - a));
+        if (p.length === 4) arr.push(p[0], p[1], p[2], p[3]);
+        else if (p.length === 8) {
+          const m = (a + b + c + d) / 4;
+          if ((m > L) === (a > L)) arr.push(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
+          else arr.push(p[0], p[1], p[6], p[7], p[2], p[3], p[4], p[5]);
+        }
+      };
+      const far = (kout + 1.5) * gap, bgOn = st.bg ?? .6, bgL = [.46, .52];
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        const k0 = j * nx + i, a = F[k0], b = F[k0 + 1], c = F[k0 + nx + 1], d = F[k0 + nx];
+        const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+        const ks = Math.max(-kin, Math.ceil(lo / gap)), ke = Math.min(kout, Math.floor(hi / gap));
+        for (let k = ks; k <= ke; k++) { let arr = paths.get(k); if (!arr) paths.set(k, (arr = [])); add(arr, a, b, c, d, k * gap, i, j); }
+        if (bgOn > 0 && lo > far) { const ga = G[k0], gb = G[k0 + 1], gc = G[k0 + nx + 1], gd = G[k0 + nx]; for (const L of bgL) add(bgp, ga, gb, gc, gd, L, i, j); }
+      }
+      ctx.strokeStyle = ink; ctx.lineWidth = theme.lw || 1.25; ctx.lineCap = "round";
+      const stroke = (arr, alpha) => { if (!arr.length) return; ctx.globalAlpha = alpha; ctx.beginPath(); for (let q = 0; q < arr.length; q += 4) { ctx.moveTo(arr[q], arr[q + 1]); ctx.lineTo(arr[q + 2], arr[q + 3]); } ctx.stroke(); };
+      for (const [k, arr] of paths) stroke(arr, k > 0 ? 1 - (k / (kout + 1)) * .75 : 1);
+      stroke(bgp, .32 * bgOn);
+      ctx.globalAlpha = 1;
+    }
+    return { render, dur: scene.dur };
+  }
+
+  return { noise, clamp, lerp, seg, ease, pour, easeIn, bump, presence, S, mount };
+})();
