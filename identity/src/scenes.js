@@ -1,4 +1,4 @@
-/* The eleven product stories, told in contour lines. Each: { dur, frame(t, X, Y) → { f, warp, gap, kin, kout, bg } } */
+/* The twelve product stories, told in contour lines. Each: { dur, frame(t, X, Y) → { f, warp, gap, kin, kout, bg } } */
 const STORIES = (() => {
   const { clamp, lerp, seg, ease, pour, easeIn, bump, presence, S } = LQ;
   const { circle, box, capsule, smin, ring } = S;
@@ -470,5 +470,45 @@ const STORIES = (() => {
       } };
   } };
 
-  return { advance, earned, limits, repay, day, transfer, employer, payroll, secure, clear, approve };
+  /* 26 · Expenses: spending pours out of your pool into three category tubes that rise like a bar chart, each up to
+     the limit line you set. The tube that reaches its line takes no more: the next drop bounces off the line and
+     flows back home. Everything settles, every bar inside its limit. */
+  //               tube  amount   (tube 2 is full after its third drop; the last drop bounces back)
+  const XD = [[0, 7], [2, 10], [1, 9], [2, 10], [0, 7], [2, 10], [1, 9], [0, 7], [2, 0]];
+  const XT = [2, 21, 40], XLIM = -6, XFLOOR = 24, XPOOL = [-34, 4];
+  const expenses = { dur: 12, frame(t) {
+    const P = presence(t, 12), lvl = XT.map(() => XFLOOR), drops = [], rips = [];
+    let pool = -14, hit = 0;
+    XD.forEach(([k, a], i) => {
+      const T = 1.1 + i * .72, q = seg(t, T, T + .9), sx = XPOOL[0] + 4, sy = pool, ex = XT[k], ey = lvl[k];
+      pool += 3 * ease(seg(t, T, T + .3));                                   // the pool drops a little as each one leaves
+      if (q > 0 && q < 1) { const e = ease(q); drops.push([lerp(sx, ex, e), lerp(sy, ey, e) - 26 * Math.sin(Math.PI * q), 1.9]); }
+      if (a) { lvl[k] -= a * ease(seg(t, T + .8, T + 1.2)); const age = t - (T + .9); if (age > 0 && age < 1) rips.push([ex, lvl[k], 5 + age * 10, age]); }
+      else {                                                                  // the bounce: off the line and back home
+        const b = seg(t, T + .9, T + 2.1), age = t - (T + .9);
+        hit = bump(t, T + .85, T + 1.6);
+        if (b > 0 && b < 1) { const e = ease(b); drops.push([lerp(ex, sx, e), lerp(XLIM - 2, -12, e) - 22 * Math.sin(Math.PI * b), 2.2]); }
+        pool -= 3 * ease(seg(t, T + 1.9, T + 2.3));
+        if (age > 0 && age < 1.2) rips.push([ex, XLIM, 6 + age * 16, age / 1.2]);
+      }
+    });
+    const calm = 1 - ease(seg(t, 9, 10.2));
+    return {
+      warp: .1 + .8 * calm + (1 - P) * 3, kin: 3, kout: 1,
+      f: (x, y) => {
+        let d = ring(box(x, y, XPOOL[0], XPOOL[1], 11, 22, 7), .45);
+        let liq = Math.max(box(x, y, XPOOL[0], XPOOL[1], 9.4, 20.4, 5.4), pool + .8 * calm * Math.sin(x * .5 + t * 2.6) - y);
+        XT.forEach((tx, k) => {
+          d = Math.min(d, ring(box(x, y, tx, 1, 5, 25.6, 3.6), .45));
+          liq = Math.min(liq, Math.max(box(x, y, tx, 1, 3.4, 24, 2.2), lvl[k] + .5 * calm * Math.sin(x * .8 + t * 3 + k) - y));
+        });
+        // the limit line, dashed across the tubes; it flares when the drop bounces off it
+        for (let k = 0; k < 10; k++) { const a = -5 + k * 5.2; d = Math.min(d, capsule(x, y, a, XLIM, a + 2.6, XLIM, .35 + 1.1 * hit * clamp(1 - Math.abs(a + 1.3 - XT[2]) / 9))); }
+        for (const [px, py, r] of drops) liq = smin(liq, circle(x, y, px, py, r), 3.5);
+        for (const [px, py, r, f] of rips) d = Math.min(d, ring(circle(x, y, px, py, r), .3) + f * 6);
+        return Math.min(d, liq) + (1 - P) * 40;
+      } };
+  } };
+
+  return { advance, earned, limits, repay, day, transfer, employer, payroll, secure, clear, approve, expenses };
 })();

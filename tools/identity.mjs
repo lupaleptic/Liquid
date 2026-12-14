@@ -7,7 +7,7 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "identity");
 const src = (f) => readFileSync(join(dir, "src", f), "utf8");
 const page = src("index.html").replace("{{ENGINE}}", () => src("engine.js")).replace("{{SCENES}}", () => src("scenes.js"));
 writeFileSync(join(dir, "index.html"), page);
-const NAMES = { advance: "salary-advance", earned: "earned-wage-access", limits: "limits", repay: "repayment", day: "24-hours", transfer: "instant-transfer", employer: "employer-and-employees", payroll: "payroll-cycle", secure: "security-and-control", clear: "no-hidden-fees", approve: "approval" };
+const NAMES = { advance: "salary-advance", earned: "earned-wage-access", limits: "limits", repay: "repayment", day: "24-hours", transfer: "instant-transfer", employer: "employer-and-employees", payroll: "payroll-cycle", secure: "security-and-control", clear: "no-hidden-fees", approve: "approval", expenses: "expenses" };
 rmSync(join(dir, "anim"), { recursive: true, force: true }); mkdirSync(join(dir, "anim"));
 for (const [k, n] of Object.entries(NAMES))
   writeFileSync(join(dir, "anim", `liquid-${n}.html`), page.replace("<title>Liquid identity</title>", `<title>Liquid · ${n.replaceAll("-", " ")}</title>`).replace("<script>\n", `<script>window.STORY_ONLY = "${k}";</script>\n<script>\n`));
