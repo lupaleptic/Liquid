@@ -33,15 +33,18 @@ h1{font-weight:400;font-size:clamp(46px,min(8.6vw,12.4vh),156px);line-height:.95
 <script>
 {{ENGINE}}
 {{SCENES}}
+{{THREE}}
 // on wide screens the action moves to the right, clear of the text
-const c = document.querySelector("canvas"), inst = LQ.mount(c, STORIES.advance, { bg: "#004fff", ink: "#020818", shift: (W, H) => (W > H * 1.2 ? .36 : 0) });
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-window.__seek = (t) => inst.render(t);
-inst.render(reduce ? inst.dur * .6 : 0);
-if (!reduce && !new URLSearchParams(location.search).has("rec")) {
-  const t0 = performance.now(); let n = 0;
-  const loop = (now) => { if (n++ % 2 === 0) inst.render(((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
+const c = document.querySelector("canvas"), rec = new URLSearchParams(location.search).has("rec"), theme = { bg: "#004fff", ink: "#020818", shift: (W, H) => (W > H * 1.2 ? .36 : 0), soft: rec };
+const inst = LQ3.mount(c, STORIES3.advance, theme) || LQ.mount(c, STORIES.advance, theme), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (rec) { window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0); }
+else {
+  let n = 0, t0 = 0, still = false;
+  const tick = (now) => {
+    if ((inst.gl || n++ % 2 === 0) && !(reduce && still) && (!inst.ready || inst.ready())) { if (reduce) { inst.render(inst.poster); still = true; } else { t0 ||= now; inst.render(((now - t0) / 1000) % inst.dur); } }
+    requestAnimationFrame(tick);
+  };
+  addEventListener("resize", () => { still = false; }); requestAnimationFrame(tick);
 }
 </script>
 </body>

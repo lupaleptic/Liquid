@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liquid · limits</title>
-<meta name="claude:search" content="Liquid identity: a full-screen grid of contour-line animations telling Liquid's product stories: salary advance, earned wage access, limits, repayment, 24 hours, instant transfer, employer and employees, payroll cycle, security, no hidden fees and approval.">
+<meta name="claude:search" content="Liquid limits: a full-screen looping animation drawn live in fine contour lines. One of Liquid's product stories, made to drop into a page.">
 <style>
 :root{--g:10px}
 *{box-sizing:border-box;margin:0}
@@ -16,7 +16,7 @@ body{background:#fff;overflow-x:clip}
 .t canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media(max-width:700px){.t.h{grid-column:1/-1}}
 body.rec .grid{display:block;padding:0}body.rec .t:not(.on){display:none}
-body.rec .t.on{position:fixed;inset:0;aspect-ratio:auto;height:100%}
+body.rec .t.on{position:fixed;inset:0;aspect-ratio:auto;height:100%;min-height:0}
 </style>
 </head>
 <body>
@@ -630,20 +630,28 @@ const STORIES = (() => {
 
 const THEMES = { blue: { bg: "#004fff", ink: "#020818" }, night: { bg: "#050608", ink: "#3f7dff" }, stone: { bg: "#e9e6df", ink: "#004fff" } };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const params = new URLSearchParams(location.search), only = window.STORY_ONLY || params.get("story");
-const make = (c) => LQ.mount(c, STORIES[c.dataset.story], THEMES[c.dataset.theme || "blue"]);
-if (only) {
-  // one story fills the window: plays live, or with ?rec is driven frame by frame through window.__seek(t)
-  document.body.classList.add("rec");
-  const c = document.querySelector(`[data-story="${only}"]`); c.closest(".t").classList.add("on");
-  const inst = make(c); window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0);
-  if (!params.has("rec")) { const t0 = performance.now(); let n = 0; const loop = (now) => { if (n++ % inst.every === 0) inst.render(reduce ? inst.poster : ((now - t0) / 1000) % inst.dur); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-} else {
-  const live = [...document.querySelectorAll("canvas[data-story]")].map((c) => ({ c, inst: make(c), on: false, t0: performance.now() }));
-  const io = new IntersectionObserver((es) => es.forEach((e) => { const l = live.find((x) => x.c === e.target); if (l) l.on = e.isIntersecting; }), { rootMargin: "80px" });
-  live.forEach((l) => { io.observe(l.c); l.inst.render(l.inst.poster); });
-  let n = 0; const tick = (now) => { if (!reduce && n++ % 2 === 0) for (const l of live) if (l.on) l.inst.render(((now - l.t0) / 1000) % l.inst.dur); requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
+const params = new URLSearchParams(location.search), rec = params.has("rec"), only = window.STORY_ONLY || params.get("story");
+// a story with a 3D version plays that; where the graphics chip can't, its flat version stands in
+const make = (c) => { const k = c.dataset.story, th = THEMES[c.dataset.theme || "blue"]; c.style.background = th.bg; return (typeof LQ3 === "object" && STORIES3[k] && LQ3.mount(c, STORIES3[k], { ...th, soft: rec })) || LQ.mount(c, STORIES[k], th); };
+// one story fills the window, or the whole grid plays; with ?rec a story is driven frame by frame through window.__seek(t)
+if (only) { document.body.classList.add("rec"); document.querySelector(`[data-story="${only}"]`).closest(".t").classList.add("on"); }
+const live = [...document.querySelectorAll(only ? `[data-story="${only}"]` : "[data-story]")].map((c) => { const inst = make(c); return { c, inst, every: only ? inst.every : inst.gl ? 1 : 2, on: !!only, still: false, t0: 0 }; });
+if (rec) { const { inst } = live[0]; window.__dur = inst.dur; window.__seek = (t) => inst.render(t); inst.render(0); }
+else {
+  if (!only) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const l = live.find((x) => x.c === e.target); if (l) l.on = e.isIntersecting; }), { rootMargin: "80px" });
+    live.forEach((l) => { io.observe(l.c); if (!l.inst.gl) l.inst.render(l.inst.poster); });
+  }
+  let n = 0;
+  const tick = (now) => {
+    n++;
+    for (const l of live) {
+      const i = l.inst; if (!l.on || n % l.every || (reduce && l.still) || (i.ready && !i.ready())) continue;
+      if (reduce) { i.render(i.poster); l.still = true; } else { l.t0 ||= now; i.render(((now - l.t0) / 1000) % i.dur); }
+    }
+    requestAnimationFrame(tick);
+  };
+  addEventListener("resize", () => live.forEach((l) => { l.still = false; })); requestAnimationFrame(tick);
 }
 </script>
 </body>
