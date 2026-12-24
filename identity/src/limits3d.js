@@ -7,7 +7,7 @@ STORIES3.limits = (() => {
   const { M, V, RAD } = LQ3, { cl, mix, ss, s5, step, track, blend } = LQ3.T, { sin, cos, exp, PI, max, min, abs, log, hypot, pow, sqrt, floor, ceil, atan2 } = Math, TH = LQ3.kit.city.T;
   const rnd = (i, k) => { const v = sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - floor(v); };
   const kick = (u, w, z) => (u <= 0 ? 0 : exp(-z * u) * sin(w * u));
-  const GO = 2.05, BANG = 5.6, SNEAK = 6.45, SNAP = 7.18, CLICK = [7.95, 8.65], JUMP = .34, OVER = 9.12, DOWN = 10.52, LAND = 11.47, FOLD = 12.05, DUR = 12.72;
+  const GO = 2.05, BANG = 5.6, SNEAK = 6.45, SNAP = 7.18, CLICK = [7.95, 8.65], JUMP = .34, OVER = 9.12, DOWN = 10.34, LAND = 11.27, FOLD = 11.85, DUR = 12.52;
   const L = [12, 15.5, 19], HOOP = 17;
 
   // ---------- the plan of the city: an S-shaped street that ends at one tower ----------
@@ -38,6 +38,7 @@ STORIES3.limits = (() => {
     if (t > DOWN) { const u = cl((t - DOWN) / (LAND - DOWN)); y = mix(L[2], TH, u * u * (1.7 - .7 * u)); } return y;
   };
   const strain = (t) => (t < SNEAK || t >= SNAP ? 0 : 2.75 * (1 - pow(1 - (t - SNEAK) / (SNAP - SNEAK), 2.2)) + .06 * sin(t * 95) * ss(SNEAK + .3, SNAP, t));
+  const recoil = (a) => 2.76 * exp(-5 * a - 199 * a * a);      // where the line is above that stack once it lets go
   const RINGS = [[BANG, 0, 0, 1], [SNAP, SLY.x, SLY.z, 1], [CLICK[0] + JUMP, 0, 0, 1], [CLICK[1] + JUMP, 0, 0, 1]], SPEED = 25;
 
   const height = (s, t, y) => {
@@ -50,8 +51,8 @@ STORIES3.limits = (() => {
     CLICK.forEach((T, i) => { const a = T + .07 + .004 * s.d, b = T + JUMP; if (t > a) h = t < b ? mix(L[i], L[i + 1], pow((t - a) / (b - a), 1.8)) : L[i + 1] - .5 * abs(kick(t - b, 24, 9)); });
     // rings run over the roofs and every stack ducks as they pass
     for (const [T, x, z] of RINGS) { const a = t - T; if (a > 0 && a < 1.3) { const q = (hypot(s.x - x, s.z - z) - SPEED * a) / 1.5; h -= .6 * exp(-q * q - 1.5 * a); } }
-    if (s.i === SLY.i) { if (t > SNEAK && t < SNAP) h = L[0] + strain(t) - .03; else if (t >= SNAP && t < CLICK[0] + .05) { const a = cl((t - SNAP) / .62); h = L[0] - 3.4 * sin(PI * pow(a, .62)); } }
-    return t > DOWN ? y : min(h, y + (s.i === SLY.i ? strain(t) : 0));
+    if (s.i === SLY.i) { if (t > SNEAK && t < SNAP) h = L[0] + strain(t) - .03; else if (t >= SNAP && t < CLICK[0] + .05) { const b = t - SNAP, a = cl(b / .62); h = L[0] + recoil(b) - .03 - 3.4 * sin(PI * pow(a, .62)) * ss(0, .12, b); } }
+    return t > DOWN ? y : min(h, y + (s.i !== SLY.i ? 0 : t < SNAP ? strain(t) : recoil(t - SNAP)));
   };
 
   // ---------- cameras: each one gives a place, a view and a lens; neighbours melt into each other ----------
@@ -68,7 +69,7 @@ STORIES3.limits = (() => {
   const street = (t) => { const z = along(t), a = z - 3.4, x = lane(z), y = 1.9 + 1.1 * ss(RUN[0], RUN[1], t) + .25 * sin(t * 5), bend = lane(z) - 2 * lane(z - 2.2) + lane(z - 4.4), up = ss(3.75, 4.3, t); return { C: pose([x, y, z], [lane(a) - x, .5 + 2 * up, a - z], V.norm([.34 * bend, 1, 0])), f: 1.02 }; };
   // up the side of the last tower: a half loop with a half roll, over the top and back to look at the city
   const climb = (t) => {
-    const u = cl((t - 4.05) / 1.1), y = mix(2.8, L[0] + .02, mix(pow(u, 1.5), u * u * (3 - 2 * u), .5)), a = ss(-.05, .3, u) * 64 + s5(.5, .98, u) * 116, r = s5(.52, .96, u) * 180, z = mix(mix(-12.4, -12.75, ss(0, .3, u)), -19.6, s5(.66, 1, u)), x = mix(mix(lane(-12.5), END[0] - .25, ss(0, .4, u)), -1.4, s5(.6, 1, u)), A = a * RAD, R = r * RAD;
+    const u = cl((t - 4.05) / 1.1), y = mix(2.8, L[0] + .02, mix(pow(u, 1.5), u * u * (3 - 2 * u), .5)), a = ss(-.05, .3, u) * 64 + s5(.5, .98, u) * 116, r = s5(.52, .96, u) * 180, z = mix(mix(-12.4, -12.75, ss(0, .3, u)), -19.6, s5(.66, 1, u)), x = mix(mix(lane(-12.5), END[0] - .25, ss(0, .4, u)), -1.4, s5(.55, .96, u)), A = a * RAD, R = r * RAD;
     const f = [0, sin(A), -cos(A)], v = [0, cos(A), sin(A)]; return { C: pose([x, y, z], f, V.add(V.mul(v, cos(R)), [sin(R), 0, 0])), f: mix(1.02, 1.35, s5(.5, 1, u)) };
   };
   // level with the line, then over the roofs and in on the one that won't stop
@@ -80,9 +81,9 @@ STORIES3.limits = (() => {
   const WAY = 60 * RAD, D = [-sin(WAY), 0, -cos(WAY)], RUNWAY = track([[OVER - .14, 46], [OVER + .16, 18.5], [OVER + .24, 14.6], [OVER + 1.08, -13], [OVER + 1.48, -31]]);
   const skim = (t) => { const [s] = RUNWAY(t), y = L[2] + 1.3 - 5 * ss(16, 44, s) + 8 * ss(-13, -31, s), a = -.2 + .14 * ss(13, 36, s), b = -.24 * sin(3.4 - s * .13); return { C: pose([-D[0] * s, y, -D[2] * s], V.add(V.mul(D, cos(a)), [0, sin(a), 0]), V.norm([b * cos(WAY), 1, -b * sin(WAY)])), f: 1.1 }; };
   // the line comes down, the city folds up, and into the coin
-  const fold = orbit(track([key(OVER + .8, [0, 11, 0], 276, 26, 15, 18.6, 0, 1.9), key(DOWN + .2, [0, 9, 0], 288, 32, 14.6, 18.6, 0, 1.9), key(LAND, [0, .4, 0], 314, 54, 12.4, 17.8, 0, 1.8), key(LAND + .28, [0, .2, 0], 334, 72, 8.6, 9.6, 0, 1.8), key(FOLD, [0, TH, 0], 352, 86, 2.5, 2.1, 0, 1.8), key(FOLD + .2, [0, TH, 0], 360, 88.5, 1.5, 1.2, 0, 1.8), key(DUR - .1, [0, TH, 0], 372, 89, .012, .01, 0, 1.8), key(DUR, [0, TH, 0], 372, 89, .012, .01, 0, 1.8)]));
-  const CUTS = [[first, 0], [street, 2.22, 2.6], [climb, 4.05, 4.3], [roof, 5.04, 5.2], [outside, 7.54, 7.94], [skim, OVER - .1, OVER + .2], [fold, OVER + .88, OVER + 1.3]];
-  const camera = (t, wide) => { let q = null; for (const [f, a, b] of CUTS) { if (t < a) break; const p = f(t, wide), k = q ? s5(a, b, t) : 1; q = k >= 1 ? p : { C: blend(q.C, p.C, k), f: exp(mix(log(q.f), log(p.f), k)) }; } return q; };
+  const fold = orbit(track([key(OVER + .6, [0, 11, 0], 252, 24, 14, 18, 0, 1.8), key(DOWN + .1, [0, 9.6, 0], 268, 29, 14.6, 18.6, 0, 1.9), key(LAND, [0, .4, 0], 312, 54, 12.4, 17.8, 0, 1.8), key(LAND + .28, [0, .2, 0], 334, 72, 8.6, 9.6, 0, 1.8), key(FOLD, [0, TH, 0], 352, 86, 2.5, 2.1, 0, 1.8), key(FOLD + .2, [0, TH, 0], 360, 88.5, 1.5, 1.2, 0, 1.8), key(DUR - .1, [0, TH, 0], 372, 89, .012, .01, 0, 1.8), key(DUR, [0, TH, 0], 372, 89, .012, .01, 0, 1.8)]));
+  const CUTS = [[first, 0], [street, 2.22, 2.6], [climb, 4.05, 4.3], [roof, 5.04, 5.2], [outside, 7.54, 7.94], [skim, OVER - .1, OVER + .2], [fold, OVER + .62, OVER + 1.3, .66]];
+  const camera = (t, wide) => { let q = null; for (const [f, a, b, turn] of CUTS) { if (t < a) break; const p = f(t, wide), k = q ? s5(a, b, t) : 1; if (k >= 1) { q = p; continue; } const C = blend(q.C, p.C, turn ? s5(a, a + turn * (b - a), t) : k); if (turn) { const m = s5(a + .3 * (b - a), b, t); for (let i = 12; i < 15; i++) C[i] = mix(q.C[i], p.C[i], m); } q = { C, f: exp(mix(log(q.f), log(p.f), k)) }; } return q; };
 
   function frame(t, asp, shift = 0) {
     t = cl(t, 0, DUR - 1e-4); const wide = asp * (1 - min(.5, abs(shift))), y = line(t); ground ||= LQ3.kit.city.map(SPOTS);
@@ -114,7 +115,7 @@ STORIES3.limits = (() => {
     });
     for (const [T, x, z] of RINGS) for (let j = 0; j < 3; j++) { const a = t - T - .085 * j; if (a > 0 && a < 1.1 && t < DOWN) rings.push([x, z, SPEED * a, (1 - ss(.7, 1.1, a)) * (1 - .22 * j)]); }
     const pulse = (T, p, r, push) => { const a = t - T; if (a <= 0 || a > .9) return; const q = see(p); if (q[2] > 1) hits.push([q[0], q[1], r + 2.3 * a, push * exp(-3.6 * a)]); };
-    pulse(BANG, [0, L[0], 0], .1, 3.2); pulse(SNAP, [SLY.x, L[0] + 1, SLY.z], .1, 3); CLICK.forEach((T, i) => pulse(T + JUMP, [0, L[i + 1], 0], .4, 3.4));
+    pulse(BANG, [0, L[0], 0], .1, 3.2); pulse(SNAP + .1, [SLY.x, L[0] + .5, SLY.z], .12, 3); CLICK.forEach((T, i) => pulse(T + JUMP, [0, L[i + 1], 0], .4, 3.4));
     let tw = 0; for (const [T, , , a] of RINGS) if (t > T && T !== SNAP) tw += .36 * a * exp(-3.2 * (t - T)) * cos(38 * (t - T)) * (t < DOWN ? 1 : 0);
     const st = strain(t), draw = s5(4.22, 4.82, t), off = t - SNAP;
     return { cam: { eye, at, f, roll }, stacks, coins,
@@ -122,5 +123,5 @@ STORIES3.limits = (() => {
       lid: draw > 0 ? { y, r: hoop, w: mix(2.5, 1, ss(.75, 1, u)), ink: 1, draw, from: PI * 1.2, twang: [tw, 13, .6], push: st > .02 ? [SLY.x, SLY.z, st, 4.2] : null, pulse: off >= 0 && off < .7 ? [EDGE, 2.6 * off, .034, 1.38 * exp(-5 * off) * (1 - ss(.4, .7, off))] : null, rings } : null,
       style: { flow: 1.35 * t, time: t, ripples: ss(.06, .36, t), hills: 1.7, hits } };
   }
-  return { kits: ["city"], dur: DUR, poster: 7.05, frame, marks: { GO, BANG, SNEAK, SNAP, CLICK, DOWN, LAND, FOLD }, SPOTS, camera };
+  return { kits: ["city"], dur: DUR, poster: 7.05, frame };
 })();

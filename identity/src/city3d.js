@@ -29,7 +29,7 @@ uniform float uW, uZ, uFrom, uLast; uniform bool uFine; const float T = ${T}; ou
 vec2 jig(float k, float s){ return vec2(sin(k*2.1 + s), cos(k*3.7 + s*1.7))*(.5 + .5*sin(k*5.3 + s*2.9)); }
 void main(){ bool up = iX.w >= 1.; float h = iX.x, hb = max(h - T, 0.), n = floor(h/T + 1e-3), fr = up ? h - n*T : 0., l = aB.y + uFrom - (up ? 1. : 0.);
   float y = aB.y < 0. ? mix(hb, h, aB.z) : aB.y + aB.z < .5 ? 0. : aB.y >= uLast && aB.z > .5 ? hb : clamp((l + aB.z)*T + fr, 0., hb), id = aB.y < 0. || (l + .5)*T + fr > hb ? (up ? 0. : floor(h/T + .5) - 1.) : up ? n - 1. - l : l;
-  vec2 j = !uFine && aB.y >= 0. ? vec2(0.) : jig(id, iX.y)*.06*fract(iX.w) + jig(id + 31., iX.y)*iX.z; j = iX.y < 0. ? vec2(0.) : j; float b = pow(clamp(y/max(h, 1.), 0., 1.), 1.7);
+  vec2 j = !uFine && aB.y >= 0. && hb > 0. ? vec2(0.) : jig(id, iX.y)*.06*fract(iX.w) + jig(id + 31., iX.y)*iX.z; j = iX.y < 0. ? vec2(0.) : j; float b = pow(clamp(y/max(h, 1.), 0., 1.), 1.7);
   vec3 p = vec3(aB.x*aA.x + j.x + iY.x*b, y, aB.x*aA.y + j.y + iY.y*b); mat4x3 M = transpose(mat3x4(i0, i1, i2)); vec3 w = M*vec4(p, 1.), n3 = normalize(mat3(M)*vec3(aA.z*aA.x, aA.w, aA.z*aA.y));
   vN = n3; vV = uEye - w; vP = vec4(aB.x*aA.xy, y, aB.w); fX = vec4(h, iX.y, fr, 0.); fY = iY; fC = aC; gl_Position = uW > 0. ? grow(w, side(w, n3), uW*iY.w, uZ) : uVP*vec4(w, 1.); }`;
     // the line: a hoop that keeps its thickness on screen, rings like a string and lifts where the skin is pushed

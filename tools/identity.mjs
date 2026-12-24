@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "identity");
 const src = (f) => readFileSync(join(dir, "src", f), "utf8");
 // the 3D stories and the files each one needs, forms first; a page gets the 3D engine and only the stories it plays
-const THREE = { advance: ["hand3d.js", "advance3d.js"], earned: ["moon3d.js", "earned3d.js"] };
+const THREE = { advance: ["hand3d.js", "advance3d.js"], earned: ["moon3d.js", "earned3d.js"], limits: ["city3d.js", "limits3d.js"] };
 const fill = (html, keys) => html.replace("{{ENGINE}}", () => src("engine.js")).replace("{{SCENES}}", () => src("scenes.js")).replace("{{THREE}}\n", () => (keys.length ? ["engine3d.js", ...keys.flatMap((k) => THREE[k])].map((f) => `${src(f)}\n`).join("") : ""));
 const page = fill(src("index.html"), Object.keys(THREE));
 writeFileSync(join(dir, "index.html"), page);
@@ -14,6 +14,7 @@ const NAMES = { advance: "salary-advance", earned: "earned-wage-access", limits:
 const TALE = {
   advance: "In 3D, a hand grabs at flying banknotes and misses twice, leaps, catches one in slow motion and flicks it into a fan under a rain of money.",
   earned: "In 3D, drops leap from the sea and build a moon slice by slice; one slice slides out early, turns into a coin and skips across the water, and the rest still fills up for payday.",
+  limits: "In 3D, a coin lands in the dark and a whole city of coin towers shoots up, then slams into one line and stops dead; the line clicks up and the city jumps after it, slides down and folds it all back into one coin.",
 };
 const about = (k, n) => `Liquid ${n}: a full-screen looping animation drawn live in fine contour lines. ` + (TALE[k] || "One of Liquid's product stories, made to drop into a page.");
 rmSync(join(dir, "anim"), { recursive: true, force: true }); mkdirSync(join(dir, "anim"));
