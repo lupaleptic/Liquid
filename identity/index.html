@@ -1393,119 +1393,128 @@ STORIES3.earned = (() => {
   return { kits: ["moon"], dur: DUR, poster: 9.5, frame, marks: { IN, OUT, FALL, HIT, CUT, OPEN } };
 })();
 
-/* Coins and a line that gives like a string, for scenes that name the "coins" kit.
-     state.stacks [{ M, n, id, seed, sunk, ink }]     n coins on top of each other (thickness LQ3.kit.coins.T), each a little off centre: radius 1, axis along y, standing on their
-                                                      lower face. A loose coin is a stack of one; id says which coin of a stack it will be, so nothing jumps when it lands.
-                                                      sunk: whatever is below y = 0 has gone into the surface (upright stacks only)
-     state.line   { y, w, ink, span, gap, near, bend: (x) => rise }      a bold line right across the frame, open in the middle as far as gap on either side;
-                                                      near: in front of whatever is that much closer to the eye */
-LQ3.kit.coins = (() => {
-  const T = .23, KNOTS = 65, { sin, cos, PI, max } = Math;
+/* Flat things on a table, seen from straight above, for scenes that name the "top" kit. The table is the plane z = 0 and the camera looks along -z.
+     state.area  [[x, y], …]                                 a closed outline around the middle of the table; ripples stay out of it
+     state.line  { paths: [[[x, y], …], …], closed, w, ink } a bold line through the points of every path, with round ends unless they are closed
+     state.coins [{ x, y, r, turn, ink, over }]              coins lying flat: a milled border, a ring, and waves that turn with the coin; `over` ones cover the line */
+LQ3.kit.top = (() => {
+  const { sin, cos, PI, hypot, max, min } = Math;
+  const src = ({ LINES }) => ({
+    disc: [`layout(location=0) in vec4 aC; layout(location=1) in float aI; uniform mat4 uVP; uniform float uPx, uEdge; out vec2 vP; flat out vec3 fC;
+void main(){ vP = (vec2(gl_VertexID & 1, gl_VertexID >> 1)*2. - 1.)*(1. + (uEdge + 2.)*uPx/aC.z); fC = vec3(aC.z/uPx, aC.w, aI); gl_Position = uVP*vec4(aC.xy + vP*aC.z, 0., 1.); }`,
+      LINES + `in vec2 vP; flat in vec3 fC; layout(location=0) out vec4 o; uniform float uEdge, uLw; uniform bool uClear;
+float ln(float d, float w){ return 1. - smoothstep(w*.5 - .5, w*.5 + .5, abs(d)); }
+void main(){ float r = length(vP), R = fC.x, d = (r - 1.)*R;      // d: pixels outside the edge of the coin
+  if (d > uEdge + (uClear ? 0. : .5)) discard; if (uClear) { o = vec4(0., 1., 0., 1.); return; }
+  float s = sin(fC.y), c = cos(fC.y); vec2 q = vec2(c*vP.x + s*vP.y, c*vP.y - s*vP.x);
+  float n = 48., u = fract(atan(q.y, q.x)/6.2831853*n), gap = 6.2831853*r*R/n, k = ln((.5 - abs(u - .5))*gap, uLw)*smoothstep(2.5, 5., gap/uLw)*smoothstep(-.5, .5, (r - .875)*R)*smoothstep(-.5, .5, (.95 - r)*R);
+  k = max(k, max(ln((r - .8)*R, uLw*1.25), iso((q.y + .035*sin(q.x*9. + 1.))/.155 + .5, uLw)*smoothstep(.67, .62, r)));
+  k = max(k*fC.z, smoothstep(-1.6, -.6, d)*(1. - smoothstep(uEdge - .5, uEdge + .5, d))); o = vec4(k, 1., 0., 1.); }`],
+    flat: [`layout(location=0) in vec2 aP; uniform mat4 uVP; void main(){ gl_Position = uVP*vec4(aP, 0., 1.); }`, `layout(location=0) out vec4 o; uniform vec4 uC; void main(){ o = uC; }`],
+  });
 
-  const src = ({ LINES, GROW }) => {
-    // coins on coins; the top one comes first, so that a loose coin is just the start of the same mesh
-    const PIECE = GROW + `layout(location=0) in vec4 aA; layout(location=1) in vec4 aB; layout(location=2) in float aC; layout(location=3) in vec4 i0; layout(location=4) in vec4 i1; layout(location=5) in vec4 i2; layout(location=6) in vec4 iX; layout(location=7) in float iD;
-const float T = ${T}; out vec3 vN, vV; out vec4 vP; flat out vec3 fX; flat out float fC;
-vec2 jig(float k, float s){ return vec2(sin(k*2.1 + s), cos(k*3.7 + s*1.7))*(.5 + .5*sin(k*5.3 + s*2.9)); }
-void main(){ float top = iX.x - 1., k = aB.y < 0. ? top : min(aB.y, top), y = (aB.y < 0. ? top + aB.z : min(aB.y + aB.z, top))*T, id = iX.z + (iD > .5 ? clamp(floor(-i1.w/T), k, top) : k); vec2 j = jig(id, iX.y)*.06;
-  mat4x3 M = transpose(mat3x4(i0, i1, i2)); vec3 w = M*vec4(aB.x*aA.x + j.x, y, aB.x*aA.y + j.y, 1.); if (iD > .5 && w.y < 0.) { y -= w.y; w.y = 0.; } vN = normalize(mat3(M)*vec3(aA.z*aA.x, aA.w, aA.z*aA.y));
-  vV = uEye - w; vP = vec4(aB.x*aA.xy, y, aB.w); fX = vec3(iX.x*T, iX.y + id*1.7, iX.w); fC = aC; gl_Position = uW > 0. ? grow(w, side(w, vN)) : uVP*vec4(w, 1.); }`;
-    return {
-      rim: [PIECE, `in vec3 vN, vV; flat in vec3 fX; layout(location=0) out vec4 o; uniform vec4 uC; void main(){ float nv = dot(normalize(vN), normalize(vV)); if (nv > max(0., 3.*fwidth(nv))) discard; o = vec4(uC.x*fX.z, uC.yzw); }`],
-      coin: [PIECE, LINES + `in vec3 vN, vV; in vec4 vP; flat in vec3 fX; flat in float fC; layout(location=0) out vec4 o; uniform float uLw, uDpr; const float T = ${T};
-void main(){ float k = 0., e = 2.2*uDpr;
-  if (fC > .5) {      // the face: waves inside two rings
-    float s = fX.y*2.4, r = length(vP.xy), f = fwidth(r); vec2 q = vec2(cos(s)*vP.x - sin(s)*vP.y, sin(s)*vP.x + cos(s)*vP.y);
-    k = iso((q.y + .035*sin(q.x*9. + 1.))/.155 + .5, uLw)*smoothstep(.65, .6, r); k = max(k, max(at0(r - .84, uLw*1.2)*smoothstep(3., 6., .14/f), at0(r - .7, uLw)*smoothstep(5., 9., .14/f))); k = max(k, at0(r - 1., e));
-  } else {            // the side: a line where two coins meet and a milled edge; none on the ledges between coins
-    float v = vP.z/T, u = fract(v); k = max(iso(v, uLw*1.25), iso(vP.w*52., uLw)*smoothstep(.2, .28, u)*smoothstep(.8, .72, u)*smoothstep(.09, .05, fwidth(v)));
-    k *= step(abs(normalize(cross(dFdx(vV), dFdy(vV))).y), .8); k = max(k, at0(vP.z - fX.x, e)); }
-  o = vec4(k*fX.z, 1., 0., 1.); }`],
-      // one half and its mirror image; aQ.x runs along it, below 0 is the round end
-      line: [GROW + `layout(location=0) in vec2 aQ; uniform float uY[${KNOTS}], uX, uH, uUp, uGap, uNear;
-float at(float u){ u = clamp(u, 0., 1.)*${KNOTS - 1}.; int i = min(int(u), ${KNOTS - 2}); float f = u - float(i), a = uY[max(i - 1, 0)], b = uY[i], c = uY[i + 1], d = uY[min(i + 2, ${KNOTS - 1})]; return b + .5*f*(c - a + f*(2.*a - 5.*b + 4.*c - d + f*(3.*(b - c) + d - a))); }
-void main(){ float s = gl_InstanceID == 0 ? 1. : -1., x = s*mix(uGap, uX, max(aQ.x, 0.)), u = x/uX*.5 + .5, e = .002, b = aQ.y*6.2831853, c = max(-aQ.x, 0.)*1.5707963;
-  vec3 n = normalize(vec3((at(u - e) - at(u + e))/(4.*e*uX), 1., 0.)); vec3 w = vec3(x, uH + at(u), 0.); gl_Position = grow(w + normalize(uEye - w)*uNear, n*uUp + (n*cos(b) + vec3(0., 0., sin(b)))*cos(c) + s*vec3(-n.y, n.x, 0.)*sin(c)); }`,
-        `layout(location=0) out vec4 o; uniform vec4 uC; void main(){ o = uC; }`],
-    };
+  // one strip of triangles for all paths, W to either side of the points; open ones get round ends
+  const strip = (paths, closed, W) => {
+    const o = [];
+    for (const p of paths) {
+      const n = p.length, from = o.length; if (n < 2) continue;
+      const dir = (i) => { const a = p[closed ? (i - 1 + n) % n : max(0, i - 1)], b = p[closed ? (i + 1) % n : min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+      const add = ([x, y], [u, v], along, side) => { const q = [x + (u * along - v * side) * W, y + (v * along + u * side) * W, x + (u * along + v * side) * W, y + (v * along - u * side) * W]; if (from && o.length === from) o.push(o[from - 2], o[from - 1], q[0], q[1]); o.push(...q); };
+      if (!closed) for (let j = 0; j < 8; j++) add(p[0], dir(0), -cos(j / 8 * PI / 2), sin(j / 8 * PI / 2));
+      for (let i = 0; i < n + (closed ? 1 : 0); i++) add(p[i % n], dir(i % n), 0, 1);
+      if (!closed) for (let j = 1; j <= 8; j++) add(p[n - 1], dir(n - 1), sin(j / 8 * PI / 2), cos(j / 8 * PI / 2));
+    }
+    return o;
   };
 
-  const make = ({ gl, P, buf, vao, attr }) => {
-    const ROW = 68, K = 12, S = 96, inst = gl.createBuffer();
-    // rings of points: the top coin, then the lower face and coin after coin up the side. [radius, coin, end, out, up, face]
-    const R = [[1, -1, 0, 1, 0, 0], [1, -1, 1, 1, 0, 0], [1, -1, 1, .7, .7, 0], [1, -1, 1, 0, 1, 1], [0, -1, 1, 0, 1, 1], [0, 0, 0, 0, -1, 1], [1, 0, 0, 0, -1, 1], [1, 0, 0, .7, -.7, 0], [1, 0, 0, 1, 0, 0]], V = [], I = [];
-    for (let k = 0; k < K; k++) { if (k) R.push([1, k, 0, 1, 0, 0]); R.push([1, k, 1, 1, 0, 0]); }
-    for (const [r, k, e, o, u, f] of R) for (let i = 0; i <= S; i++) { const a = i / S * 2 * PI; V.push(cos(a), sin(a), o, u, r, k, e, i / S, f); }
-    // two lists: every strip for the surface; the outlines leave out the ledges between coins
-    const strips = R.length - 1, strip = (j) => { for (let i = 0; i < S; i++) { const a = j * (S + 1) + i; I.push(a, a + S + 2, a + 1, a, a + S + 1, a + S + 2); } };
-    for (let j = 0; j < strips; j++) strip(j); for (let j = 0; j < strips; j++) if (j < 9 || j % 2 === 0) strip(j);
-    const body = vao(() => { buf(new Float32Array(V)); attr(0, 4, 36, 0); attr(1, 4, 36, 16); attr(2, 1, 36, 32); gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (let k = 0; k < 4; k++) attr(3 + k, 4, ROW, k * 16, 1); attr(7, 1, ROW, 64, 1); buf(new Uint16Array(I), gl.ELEMENT_ARRAY_BUFFER); });
-    const NC = 6, NX = 200, NB = 10, q = [], ix = []; for (let j = 0; j <= NB; j++) for (let i = 0; i <= NX; i++) q.push(i < NC ? i / NC - 1 : (i - NC) / (NX - NC), j / NB); for (let j = 0; j < NB; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i; ix.push(a, a + 1, a + NX + 2, a, a + NX + 2, a + NX + 1); }
-    const wire = vao(() => { buf(new Float32Array(q)); attr(0, 2, 8, 0); buf(new Uint16Array(ix), gl.ELEMENT_ARRAY_BUFFER); }), Y = new Float32Array(KNOTS);
-
-    return (st, { dpr, k, lw, halo, common }) => {
-      const thin = (k.line ?? 1.3) * dpr, L = (st.stacks || []).filter((s) => s.n > 0); let u;
-      if (L.length) {
-        const d = new Float32Array(L.length * ROW / 4), n = max(...L.map((s) => s.n)); L.forEach(({ M: m, n, id = 0, seed = 0, sunk, ink = 1 }, i) => d.set([m[0], m[4], m[8], m[12], m[1], m[5], m[9], m[13], m[2], m[6], m[10], m[14], n, seed, id, ink, sunk ? 1 : 0], i * ROW / 4));
-        const draw = (rim) => gl.drawElementsInstanced(gl.TRIANGLES, (8 + n * (rim ? 1 : 2)) * S * 6, gl.UNSIGNED_SHORT, rim ? strips * S * 12 : 0, L.length);
-        gl.bindVertexArray(body); gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
-        u = P.rim.u; gl.useProgram(P.rim.p); common(u); gl.uniform1f(u.uZ, -1.2 * dpr); gl.uniform1f(u.uW, halo); gl.uniform4f(u.uC, 0, 1, 0, 1); draw(true); gl.uniform1f(u.uZ, .8 * dpr); gl.uniform1f(u.uW, lw); gl.uniform4f(u.uC, 1, 1, 0, 1); draw(true);
-        u = P.coin.u; gl.useProgram(P.coin.p); common(u); gl.uniform1f(u.uW, 0); gl.uniform1f(u.uLw, thin); gl.uniform1f(u.uDpr, dpr); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); draw(); gl.disable(gl.CULL_FACE);
-      }
-      const l = st.line; if (l && l.ink > 0) {
-        const w = lw * l.w / 2, gap = w + (k.gap ?? 8) * dpr; for (let i = 0; i < KNOTS; i++) Y[i] = l.bend ? l.bend((i / (KNOTS - 1) * 2 - 1) * l.span) : 0;
-        u = P.line.u; gl.useProgram(P.line.p); common(u); gl.uniform1fv(u.uY, Y); gl.uniform1f(u.uX, l.span); gl.uniform1f(u.uH, l.y); gl.uniform1f(u.uGap, l.gap || 0); gl.bindVertexArray(wire); const draw = () => gl.drawElementsInstanced(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0, 2);
-        gl.depthMask(false); gl.uniform1f(u.uZ, 0); gl.uniform1f(u.uNear, -1.2); gl.uniform1f(u.uW, gap); gl.uniform1f(u.uUp, w / gap); gl.uniform4f(u.uC, 0, 1, 0, 1); draw(); gl.depthMask(true); gl.uniform1f(u.uNear, l.near || 0); gl.uniform1f(u.uW, w); gl.uniform1f(u.uUp, 1); gl.uniform4f(u.uC, l.ink, 1, 0, 1); draw();
-      }
+  const make = ({ gl, P, vao, attr }) => {
+    const inst = gl.createBuffer(), verts = gl.createBuffer(), discs = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, inst); attr(0, 4, 20, 0, 1); attr(1, 1, 20, 16, 1); }), flat = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, verts); attr(0, 2, 8, 0); });
+    return (st, { h, dpr, c, VP, k, lw, halo }) => {
+      const px = 2 * c.eye[2] / (c.f * h), l = st.line && st.line.ink > 0 ? st.line : null, w = l ? lw * l.w / 2 : 0, area = st.area, under = (st.coins || []).filter((q) => !q.over), over = (st.coins || []).filter((q) => q.over), thin = (k.line ?? 1.3) * dpr;
+      const disc = (coins, clear, edge) => {
+        if (!coins.length) return; const u = P.disc.u; gl.useProgram(P.disc.p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform1f(u.uPx, px); gl.uniform1f(u.uEdge, edge); gl.uniform1f(u.uLw, thin); gl.uniform1i(u.uClear, clear); gl.bindVertexArray(discs);
+        gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(coins.flatMap((q) => [q.x, q.y, q.r, q.turn || 0, q.ink ?? 1])), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, coins.length);
+      };
+      const shape = (v, mode, ink) => { if (!v.length) return; const u = P.flat.u; gl.useProgram(P.flat.p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform4f(u.uC, ink, 1, 0, 1); gl.bindVertexArray(flat); gl.bindBuffer(gl.ARRAY_BUFFER, verts); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); gl.drawArrays(mode, 0, v.length / 2); };
+      // first a clean margin around everything, then the ink; coins on their way across the line come last
+      if (area) { const n = area.length, m = area.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]); shape([m, ...area, area[0]].flat(), gl.TRIANGLE_FAN, 0); shape(strip([area], true, (halo + w - lw) * px), gl.TRIANGLE_STRIP, 0); }
+      if (l && !area) shape(strip(l.paths, l.closed, (halo + w - lw) * px), gl.TRIANGLE_STRIP, 0);
+      disc(under, true, halo); disc(under, false, lw); if (l) shape(strip(l.paths, l.closed, w * px), gl.TRIANGLE_STRIP, l.ink); disc(over, true, halo); disc(over, false, lw);
     };
   };
-  return { T, src, make };
+  return { src, make };
 })();
 
-/* Limits: "One coin too many". Money fills up to the line you set, never past it.
-   Coins drop through the opening in a line and stack up, faster and faster; the last one fits the opening exactly and the line is complete.
-   One more drops: the line bends like a trampoline and throws it back up. The stack clears, and that same coin falls back in as the first
-   coin of the next one. Three seconds, then again. The camera stands exactly as high as the line, so the top of the stack closes into it. */
+/* Limits: "One coin too many", seen from straight above and completely flat. Money fills up to the line you set, never past it.
+   The limit is a dashed ring on an empty table. Coins cross it and find their places, faster and faster, and with every coin the dashes grow: when
+   the seventh fits in the line is solid. One more comes in at speed, the line gives like a rubber band and flings it back out. We drop into the
+   coin in the middle, whose face is an empty table again, and that same coin comes back as the first of the next round. Three seconds, then again. */
 STORIES3.limits = (() => {
-  const { M } = LQ3, { cl, mix, ss, s5 } = LQ3.T, { sin, exp, PI, max, min, abs, pow, sqrt, tan } = Math, T = LQ3.kit.coins.T;
-  const DUR = 3, LANDS = [.31, .56, .77, .945, 1.09, 1.205, 1.295, 1.365], N = LANDS.length, H = N * T, FULL = LANDS[N - 1], SHUT = [FULL + .02, FULL + .09];
-  const HIT = 1.84, OFF = 2.2, CLEAR = [2.32, 2.7], FLY = DUR + LANDS[0] - OFF, SEED = 1.62494, GAP = 1.2;      // with this seed the first coin lies dead centre
+  const { cl, mix, ss, s5 } = LQ3.T, { sin, cos, exp, PI, max, min, abs, pow, sqrt, hypot, atan2, acos } = Math, RAD = PI / 180;
+  const DUR = 3, COIN = .93, RING = 3.1, KEEP = COIN + .075, F = 2.2, N = 360, DASHES = 24;      // coins sit two units apart: one in the middle, six around it
+  // every coin: where it belongs (degrees, none for the middle), the side it comes from, when it is there. They pile up from the far side: loose groups look like faces
+  const COINS = [[-150, 6, .4], [150, 150, .62], [null, 30, .8], [-90, -90, .95], [90, 90, 1.08], [-30, -30, 1.19], [30, 30, 1.28]].map(([a, from, t]) => ({ a, from: from * RAD, t }));
+  const FULL = COINS[6].t, SHUT = FULL + .1, HIT = 1.7, OFF = 2.05, DIVE = [2.1, 2.76], SPEED = 15;
   const kick = (u, w, z) => (u <= 0 ? 0 : exp(-z * u) * sin(w * u));
 
-  // the middle of the line: the coin is caught, held for a blink and thrown; then it rings out
-  const DIP = .98, CATCH = .158;
-  const dip = (t) => { const a = t - HIT, b = OFF - t; return a <= 0 || b <= 0 ? 0 : -DIP * (1 - pow(max(0, 1 - a / CATCH), 2.6)) * (1 - pow(max(0, 1 - b / CATCH), 2.6)); };
-  const ring = (t) => .47 * kick(t - OFF, 34, 8), give = (t) => dip(t) + ring(t);
-  // the rest of it: pulled taut between two far points (reach: how far away they are) while the coin is on it, then waves run off to both sides
-  const soft = (u) => 1 - exp(-u * u), bend = (t, reach) => (x) => { const far = max(0, abs(x) - 1); return dip(t - far / 60) * pow(max(0, 1 - far / reach), 1.3) + ring(t - far / 17) * soft((t - OFF - far / 17) / (1e-4 + .02 * min(1, far))) * exp(-.06 * far) + .05 * kick(t - SHUT[1] - far / 17, 40, 9); };
+  // how far the coin outside has pushed in: caught, held for a blink, flung out
+  const DEEP = 1.05, CATCH = DEEP * 2.6 / SPEED;
+  const push = (t) => { const a = t - HIT, b = OFF - t; return a <= 0 || b <= 0 ? 0 : DEEP * (1 - pow(max(0, 1 - a / CATCH), 2.6)) * (1 - pow(max(0, 1 - b / CATCH), 2.6)); };
+  // let go, the line swings: shoved sideways, stretched long and tall, three-cornered, all dying out within half a second
+  const SWING = [[.2, 14, 6], [.2, 27, 6.5], [.11, 40, 8]], swing = (t, b) => { let s = 0; for (let n = 0; n < 3; n++) s += SWING[n][0] * kick(t - OFF, SWING[n][1], SWING[n][2]) * cos((n + 1) * b); return s; };
 
-  const coin = (y, turn, way, id) => ({ M: M.chain(M.t(0, y + T / 2, 0), M.ry(way), M.rx(turn), M.ry(-way), M.t(0, -T / 2, 0)), n: 1, id, seed: SEED });
-  const flips = (u) => { const a = .09; return -6 * PI * (u < a ? u * u / (2 * a) : u - a / 2) / (1 - a / 2); };      // three on the way up and down; it leaves the line flat
+  // the line, and the two coins it is pushed against. The distance of the line from the middle, b radians away from the push: round when left alone,
+  // otherwise pulled tight around the coin outside and the two behind it
+  const band = (A) => {
+    const R = RING + .1 * (A / DEEP) ** 2, ex = RING + KEEP - A; let c = 2, be = 30 * RAD; const lap = KEEP + R - 2 - hypot(ex - 2 * cos(be), 1);
+    if (lap > 0) { c = 2 + min(.12, .3 * lap); be = max(be, acos((ex * ex + c * c - (KEEP + R - c) ** 2) / (2 * ex * c))); }
+    const g = R - c, cx = c * cos(be), cy = c * sin(be), nu = atan2(cy, cx - ex) + acos(min(1, (KEEP + g) / hypot(cx - ex, cy))), arc = (b) => c * cos(b - be) + sqrt(max(0, g * g - (c * sin(b - be)) ** 2)); let r;
+    if (nu < PI) { const nx = cos(nu), ny = sin(nu), b1 = atan2(KEEP * ny, ex + KEEP * nx), b2 = atan2(cy - g * ny, cx - g * nx); r = (b) => (b < b1 ? ex * cos(b) - sqrt(max(0, KEEP * KEEP - (ex * sin(b)) ** 2)) : b < b2 ? (nx * ex + KEEP) / (nx * cos(b) + ny * sin(b)) : b < be ? arc(b) : R); }
+    else { const x = cx + g, b2 = atan2(cy, x), k = (R - RING + A) / (R - x); r = (b) => mix(R, b < b2 ? x / cos(b) : b < be ? arc(b) : R, k); }
+    return { r, c, be, ex };
+  };
 
   function frame(t, asp, shift = 0) {
-    t = ((t % DUR) + DUR) % DUR; const stacks = [], wide = asp * (1 - min(.5, abs(shift))), tall = ss(1.1, .5, wide);
-    // the stack: it dips a little under every coin, a lot under the last one, and never stands above the line
-    let n = 0, low = 0; LANDS.forEach((L, i) => { if (t < L) return; n++; low += (i === N - 1 ? .1 : .05) * abs(kick(t - L, 24, 10)); });
-    const gone = cl((t - CLEAR[0]) / (CLEAR[1] - CLEAR[0]));
-    if (n && gone < 1) stacks.push({ M: M.t(0, min(0, give(t)) - low - (H + .05) * pow(gone, 2.1), 0), n, seed: SEED, sunk: true });
-    // coins on their way down, all from the same height, each a little flatter than the one before. Up there none is in the picture, however tall that is
-    const g = 32 + 14 * ss(.75, .5, wide), v = g * FLY / 2 - H / FLY, TOP = H + v * v / (2 * g);
-    LANDS.forEach((L, i) => { if (!i) return; const s = L - t, S = sqrt(2 * (TOP - i * T) / g); if (s <= 0 || s > S) return; stacks.push(coin(TOP - g / 2 * (S - s) ** 2, [2.4, -2.2, 1.9, -1.6, 1.3, -1, .7][i - 1] * s / S, .5 - i * .7, i)); });
-    // one coin too many. Thrown off the line it is in the air until the next round begins, and is the first to land there
-    if (t > HIT && t < OFF) stacks.push(coin(H + give(t), 0, 0, 0));
-    else { const s = t >= OFF ? t - OFF : t < LANDS[0] ? t + DUR - OFF : -1, a = HIT - t; if (s >= 0) stacks.push(coin(H + v * s - g / 2 * s * s, flips(s / FLY), .35, 0)); else if (a > 0 && a < v / g) stacks.push(coin(H + v * a - g / 2 * a * a, 22 * pow(a, 1.6), .35, 0)); }
+    t = ((t % DUR) + DUR) % DUR; const wide = asp * (1 - min(.5, abs(shift))), tall = wide < 1.05, coins = [], A = push(t), B = band(A);
+    // everything is laid out with the last coin coming from +x, then turned: it comes in from the right, slightly from above, or from the top corner of a tall picture
+    const side = (tall ? 62 : 18) * RAD, cs = cos(side), sn = sin(side), put = (x, y) => [x * cs - y * sn, x * sn + y * cs], add = (x, y, turn, ink = 1, over = false) => { const p = put(x, y); coins.push({ x: p[0], y: p[1], r: COIN, turn, ink, over }); };
+    const inside = t < DIVE[1], near = tall ? 1.07 : 1.14, zoom = t < DIVE[0] ? mix(near, 1, s5(COINS[0].t, FULL + .05, t)) : inside ? exp(3.5 * pow((t - DIVE[0]) / (DIVE[1] - DIVE[0]), 2.2)) : near;
+    let area = null, line = null, jx = 0, jy = 0, full = 0; const doors = [];
 
-    // the camera: level with the line; it leans in while the stack grows, is knocked by the last coin and looks up after it
-    const up = t < OFF ? 1 - s5(-.14, LANDS[0] + .08, t) : s5(OFF, OFF + .4, t) - s5(-.14, LANDS[0] + .08, t - DUR);
-    const d = 6.7 - .8 * s5(LANDS[0], HIT, t) + .8 * s5(OFF, DUR, t) + .16 * kick(t - HIT, 16, 7), pitch = -4 - 3.6 * tall + 3.2 * up + .5 * kick(t - FULL, 34, 12) - .9 * kick(t - HIT, 22, 9);
-    const f = min(2.55, wide * 3.6), half = asp * d / f, out = half * (1 + abs(shift)) + .4;
-    // the line comes in from both sides, waits with an opening one coin wide, snaps shut when the stack is full, and runs off again. While it holds the coin it ends at the coin's sides
-    const held = t > HIT && t < OFF, gap = held ? 1.03 : mix(mix(out, GAP, 1 - pow(1 - cl((t - .3) / .5), 3)), 0, ss(...SHUT, t)) + out * pow(cl((t - CLEAR[0] - .03) / .33), 2);
-    return { cam: { eye: [0, H, d], at: [0, H + d * tan(pitch * LQ3.RAD), 0], f, roll: 0 }, stacks,
-      line: { y: H, w: 2.4 + 2 * kick(t - SHUT[0], 14, 12), near: held ? .6 : t > HIT && t < OFF + .03 ? 0 : 1.2, ink: t > .3 && gap < out ? 1 : 0, span: out + .2, gap, bend: bend(t, min(5.6, 1.12 * half)) },
-      style: { flow: 2 * t / DUR, time: 0, ripples: ss(0, .16, t) * (1 - ss(CLEAR[1] - .12, CLEAR[1] + .01, t)), hills: 1 } };
+    // the coins: every one that arrives nudges the ones already there, and the last one shoves them apart. The first is already on its way while the table is still empty
+    const T = inside ? t : t - DUR; COINS.forEach((q, k) => { full += ss(q.t - .03, q.t + .12, T) / 7; if (!k) return; const s = .1 * kick(T - q.t, 26, 10); jx -= s * cos(q.from); jy -= s * sin(q.from); });
+    COINS.forEach((q, k) => {
+      const s = q.t - T, way = s <= 0 ? 0 : k ? 8 * s + 16 * s * s : 46 * s * s, row = q.a === null ? 3 : (abs(q.a) - 30) / 60; if (way > 14) return;
+      let a = (q.a || 0) * RAD, d = row < 3 ? 2 : 0;
+      if (d && A > 0) { a = Math.sign(a) * max(abs(a), B.be + row * 54.3 * RAD); d = mix(2, B.c, [1, .9, .8][row]); } else if (d) d += min(0, swing(T, abs(a)) + .06);
+      const x = d * cos(a) + way * cos(q.from) + (s > 0 ? 0 : jx), y = d * sin(a) + way * sin(q.from) + (s > 0 ? 0 : jy); add(x, y, -way * .5, row < 3 ? 1 : 1 - ss(5, 20, zoom), s > 0);
+      if (s > -.12) doors.push([x, y, 1 - ss(0, .12, -s)]);
+    });
+
+    if (inside) {
+      // the ring: opens up like a ripple, dashed as long as there is room, solid when it is full
+      const open = 1 - exp(-10 * t) * cos(12 * t), tight = .07 * kick(t - SHUT, 30, 10), at = (a) => { a = atan2(sin(a), cos(a)); const b = abs(a), r = (B.r(b) + swing(t, b) - tight) * open; return put(r * cos(a) + jx, r * sin(a) + jy); };
+      const solid = ss(FULL, SHUT, t), len = mix(.36 + .3 * full, 1, solid), spin = -.9 * exp(-5 * t) + .25 * t, w = mix(1.9, 2.4, full) + 2 * kick(t - SHUT + .03, 16, 12);
+      area = [...Array(N)].map((_, i) => at(i / N * 2 * PI));
+      // the dashes make way for a coin that crosses them and close behind it
+      const gone = doors.map(([x, y, k]) => { x -= jx; y -= jy; const d = hypot(x, y), R = RING * open; return [atan2(y, x), k * acos(max(-1, min(1, (R * R + d * d - (COIN + .2) ** 2) / (2 * R * d + 1e-6))))]; }), dashes = [];
+      if (solid < 1) for (let i = 0; i < DASHES; i++) {
+        const c = i / DASHES * 2 * PI + spin; let a = c - len * PI / DASHES, b = c + len * PI / DASHES;
+        for (const [m, half] of gone) { const off = c - m - 2 * PI * Math.round((c - m) / (2 * PI)), lo = a - c + off, hi = b - c + off; if (lo > -half && lo < half) a += half - lo; if (hi > -half && hi < half) b -= hi + half; }
+        if (b > a) dashes.push([...Array(9)].map((_, j) => at(mix(a, b, j / 8))));
+      }
+      line = solid < 1 ? { paths: dashes, closed: false, ink: 1, w } : { paths: [area], closed: true, ink: 1, w };
+      // one coin too many
+      if (t > HIT - .6) add(t < HIT ? RING + KEEP + SPEED * (HIT - t) : t < OFF ? B.ex : RING + KEEP + 19 * (t - OFF), 0, t < HIT ? -.5 * SPEED * (HIT - t) : t < OFF ? 0 : 11 * (t - OFF));
+    }
+
+    // the camera hangs straight above: it pulls back as the ring fills, is knocked by the last coin, and drops into the coin in the middle
+    const high = tall ? max(4.9, 3.8 / wide) : max(4.35, 4.7 / wide), aside = .8 * s5(COINS[1].t, HIT - .1, t) * (1 - s5(DIVE[0] - .04, DIVE[0] + .4, t)) - .16 * kick(t - HIT, 20, 8), eye = put(inside ? aside : 0, 0);
+    // rings of shock run out through the ripples when the line closes and when it lets go
+    const view = high / zoom, hits = []; for (const [from, push] of [[SHUT - .03, .8], [OFF, 1]]) { const u = t - from; if (u > 0 && u < .65) hits.push([shift * asp - eye[0] / view, -eye[1] / view, (RING + 13 * u) / view, push * (1 - u / .65) ** 2]); }
+    return { cam: { eye: [...eye, F * view], at: [...eye, 0], f: F, roll: 0 }, coins, area, line, style: { hits, flow: .6 * t + .5 * s5(SHUT - .06, SHUT + .4, t) + .7 * s5(OFF - .04, OFF + .5, t), time: 0, ripples: inside ? ss(0, .16, t) : 0, hills: 1 } };
   }
-  return { kits: ["coins"], dur: DUR, poster: 2.25, frame };
+  return { kits: ["top"], dur: DUR, poster: 1.88, frame };
 })();
 
 const THEMES = { blue: { bg: "#004fff", ink: "#020818" }, night: { bg: "#050608", ink: "#3f7dff" }, stone: { bg: "#e9e6df", ink: "#004fff" } };

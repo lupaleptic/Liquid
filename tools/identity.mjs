@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "identity");
 const src = (f) => readFileSync(join(dir, "src", f), "utf8");
 // the 3D stories and the files each one needs, forms first; a page gets the 3D engine and only the stories it plays
-const THREE = { advance: ["hand3d.js", "advance3d.js"], earned: ["moon3d.js", "earned3d.js"], limits: ["coins3d.js", "limits3d.js"] };
+const THREE = { advance: ["hand3d.js", "advance3d.js"], earned: ["moon3d.js", "earned3d.js"], limits: ["top3d.js", "limits3d.js"] };
 const fill = (html, keys) => html.replace("{{ENGINE}}", () => src("engine.js")).replace("{{SCENES}}", () => src("scenes.js")).replace("{{THREE}}\n", () => (keys.length ? ["engine3d.js", ...keys.flatMap((k) => THREE[k])].map((f) => `${src(f)}\n`).join("") : ""));
 const page = fill(src("index.html"), Object.keys(THREE));
 writeFileSync(join(dir, "index.html"), page);
@@ -14,7 +14,7 @@ const NAMES = { advance: "salary-advance", earned: "earned-wage-access", limits:
 const TALE = {
   advance: "In 3D, a hand grabs at flying banknotes and misses twice, leaps, catches one in slow motion and flicks it into a fan under a rain of money.",
   earned: "In 3D, drops leap from the sea and build a moon slice by slice; one slice slides out early, turns into a coin and skips across the water, and the rest still fills up for payday.",
-  limits: "In 3D, three seconds: coins drop into a stack until the last one completes a line; one more coin falls, the line bends like a trampoline and throws it back up, and it lands as the first coin of the next stack.",
+  limits: "Flat, from straight above, three seconds: coins fill a dashed ring until seven fit and the line turns solid; one more coin hits it, the line gives like a rubber band and flings it back out, and it returns as the first coin of the next round.",
 };
 const about = (k, n) => `Liquid ${n}: a full-screen looping animation drawn live in fine contour lines. ` + (TALE[k] || "One of Liquid's product stories, made to drop into a page.");
 rmSync(join(dir, "anim"), { recursive: true, force: true }); mkdirSync(join(dir, "anim"));
