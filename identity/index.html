@@ -1534,7 +1534,7 @@ STORIES3.limits = (() => {
     }
     return o.map((s, i) => ({ r: 1, ...s, i, d: hypot(s.x, s.z), seed: i ? 1 + 40 * rnd(i, 4) : 1.62494 }));      // the very first coin lies dead centre
   })();
-  const SLY = SPOTS[2];
+  const SLY = SPOTS[2]; SLY.seed = 7.8016;      // the one that tries to sneak past: its top coin stays under the line while the rest are shaken loose
   [...SPOTS].sort((a, b) => a.d - b.d).forEach((s, k) => { s.rank = k; });
   let ground = null;
 
@@ -1588,7 +1588,7 @@ STORIES3.limits = (() => {
   };
   // level with the line, then over the roofs and in on the one that won't stop
   const K = [SLY.x, 0, SLY.z], roof = orbit(track([key(4.9, [-1.4, L[0] + .02, -13], 180, 0, 4.9, 5.6, 0, 1.35), key(BANG, [-1.2, L[0] + .02, -12.6], 180, 0, 4.7, 5.4, 0, 1.35), key(BANG + .16, [-1.1, L[0] + .1, -12.4], 179, 1.5, 5, 5.7, 0, 1.35), key(6.24, [0, L[0] - 1.6, -3.4], 166, 25, 10, 11.5, -4, 1.45),
-    key(6.6, [K[0], L[0] - .1, K[2]], 146, 9, 4.7, 4.4, 3, 1.6), key(SNAP - .04, [K[0], L[0] + .7, K[2]], 160, 3, 3.7, 3.7, 6, 1.6), key(SNAP + .1, [K[0], L[0] - .9, K[2]], 161, 5, 4.7, 4.4, -4, 1.6), key(SNAP + .46, [K[0] * .9, L[0] - 1.4, K[2] * .9], 148, 8, 6, 5.8, 1, 1.7), key(8.1, [0, 9, 0], 112, 10, 13, 18, 0, 2.4)]));
+    key(6.6, [K[0], L[0] - .1, K[2]], 140, 15, 4.9, 4.8, 3, 1.6), key(SNAP - .04, [K[0], L[0] + .75, K[2]], 164, 9, 3.9, 4.1, 7, 1.5), key(SNAP + .1, [K[0], L[0] - .8, K[2]], 166, 8, 4.8, 4.8, -4, 1.55), key(SNAP + .46, [K[0] * .9, L[0] - 1.4, K[2] * .9], 150, 8, 6.2, 6, 1, 1.7), key(8.1, [0, 9, 0], 112, 10, 13, 18, 0, 2.4)]));
   // the whole city from outside, level with the line, while it clicks up
   const outside = orbit(track([key(7.5, [0, 10.6, 0], 136, 7, 11.5, 18.2, 0, 2.4), key(CLICK[0], [0, 11, 0], 110, 4.5, 13, 18.4, 0, 3.4), key(CLICK[0] + JUMP, [0, 11.4, 0], 99, 3, 13.4, 18.4, 0, 3.4), key(CLICK[1], [0, 11.8, 0], 86, 2.2, 13.2, 18.4, 0, 3.4), key(CLICK[1] + JUMP, [0, 12.6, 0], 75, 1.5, 13.6, 18.4, 0, 3.4), key(9.5, [0, 13, 0], 60, 3, 13, 18, 0, 3)]));
   // across the rooftops
@@ -1615,7 +1615,7 @@ STORIES3.limits = (() => {
       let h = height(s, t, y); if (h <= 0) continue; let { x, z } = s, sway = [0, 0], rattle = 0;
       if (u > 0) { const k = 1.1, q = cl(.5 + .5 * (rim - s.d) / k), r = max(0, mix(rim, s.d, q) - k * q * (1 - q)), a = atan2(x, z) + 1.6 * u * u, e = mix(s.d, r, ss(0, .14, u)); x = e * sin(a); z = e * cos(a); h = TH - .0017 * s.rank * ss(0, .1, u); if (u >= 1 && s.i) continue; }
       if (s.i === SLY.i && t > SNAP && t < SNAP + 1.6) { const a = t - SNAP; sway = [.95 * kick(a, 17, 2.6), .5 * kick(a, 21, 2.8)]; rattle = .3 * exp(-3.4 * a) * sin(a * 38); }
-      rattle += .1 * kick(t - s.hit, 50, 9); for (const T of CLICK) rattle += .1 * kick(t - T - JUMP, 50, 9);
+      if (s.i === SLY.i && t < SNAP) rattle += .3 * ss(SNEAK, SNAP, t) * (1 + .3 * sin(t * 60)); rattle += .1 * kick(t - s.hit, 50, 9); for (const T of CLICK) rattle += .1 * kick(t - T - JUMP, 50, 9);
       stacks.push({ x, z, h, r: s.i ? mix(s.r, 1, u) : 1, seed: s.seed, lift: s.i > 1, sway, rattle });
       const a = t - s.t0; if (s.i && a > 0 && a < 1.4 && t < 4.5) taps.push([s.x, s.z, a, 1.1]);
       // coins thrown up by the climb drop back on top
@@ -1637,7 +1637,7 @@ STORIES3.limits = (() => {
       lid: draw > 0 ? { y, r: hoop, w: mix(2.5, 1, ss(.75, 1, u)), ink: 1, draw, from: PI * 1.2, twang: [tw, 13, .6], push: st > .02 ? [SLY.x, SLY.z, st, 4.2] : null, pulse: off >= 0 && off < .7 ? [EDGE, 2.6 * off, .034, 1.38 * exp(-5 * off) * (1 - ss(.4, .7, off))] : null, rings } : null,
       style: { flow: 1.35 * t, time: t, ripples: ss(.06, .36, t), hills: 1.7, hits } };
   }
-  return { kits: ["city"], dur: DUR, poster: 7.05, frame };
+  return { kits: ["city"], dur: DUR, poster: 10.3, frame };
 })();
 
 const THEMES = { blue: { bg: "#004fff", ink: "#020818" }, night: { bg: "#050608", ink: "#3f7dff" }, stone: { bg: "#e9e6df", ink: "#004fff" } };
