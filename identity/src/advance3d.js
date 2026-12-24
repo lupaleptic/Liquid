@@ -2,22 +2,9 @@
    Notes whip past the lens. A hand springs up through the whirl, grabs left and misses, grabs right and misses, crouches
    and leaps; time slows down while the camera swings round the open hand and a note drops into it. Snap. A tug, a flick,
    and one note is a fan of five under a rain of money. The camera dives into a rosette, and it all starts again. */
-const STORIES3 = {};
 STORIES3.advance = (() => {
-  const { M, V, RAD, FING, TH } = LQ3, { sin, cos, exp, PI, max, min, sqrt, abs, log, hypot } = Math;
-  const cl = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, s5 = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
-  // a damped spring's answer to a step: every pose change overshoots and settles like a real one
-  const step = (t, w, z) => { if (t <= 0) return 0; if (z >= 1) return 1 - exp(-w * t) * (1 + w * t); const d = w * sqrt(1 - z * z); return 1 - exp(-z * w * t) * (cos(d * t) + z * w / d * sin(d * t)); };
-  // a channel: [[time, value, speed, damping], …]
-  const ch = (t, k, w0 = 10, z0 = .62) => { let v = k[0][1]; for (let i = 1; i < k.length; i++) v += (k[i][1] - k[i - 1][1]) * step(t - k[i][0], k[i][2] || w0, k[i][3] || z0); return v; };
-  // smooth camera keys: monotone cubic through [time, …values]
-  const track = (keys) => { const n = keys.length, m = keys[0].length, T = keys.map((k) => k[0]), tan = keys.map(() => new Array(m).fill(0));
-    for (let c = 1; c < m; c++) { const d = []; for (let i = 0; i < n - 1; i++) d.push((keys[i + 1][c] - keys[i][c]) / (T[i + 1] - T[i])); for (let i = 1; i < n - 1; i++) tan[i][c] = d[i - 1] * d[i] <= 0 ? 0 : 3 * (T[i + 1] - T[i - 1]) / ((2 * T[i + 1] - T[i] - T[i - 1]) / d[i - 1] + (T[i + 1] + T[i] - 2 * T[i - 1]) / d[i]); tan[0][c] = 0; tan[n - 1][c] = 0; }
-    return (t) => { if (t <= T[0]) return keys[0].slice(1); if (t >= T[n - 1]) return keys[n - 1].slice(1); let i = 0; while (t > T[i + 1]) i++; const h = T[i + 1] - T[i], u = (t - T[i]) / h, a = u * u * (3 - 2 * u), b = u * (1 - u) * (1 - u), q = u * u * (1 - u); return keys[i].map((v, c) => c ? v + (keys[i + 1][c] - v) * a + h * (b * tan[i][c] - q * tan[i + 1][c]) : 0).slice(1); }; };
-  // rotations as quaternions, to hand a note over from the wind to the fingers
-  const toQ = (m) => { const k = hypot(m[0], m[1], m[2]), a = m.map((v) => v / k), tr = a[0] + a[5] + a[10]; let q; if (tr > 0) { const s = sqrt(tr + 1) * 2; q = [(a[6] - a[9]) / s, (a[8] - a[2]) / s, (a[1] - a[4]) / s, s / 4]; } else if (a[0] > a[5] && a[0] > a[10]) { const s = sqrt(1 + a[0] - a[5] - a[10]) * 2; q = [s / 4, (a[4] + a[1]) / s, (a[8] + a[2]) / s, (a[6] - a[9]) / s]; } else if (a[5] > a[10]) { const s = sqrt(1 + a[5] - a[0] - a[10]) * 2; q = [(a[4] + a[1]) / s, s / 4, (a[9] + a[6]) / s, (a[8] - a[2]) / s]; } else { const s = sqrt(1 + a[10] - a[0] - a[5]) * 2; q = [(a[8] + a[2]) / s, (a[9] + a[6]) / s, s / 4, (a[1] - a[4]) / s]; } return q; };
-  const blend = (A, B, k) => { if (k <= 0) return A; if (k >= 1) return B; const a = toQ(A); let b = toQ(B); if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0) b = b.map((v) => -v); let q = a.map((v, i) => mix(v, b[i], k)); const l = hypot(...q); q = q.map((v) => v / l); const [x, y, z, w] = q;
-    return [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0, 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0, 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, mix(A[12], B[12], k), mix(A[13], B[13], k), mix(A[14], B[14], k), 1]; };
+  const { M, V, RAD } = LQ3, { sin, cos, exp, PI, max, min, abs, log, hypot } = Math;
+  const { cl, mix, ss, s5, step, ch, track, blend } = LQ3.T;
 
   // ---------- time: the whole world slows to a crawl while the fingers close ----------
   const DUR = 10.4, B0 = 4.34, B1 = 6.3, SLOW = .075, N = 2080, TAU = new Float32Array(N + 1);
@@ -118,5 +105,5 @@ STORIES3.advance = (() => {
     return { cam: { eye, at, f, roll: roll * RAD }, hand: s > .9 ? { M: H, pose: p, hairs: hairs(B, H, s) } : null, notes: [...notes(s, H), ...rain(s, HH * asp, HH, shift), ...openers(t, eye, at, roll * RAD, f, asp)],
       style: { flow: 1.5 * s + .22 * t, time: s * .9 + t * .1, ripples: ss(.02, .5, t) * (1 - ss(.72, .94, z)), hills: 1.7, phase: -.45 * s, hit: h > 0 && h < 2.2 ? [hx, hy, 3.6 * (1 - exp(-2 * h)), 4.6 * exp(-1.6 * h)] : [0, 0, 0, 0] } };
   }
-  return { dur: DUR, poster: S0 + 1.9, frame, marks: { SNAP: S0, OPEN: wall(OPEN), ZIP } };
+  return { kits: ["hand"], dur: DUR, poster: S0 + 1.9, frame, marks: { SNAP: S0, OPEN: wall(OPEN), ZIP } };
 })();

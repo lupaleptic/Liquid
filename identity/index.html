@@ -628,11 +628,11 @@ const STORIES = (() => {
 })();
 
 /* Liquid 3D engine: solid forms drawn only with contour lines (WebGL2).
-   A sculpted hand, banknotes and a perspective camera. Every surface carries its own contour lines, every edge a bold
-   outline with a clean margin around it, and ripples spread from the silhouettes across the whole frame.
-   Like the 2D engine, everything is a pure function of time.
+   What every 3D story shares: a perspective camera, bold outlines with a clean margin around them, and ripples that spread
+   from the silhouettes across the whole frame. The forms themselves come in kits (hand3d.js, …); a scene names the ones it
+   needs. Like the 2D engine, everything is a pure function of time.
      LQ3.mount(canvas, scene, theme) → { render(t), ready(), dur, poster }, or null where WebGL2 is missing
-     scene: { dur, poster, frame(t, aspect, shift) → { cam, hand, notes, style } }   theme: { bg, ink, shift(W, H) } */
+     scene: { kits, dur, poster, frame(t, aspect, shift) → { cam, style, …what its kits draw } }   theme: { bg, ink, shift(W, H) } */
 const LQ3 = (() => {
   // ---------- vectors and matrices (column-major) ----------
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -659,8 +659,147 @@ const LQ3 = (() => {
     look: (e, c, roll) => { const z = norm(sub(e, c)); let x = norm(cross([0, 1, 0], z)), y = cross(z, x); const cr = Math.cos(roll), sr = Math.sin(roll), x2 = add(mulS(x, cr), mulS(y, sr)), y2 = add(mulS(y, cr), mulS(x, -sr)); return M.inv(M.basis(x2, y2, z, e)); },
   };
 
+  // ---------- motion ----------
+  const T = (() => {
+    const { sin, cos, exp, min, max, sqrt, hypot } = Math;
+    const cl = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, s5 = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
+    // a damped spring's answer to a step: every pose change overshoots and settles like a real one
+    const step = (t, w, z) => { if (t <= 0) return 0; if (z >= 1) return 1 - exp(-w * t) * (1 + w * t); const d = w * sqrt(1 - z * z); return 1 - exp(-z * w * t) * (cos(d * t) + z * w / d * sin(d * t)); };
+    // a channel: [[time, value, speed, damping], …]
+    const ch = (t, k, w0 = 10, z0 = .62) => { let v = k[0][1]; for (let i = 1; i < k.length; i++) v += (k[i][1] - k[i - 1][1]) * step(t - k[i][0], k[i][2] || w0, k[i][3] || z0); return v; };
+    // smooth camera keys: monotone cubic through [time, …values]
+    const track = (keys) => { const n = keys.length, m = keys[0].length, T = keys.map((k) => k[0]), tan = keys.map(() => new Array(m).fill(0));
+      for (let c = 1; c < m; c++) { const d = []; for (let i = 0; i < n - 1; i++) d.push((keys[i + 1][c] - keys[i][c]) / (T[i + 1] - T[i])); for (let i = 1; i < n - 1; i++) tan[i][c] = d[i - 1] * d[i] <= 0 ? 0 : 3 * (T[i + 1] - T[i - 1]) / ((2 * T[i + 1] - T[i] - T[i - 1]) / d[i - 1] + (T[i + 1] + T[i] - 2 * T[i - 1]) / d[i]); tan[0][c] = 0; tan[n - 1][c] = 0; }
+      return (t) => { if (t <= T[0]) return keys[0].slice(1); if (t >= T[n - 1]) return keys[n - 1].slice(1); let i = 0; while (t > T[i + 1]) i++; const h = T[i + 1] - T[i], u = (t - T[i]) / h, a = u * u * (3 - 2 * u), b = u * (1 - u) * (1 - u), q = u * u * (1 - u); return keys[i].map((v, c) => c ? v + (keys[i + 1][c] - v) * a + h * (b * tan[i][c] - q * tan[i + 1][c]) : 0).slice(1); }; };
+    // rotations as quaternions, to hand a note over from the wind to the fingers
+    const toQ = (m) => { const k = hypot(m[0], m[1], m[2]), a = m.map((v) => v / k), tr = a[0] + a[5] + a[10]; let q; if (tr > 0) { const s = sqrt(tr + 1) * 2; q = [(a[6] - a[9]) / s, (a[8] - a[2]) / s, (a[1] - a[4]) / s, s / 4]; } else if (a[0] > a[5] && a[0] > a[10]) { const s = sqrt(1 + a[0] - a[5] - a[10]) * 2; q = [s / 4, (a[4] + a[1]) / s, (a[8] + a[2]) / s, (a[6] - a[9]) / s]; } else if (a[5] > a[10]) { const s = sqrt(1 + a[5] - a[0] - a[10]) * 2; q = [(a[4] + a[1]) / s, s / 4, (a[9] + a[6]) / s, (a[8] - a[2]) / s]; } else { const s = sqrt(1 + a[10] - a[0] - a[5]) * 2; q = [(a[8] + a[2]) / s, (a[9] + a[6]) / s, s / 4, (a[1] - a[4]) / s]; } return q; };
+    const blend = (A, B, k) => { if (k <= 0) return A; if (k >= 1) return B; const a = toQ(A); let b = toQ(B); if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0) b = b.map((v) => -v); let q = a.map((v, i) => mix(v, b[i], k)); const l = hypot(...q); q = q.map((v) => v / l); const [x, y, z, w] = q;
+      return [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0, 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0, 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, mix(A[12], B[12], k), mix(A[13], B[13], k), mix(A[14], B[14], k), 1]; };
+    return { cl, mix, ss, s5, step, ch, track, blend };
+  })();
+
+  return { M, V: { sub, add, mul: mulS, dot, cross, norm }, RAD: Math.PI / 180, T, kit: {} };
+})();
+
+// ---------- the renderer ----------
+LQ3.mount = (canvas, scene, theme = {}) => {
+  // where a page would have to draw this without a graphics chip there is no 3D, unless theme.soft asks for it (to record frames)
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !theme.soft });
+  if (!gl) return null;
+  let live = LQ3.painter(gl, canvas, scene, theme);
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); live = null; });
+  canvas.addEventListener("webglcontextrestored", () => { live = LQ3.painter(gl, canvas, scene, theme); });
+  return { gl, dur: scene.dur, poster: scene.poster ?? 0, every: 1, ready: () => !!live && live.ready(), render: (t) => live && live.render(t) };
+};
+
+LQ3.painter = (gl, canvas, scene, theme) => {
+  const { M } = LQ3, kits = scene.kits.map((n) => LQ3.kit[n]);
+  const canFloat = gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), bg = hex(theme.bg || "#004fff"), ink = hex(theme.ink || "#020818");
+
+  // ---------- shaders ----------
+  const HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n";
+  // lines at whole values of v, w px wide at any zoom; they fade out before they would crowd together
+  const LINES = `float iso(float v, float w){ float f = fwidth(v), d = abs(fract(v - .5) - .5)/max(f, 1e-6); return (1. - smoothstep(w*.5 - .5, w*.5 + .5, d))*(1. - smoothstep(.3, .6, f)); }
+float at0(float d, float w){ float f = max(fwidth(d), 1e-6); return 1. - smoothstep(w*.5 - .5, w*.5 + .5, abs(d)/f); }\n`;
+  // everything solid is drawn three times: a clean margin, a bold outline, then the surface with its contour lines.
+  // side(): the part of a direction that lies across the line of sight; grow(): moves a vertex uW pixels that way and uZ pixels' worth towards the eye
+  const GROW = `uniform mat4 uVP; uniform vec2 uR; uniform float uW, uZ, uF; uniform vec3 uEye;
+vec3 side(vec3 w, vec3 d){ vec3 r = normalize(w - uEye); d -= r*dot(d, r); float l = length(d); return l > 1e-5 ? d/l : vec3(0.); }
+vec4 growz(vec3 w, vec3 o, float z){ float c = (uVP*vec4(w, 1.)).w, k = 2.*max(c, .05)/(uF*uR.y); return uVP*vec4(w + o*uW*k + normalize(uEye - w)*z*k, 1.); }
+vec4 grow(vec3 w, vec3 o){ return growz(w, o, uZ); }\n`;
+  const SRC = Object.assign({}, ...kits.map((q) => q.src({ LINES, GROW })));
+  const FULL = `void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p*2. - 1., 0., 1.); }`;
+  // ripples: a jump flood finds the distance to the nearest silhouette, which is then rounded off with distance
+  Object.assign(SRC, {
+    seed: [FULL, `uniform sampler2D uT; uniform float uS; out vec4 o; float A(vec2 p){ float s = 0.; vec2 z = vec2(textureSize(uT, 0)); for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) s += texture(uT, (p + vec2(i, j)*uS/3.)/z).g; return s/9.; }
+void main(){ vec2 c = gl_FragCoord.xy*uS; float a = A(c); if (a < .004) { o = vec4(9e3, 9e3, 0., 1.); return; } vec2 g = vec2(A(c + vec2(uS, 0.)) - A(c - vec2(uS, 0.)), A(c + vec2(0., uS)) - A(c - vec2(0., uS))); float l = length(g); o = vec4(a > .996 || l < 1e-4 ? vec2(0.) : g/l*(.5 - a), 0., 1.); }`],
+    jump: [FULL, `uniform sampler2D uT; uniform int uS; out vec4 o; void main(){ ivec2 c = ivec2(gl_FragCoord.xy), z = textureSize(uT, 0); vec2 b = vec2(9e3); float m = 1e9; for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { ivec2 d = ivec2(i, j)*uS, q = c + d; if (q.x < 0 || q.y < 0 || q.x >= z.x || q.y >= z.y) continue; vec2 s = texelFetch(uT, q, 0).xy; if (s.x > 8e3) continue; s += vec2(d); float l = dot(s, s); if (l < m) { m = l; b = s; } } o = vec4(b, 0., 1.); }`],
+    dist: [FULL, `uniform sampler2D uT; out vec4 o; void main(){ vec2 s = texelFetch(uT, ivec2(gl_FragCoord.xy), 0).xy; o = vec4(s.x > 8e3 ? 2e3 : length(s), 0., 0., 1.); }`],
+    soft: [FULL, `uniform sampler2D uT; uniform float uA; out vec4 o; void main(){ vec2 z = vec2(textureSize(uT, 0)), c = gl_FragCoord.xy/z; float d = texture(uT, c).r, r = min(d*.34, 60.), s = d; for (int i = 1; i < 20; i++) { float a = float(i)*2.39996 + uA, l = sqrt(float(i)/19.)*r; s += texture(uT, c + vec2(cos(a), sin(a))*l/z).r; } o = vec4(s/20., 0., 0., 1.); }`],
+    comp: [FULL, LINES + `uniform sampler2D uT, uD; uniform vec3 uBg, uInk; uniform vec2 uR; uniform float uS, uDpr, uRip, uHill, uPh, uTime; uniform vec4 uHit[4]; uniform mat3 uCam; uniform vec3 uLens; out vec4 o;
+vec3 h3(vec3 p){ p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return -1. + 2.*fract(sin(p)*43758.5453); }
+float ns(vec3 p){ vec3 i = floor(p), f = fract(p), u = f*f*f*(f*(f*6. - 15.) + 10.); vec2 e = vec2(0., 1.);
+  #define Q(a) dot(h3(i + a), f - a)
+  return mix(mix(mix(Q(e.xxx), Q(e.yxx), u.x), mix(Q(e.xyx), Q(e.yyx), u.x), u.y), mix(mix(Q(e.xxy), Q(e.yxy), u.x), mix(Q(e.xyy), Q(e.yyy), u.x), u.y), u.z); }
+float bic(vec2 p){ vec2 z = vec2(textureSize(uD, 0)); p = p - .5; vec2 i = floor(p), f = p - i, w0 = (1. - f)*(1. - f)*(1. - f)/6., w1 = (4. - 6.*f*f + 3.*f*f*f)/6., w3 = f*f*f/6., w2 = 1. - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, a = (i - .5 + w1/g0)/z, b = (i + 1.5 + w3/g1)/z; return g0.y*(g0.x*texture(uD, vec2(a.x, a.y)).r + g1.x*texture(uD, vec2(b.x, a.y)).r) + g1.y*(g0.x*texture(uD, vec2(a.x, b.y)).r + g1.x*texture(uD, b).r); }
+void main(){ vec2 c = gl_FragCoord.xy; vec4 t = texelFetch(uT, ivec2(c), 0); float k = t.r;
+  if (uRip > 0. && t.g < .999) { float d = bic(c/uS)*uS/uDpr; vec2 s = (c - .5*uR)/uR.y*2.; vec3 ray = normalize(uCam*vec3((s.x*uR.y/uR.x - uLens.y)*uR.x/uR.y, s.y - uLens.z, -uLens.x));
+    float far = smoothstep(30., 260., d), n = ns(ray*3.1 + vec3(0., uTime*.05, 0.)) + .45*ns(ray*6.7 + vec3(uTime*.08, 0., 3.));
+    float hit = 0.; for (int i = 0; i < 4; i++) { float hr = length((c - uHit[i].xy)/uDpr) - uHit[i].z; hit += uHit[i].w*exp(-hr*hr/900.); }
+    float v = (sqrt(1. + d*.0125) - 1.)*12.3 + uHill*n*far + hit - uPh; float fade = uRip*smoothstep(7., 12., d)*mix(1., .42, smoothstep(20., 420., d));
+    k = max(k, iso(v, 1.05*uDpr)*fade*(1. - t.g)); }
+  o = vec4(mix(uBg, uInk, clamp(k, 0., 1.)), 1.); }`],
+  });
+  // all programs compile side by side; ready() tells, without blocking, when they can be used
+  const P = {}, par = gl.getExtension("KHR_parallel_shader_compile"); let linked = false;
+  for (const [k, [vs, fs, tf]] of Object.entries(SRC)) {
+    const p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs || "out vec4 o; void main(){ o = vec4(0.); }"]].map(([ty, src]) => { const s = gl.createShader(ty); gl.shaderSource(s, HEAD + src); gl.compileShader(s); gl.attachShader(p, s); return s; });
+    if (tf) gl.transformFeedbackVaryings(p, tf, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); P[k] = { p, sh, u: {} };
+  }
+  const link = () => {
+    if (linked) return; linked = true;
+    for (const [k, q] of Object.entries(P)) {
+      if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) { if (gl.isContextLost()) return; throw new Error(`${k}: ${gl.getProgramInfoLog(q.p)} ${q.sh.map((s) => gl.getShaderInfoLog(s)).join(" ")}`); }
+      const n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(q.p, i); q.u[a.name.replace("[0]", "")] = gl.getUniformLocation(q.p, a.name); }
+    }
+  };
+  const ready = () => { if (linked) return true; if (par && !Object.values(P).every((q) => gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR))) return false; link(); return true; };
+
+  // ---------- geometry ----------
+  const buf = (data, target = gl.ARRAY_BUFFER, use = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, use); return b; };
+  const vao = (setup) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); setup(); gl.bindVertexArray(null); return v; };
+  const attr = (l, n, stride, off, div = 0) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride, off); if (div) gl.vertexAttribDivisor(l, div); };
+  const draw = kits.map((q) => q.make({ gl, P, buf, vao, attr }));
+
+  // ---------- targets ----------
+  let W = 0, H = 0, RT = null;
+  const texture = (w, h, f, filt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, f, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, b, w, h }; };
+  function size(w, h, dpr) {
+    if (w === W && h === H) return; W = w; H = h;
+    if (RT) { for (const k of ["full", "a", "b", "c", "d"]) if (RT[k]) { gl.deleteTexture(RT[k].t); gl.deleteFramebuffer(RT[k].b); } gl.deleteRenderbuffer(RT.col); gl.deleteRenderbuffer(RT.dep); gl.deleteFramebuffer(RT.ms); }
+    const S = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), rb = (f) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, S, f, w, h); return r; };
+    RT = { scale: 3 * dpr, col: rb(gl.RGBA8), dep: rb(gl.DEPTH_COMPONENT24), ms: gl.createFramebuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, RT.ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, RT.col); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, RT.dep);
+    RT.full = texture(w, h, gl.RGBA8, gl.LINEAR);
+    if (canFloat) { const lw = Math.ceil(w / RT.scale), lh = Math.ceil(h / RT.scale); RT.a = texture(lw, lh, gl.RGBA16F, gl.NEAREST); RT.b = texture(lw, lh, gl.RGBA16F, gl.NEAREST); RT.c = texture(lw, lh, gl.RGBA16F, gl.LINEAR); RT.d = texture(lw, lh, gl.RGBA16F, gl.LINEAR); }
+  }
+  const pass = (q, src, dst, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.b : null); gl.viewport(0, 0, dst ? dst.w : W, dst ? dst.h : H); gl.useProgram(q.p); src.forEach((s, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, s[1].t); gl.uniform1i(q.u[s[0]], i); }); set && set(q.u); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+  let q = 1, last = 0, avg = 16;
+  function render(t) {
+    link(); const now = performance.now(), dt = now - last; last = now; if (dt > 4 && dt < 200) { avg += (dt - avg) * .04; if (avg > 42 && q > .5) { q *= .8; avg = 16; } }      // sharpness gives way before smoothness does
+    const cw = canvas.clientWidth || 1600, ch = canvas.clientHeight || 900, dpr = Math.max(.75, Math.min(2, devicePixelRatio || 1, Math.sqrt(4.6e6 / (cw * ch))) * q), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    size(w, h, dpr);
+    const sx = theme.shift ? theme.shift(cw, ch) : 0, st = scene.frame(t, cw / ch, sx), c = st.cam, look = M.look(c.eye, c.at, c.roll || 0), VP = new Float32Array(M.mul(M.persp(c.f, w / h, .2, 600, -sx, 0), look)), k = st.style || {};
+    gl.bindFramebuffer(gl.FRAMEBUFFER, RT.ms); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform2f(u.uR, w, h); gl.uniform1f(u.uF, c.f); gl.uniform3fv(u.uEye, c.eye); };
+    const big = Math.min(1.5, Math.max(.8, Math.min(ch, cw * 1.6) / 800)), lw = (k.outline ?? 3) * big * dpr, halo = lw + (k.halo ?? 6) * dpr;      // silhouettes grow with the frame, contour lines stay fine
+    const env = { w, h, dpr, c, VP, k, big, lw, halo, common }; for (const d of draw) d(st, env);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, RT.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, RT.full.b); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(null);
+    // ripples
+    const rip = canFloat ? (k.ripples ?? 1) : 0;
+    if (rip > 0) {
+      pass(P.seed, [["uT", RT.full]], RT.a, (u) => gl.uniform1f(u.uS, RT.scale)); let a = RT.a, b = RT.b, s = 1; while (s * 2 < Math.max(a.w, a.h)) s *= 2;
+      for (; ; s >>= 1) { pass(P.jump, [["uT", a]], b, (u) => gl.uniform1i(u.uS, s)); [a, b] = [b, a]; if (s === 1) break; }
+      pass(P.jump, [["uT", a]], b, (u) => gl.uniform1i(u.uS, 1)); [a, b] = [b, a];
+      pass(P.dist, [["uT", a]], RT.c); pass(P.soft, [["uT", RT.c]], RT.d, (u) => gl.uniform1f(u.uA, 0)); pass(P.soft, [["uT", RT.d]], RT.c, (u) => gl.uniform1f(u.uA, 1.3));
+    }
+    const hits = new Float32Array(16); (k.hits || (k.hit ? [k.hit] : [])).slice(-4).forEach((q, i) => hits.set([w / 2 + q[0] * h / 2, h / 2 + q[1] * h / 2, q[2] * ch / 2, q[3]], i * 4));      // shock rings: [x, y, radius, strength]
+    pass(P.comp, [["uT", RT.full], ["uD", rip > 0 ? RT.c : RT.full]], null, (u) => { gl.uniform3fv(u.uBg, bg); gl.uniform3fv(u.uInk, ink); gl.uniform2f(u.uR, w, h); gl.uniform1f(u.uS, RT.scale); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uRip, rip); gl.uniform1f(u.uHill, k.hills ?? 1.6); gl.uniform1f(u.uPh, k.flow ?? 0); gl.uniform1f(u.uTime, k.time ?? 0); gl.uniform4fv(u.uHit, hits); gl.uniform3f(u.uLens, c.f, sx, 0); const L = look; gl.uniformMatrix3fv(u.uCam, false, [L[0], L[4], L[8], L[1], L[5], L[9], L[2], L[6], L[10]]); });
+  }
+  gl.disable(gl.DITHER); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT);      // plain colour until the first frame
+  return { render, ready };
+};
+
+// the 3D stories, by the same keys as the flat ones
+const STORIES3 = {};
+
+/* The hand and the banknotes, for scenes that name the "hand" kit.
+     state.hand { M, pose, hairs }   state.notes [{ M, wave, bend, look }] */
+(() => {
+  const { M, V, RAD } = LQ3, { sub, mul: mulS, dot, cross, norm } = V;
   // ---------- the hand: a right hand in cm, wrist at the origin, x → thumb side, y → fingertips, z → palm side ----------
-  const RAD = Math.PI / 180;
   const FING = [
     { r: [2.72, 8.6, .05], l: [4.15, 2.6, 1.7], a: 4, s: 1 },        // index
     { r: [.74, 9.05, -.22], l: [4.6, 2.95, 1.8], a: 0, s: 1.04 },    // middle
@@ -773,36 +912,10 @@ const LQ3 = (() => {
     return { data, stride: ST * 4, index: new Uint32Array(J), count: NV };
   }
   let mesh = null; const hand = () => (mesh = mesh || buildHand());
-  return { M, V: { sub, add, mul: mulS, dot, cross, norm }, RAD, FING, TH, bones, posed, PN, NP, REST, hand };
-})();
+  Object.assign(LQ3, { FING, TH, bones, posed, hand });
 
-// ---------- the renderer ----------
-LQ3.mount = (canvas, scene, theme = {}) => {
-  // where a page would have to draw this without a graphics chip there is no 3D, unless theme.soft asks for it (to record frames)
-  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !theme.soft });
-  if (!gl) return null;
-  let live = LQ3.painter(gl, canvas, scene, theme);
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); live = null; });
-  canvas.addEventListener("webglcontextrestored", () => { live = LQ3.painter(gl, canvas, scene, theme); });
-  return { gl, dur: scene.dur, poster: scene.poster ?? 0, every: 1, ready: () => !!live && live.ready(), render: (t) => live && live.render(t) };
-};
-
-LQ3.painter = (gl, canvas, scene, theme) => {
-  const { M, V, NP, PN, FING, TH } = LQ3;
-  const canFloat = gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
-  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), bg = hex(theme.bg || "#004fff"), ink = hex(theme.ink || "#020818");
-
-  // ---------- shaders ----------
-  const HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n";
-  // lines at whole values of v, w px wide at any zoom; they fade out before they would crowd together
-  const LINES = `float iso(float v, float w){ float f = fwidth(v), d = abs(fract(v - .5) - .5)/max(f, 1e-6); return (1. - smoothstep(w*.5 - .5, w*.5 + .5, d))*(1. - smoothstep(.3, .6, f)); }
-float at0(float d, float w){ float f = max(fwidth(d), 1e-6); return 1. - smoothstep(w*.5 - .5, w*.5 + .5, abs(d)/f); }\n`;
-  // everything solid is drawn three times: a clean margin, a bold outline, then the surface with its contour lines.
-  // side(): the part of a direction that lies across the line of sight; grow(): moves a vertex uW pixels that way and uZ pixels' worth towards the eye
-  const GROW = `uniform mat4 uVP; uniform vec2 uR; uniform float uW, uZ, uF; uniform vec3 uEye;
-vec3 side(vec3 w, vec3 d){ vec3 r = normalize(w - uEye); d -= r*dot(d, r); float l = length(d); return l > 1e-5 ? d/l : vec3(0.); }
-vec4 grow(vec3 w, vec3 o){ float c = (uVP*vec4(w, 1.)).w, k = 2.*max(c, .05)/(uF*uR.y); return uVP*vec4(w + o*uW*k + normalize(uEye - w)*uZ*k, 1.); }\n`;
-  const SRC = {
+LQ3.kit.hand = {
+  src: ({ LINES, GROW }) => ({
     // poses the hand: rough skinning first, then every vertex is pulled onto the exact flesh of the posed hand
     pose: [`layout(location=0) in vec3 aP; layout(location=1) in vec4 aB; layout(location=2) in vec3 aC;
 uniform mat4 uB[17]; uniform vec4 uA[${NP}], uE[${NP}]; uniform float uK[${NP}], uWeb; out vec3 tP; out vec3 tN; out vec3 tM;
@@ -842,48 +955,8 @@ void main(){ if (uMode > .5) { if (gl_FrontFacing == (vS > 0.)) discard; o = uC;
   float r = length(q), th = atan(q.y, q.x); k = max(k, at0(r - 2.05 - .07*cos(18.*th), lw)); if (r < 1.8) k = max(k, iso(r/.42 - .04, lw)*step(.3, r));
   float gap = smoothstep(2.35, 2.7, r)*smoothstep(6.55, 6.1, a.x); if (gap > 0. && a.y < 1.62) k = max(k, iso((q.y + .16*sin(q.x*1.9 + vY.x))/.54 + .5, lw*.8)*gap*smoothstep(1.6, 1.5, a.y));
   o = vec4(k*vY.y, 1., 0., 1.); }`],
-  };
-  const FULL = `void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p*2. - 1., 0., 1.); }`;
-  // ripples: a jump flood finds the distance to the nearest silhouette, which is then rounded off with distance
-  Object.assign(SRC, {
-    seed: [FULL, `uniform sampler2D uT; uniform float uS; out vec4 o; float A(vec2 p){ float s = 0.; vec2 z = vec2(textureSize(uT, 0)); for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) s += texture(uT, (p + vec2(i, j)*uS/3.)/z).g; return s/9.; }
-void main(){ vec2 c = gl_FragCoord.xy*uS; float a = A(c); if (a < .004) { o = vec4(9e3, 9e3, 0., 1.); return; } vec2 g = vec2(A(c + vec2(uS, 0.)) - A(c - vec2(uS, 0.)), A(c + vec2(0., uS)) - A(c - vec2(0., uS))); float l = length(g); o = vec4(a > .996 || l < 1e-4 ? vec2(0.) : g/l*(.5 - a), 0., 1.); }`],
-    jump: [FULL, `uniform sampler2D uT; uniform int uS; out vec4 o; void main(){ ivec2 c = ivec2(gl_FragCoord.xy), z = textureSize(uT, 0); vec2 b = vec2(9e3); float m = 1e9; for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { ivec2 d = ivec2(i, j)*uS, q = c + d; if (q.x < 0 || q.y < 0 || q.x >= z.x || q.y >= z.y) continue; vec2 s = texelFetch(uT, q, 0).xy; if (s.x > 8e3) continue; s += vec2(d); float l = dot(s, s); if (l < m) { m = l; b = s; } } o = vec4(b, 0., 1.); }`],
-    dist: [FULL, `uniform sampler2D uT; out vec4 o; void main(){ vec2 s = texelFetch(uT, ivec2(gl_FragCoord.xy), 0).xy; o = vec4(s.x > 8e3 ? 2e3 : length(s), 0., 0., 1.); }`],
-    soft: [FULL, `uniform sampler2D uT; uniform float uA; out vec4 o; void main(){ vec2 z = vec2(textureSize(uT, 0)), c = gl_FragCoord.xy/z; float d = texture(uT, c).r, r = min(d*.34, 60.), s = d; for (int i = 1; i < 20; i++) { float a = float(i)*2.39996 + uA, l = sqrt(float(i)/19.)*r; s += texture(uT, c + vec2(cos(a), sin(a))*l/z).r; } o = vec4(s/20., 0., 0., 1.); }`],
-    comp: [FULL, LINES + `uniform sampler2D uT, uD; uniform vec3 uBg, uInk; uniform vec2 uR; uniform float uS, uDpr, uRip, uHill, uPh, uTime; uniform vec4 uHit; uniform mat3 uCam; uniform vec3 uLens; out vec4 o;
-vec3 h3(vec3 p){ p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return -1. + 2.*fract(sin(p)*43758.5453); }
-float ns(vec3 p){ vec3 i = floor(p), f = fract(p), u = f*f*f*(f*(f*6. - 15.) + 10.); vec2 e = vec2(0., 1.);
-  #define Q(a) dot(h3(i + a), f - a)
-  return mix(mix(mix(Q(e.xxx), Q(e.yxx), u.x), mix(Q(e.xyx), Q(e.yyx), u.x), u.y), mix(mix(Q(e.xxy), Q(e.yxy), u.x), mix(Q(e.xyy), Q(e.yyy), u.x), u.y), u.z); }
-float bic(vec2 p){ vec2 z = vec2(textureSize(uD, 0)); p = p - .5; vec2 i = floor(p), f = p - i, w0 = (1. - f)*(1. - f)*(1. - f)/6., w1 = (4. - 6.*f*f + 3.*f*f*f)/6., w3 = f*f*f/6., w2 = 1. - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, a = (i - .5 + w1/g0)/z, b = (i + 1.5 + w3/g1)/z; return g0.y*(g0.x*texture(uD, vec2(a.x, a.y)).r + g1.x*texture(uD, vec2(b.x, a.y)).r) + g1.y*(g0.x*texture(uD, vec2(a.x, b.y)).r + g1.x*texture(uD, b).r); }
-void main(){ vec2 c = gl_FragCoord.xy; vec4 t = texelFetch(uT, ivec2(c), 0); float k = t.r;
-  if (uRip > 0. && t.g < .999) { float d = bic(c/uS)*uS/uDpr; vec2 s = (c - .5*uR)/uR.y*2.; vec3 ray = normalize(uCam*vec3((s.x*uR.y/uR.x - uLens.y)*uR.x/uR.y, s.y - uLens.z, -uLens.x));
-    float far = smoothstep(30., 260., d), n = ns(ray*3.1 + vec3(0., uTime*.05, 0.)) + .45*ns(ray*6.7 + vec3(uTime*.08, 0., 3.));
-    vec2 hp = (c - uHit.xy)/uDpr; float hr = length(hp) - uHit.z, hit = uHit.w*exp(-hr*hr/900.);
-    float v = (sqrt(1. + d*.0125) - 1.)*12.3 + uHill*n*far + hit - uPh; float fade = uRip*smoothstep(7., 12., d)*mix(1., .42, smoothstep(20., 420., d));
-    k = max(k, iso(v, 1.05*uDpr)*fade*(1. - t.g)); }
-  o = vec4(mix(uBg, uInk, clamp(k, 0., 1.)), 1.); }`],
-  });
-  // all programs compile side by side; ready() tells, without blocking, when they can be used
-  const P = {}, par = gl.getExtension("KHR_parallel_shader_compile"); let linked = false;
-  for (const [k, [vs, fs, tf]] of Object.entries(SRC)) {
-    const p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs || "out vec4 o; void main(){ o = vec4(0.); }"]].map(([ty, src]) => { const s = gl.createShader(ty); gl.shaderSource(s, HEAD + src); gl.compileShader(s); gl.attachShader(p, s); return s; });
-    if (tf) gl.transformFeedbackVaryings(p, tf, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); P[k] = { p, sh, u: {} };
-  }
-  const link = () => {
-    if (linked) return; linked = true;
-    for (const [k, q] of Object.entries(P)) {
-      if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) { if (gl.isContextLost()) return; throw new Error(`${k}: ${gl.getProgramInfoLog(q.p)} ${q.sh.map((s) => gl.getShaderInfoLog(s)).join(" ")}`); }
-      const n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(q.p, i); q.u[a.name.replace("[0]", "")] = gl.getUniformLocation(q.p, a.name); }
-    }
-  };
-  const ready = () => { if (linked) return true; if (par && !Object.values(P).every((q) => gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR))) return false; link(); return true; };
-
-  // ---------- geometry ----------
-  const buf = (data, target = gl.ARRAY_BUFFER, use = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, use); return b; };
-  const vao = (setup) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); setup(); gl.bindVertexArray(null); return v; };
-  const attr = (l, n, stride, off, div = 0) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride, off); if (div) gl.vertexAttribDivisor(l, div); };
+  }),
+  make({ gl, P, buf, vao, attr }) {
   const hm = LQ3.hand(), hv = buf(hm.data), hp = buf(hm.count * 36, gl.ARRAY_BUFFER, gl.DYNAMIC_COPY), tfo = gl.createTransformFeedback();
   const vaPose = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, hv); attr(0, 3, hm.stride, 0); attr(1, 4, hm.stride, 12); attr(2, 3, hm.stride, 28); });
   const vaHand = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, hp); attr(0, 3, 36, 0); attr(1, 3, 36, 12); attr(3, 3, 36, 24); gl.bindBuffer(gl.ARRAY_BUFFER, hv); attr(2, 2, hm.stride, 40); buf(hm.index, gl.ELEMENT_ARRAY_BUFFER); });
@@ -903,31 +976,8 @@ void main(){ vec2 c = gl_FragCoord.xy; vec4 t = texelFetch(uT, ivec2(c), 0); flo
   }
   const inst = gl.createBuffer(), vaNote = vao(() => { buf(new Float32Array(nq)); attr(0, 4, 20, 0); attr(1, 1, 20, 16); gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (let k = 0; k < 6; k++) attr(2 + k, 4, 96, k * 16, 1); buf(new Uint16Array(qi), gl.ELEMENT_ARRAY_BUFFER); });
   const hb = gl.createBuffer(), vaHair = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, hb); attr(0, 3, 28, 0); attr(1, 4, 28, 12); });
-
-  // ---------- targets ----------
-  let W = 0, H = 0, RT = null;
-  const texture = (w, h, f, filt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, f, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, b, w, h }; };
-  function size(w, h, dpr) {
-    if (w === W && h === H) return; W = w; H = h;
-    if (RT) { for (const k of ["full", "a", "b", "c", "d"]) if (RT[k]) { gl.deleteTexture(RT[k].t); gl.deleteFramebuffer(RT[k].b); } gl.deleteRenderbuffer(RT.col); gl.deleteRenderbuffer(RT.dep); gl.deleteFramebuffer(RT.ms); }
-    const S = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), rb = (f) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, S, f, w, h); return r; };
-    RT = { scale: 3 * dpr, col: rb(gl.RGBA8), dep: rb(gl.DEPTH_COMPONENT24), ms: gl.createFramebuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, RT.ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, RT.col); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, RT.dep);
-    RT.full = texture(w, h, gl.RGBA8, gl.LINEAR);
-    if (canFloat) { const lw = Math.ceil(w / RT.scale), lh = Math.ceil(h / RT.scale); RT.a = texture(lw, lh, gl.RGBA16F, gl.NEAREST); RT.b = texture(lw, lh, gl.RGBA16F, gl.NEAREST); RT.c = texture(lw, lh, gl.RGBA16F, gl.LINEAR); RT.d = texture(lw, lh, gl.RGBA16F, gl.LINEAR); }
-  }
-  const IB = LQ3.bones(LQ3.REST).map(M.inv);
-  const pass = (q, src, dst, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.b : null); gl.viewport(0, 0, dst ? dst.w : W, dst ? dst.h : H); gl.useProgram(q.p); src.forEach((s, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, s[1].t); gl.uniform1i(q.u[s[0]], i); }); set && set(q.u); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-
-  let q = 1, last = 0, avg = 16;
-  function render(t) {
-    link(); const now = performance.now(), dt = now - last; last = now; if (dt > 4 && dt < 200) { avg += (dt - avg) * .04; if (avg > 42 && q > .5) { q *= .8; avg = 16; } }      // sharpness gives way before smoothness does
-    const cw = canvas.clientWidth || 1600, ch = canvas.clientHeight || 900, dpr = Math.max(.75, Math.min(2, devicePixelRatio || 1, Math.sqrt(4.6e6 / (cw * ch))) * q), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    size(w, h, dpr);
-    const sx = theme.shift ? theme.shift(cw, ch) : 0, st = scene.frame(t, cw / ch, sx), c = st.cam, look = M.look(c.eye, c.at, c.roll || 0), VP = new Float32Array(M.mul(M.persp(c.f, w / h, .2, 600, -sx, 0), look)), k = st.style || {};
-    gl.bindFramebuffer(gl.FRAMEBUFFER, RT.ms); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const common = (u) => { gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform2f(u.uR, w, h); gl.uniform1f(u.uF, c.f); gl.uniform3fv(u.uEye, c.eye); };
-    const big = Math.min(1.5, Math.max(.8, Math.min(ch, cw * 1.6) / 800)), lw = (k.outline ?? 3) * big * dpr, halo = lw + (k.halo ?? 6) * dpr;      // silhouettes grow with the frame, contour lines stay fine
+    const IB = bones(REST).map(M.inv);
+    return (st, { w, h, dpr, c, VP, k, big, lw, halo, common }) => {
     if (st.hand) {
       // pose the hand once
       const B = LQ3.bones(st.hand.pose), BM = new Float32Array(B.map((b, i) => M.mul(b, IB[i])).flat()), A = new Float32Array(NP * 4), E = new Float32Array(NP * 4), K = new Float32Array(NP), U = P.pose.u;
@@ -952,42 +1002,18 @@ void main(){ vec2 c = gl_FragCoord.xy; vec4 t = texelFetch(uT, ivec2(c), 0); flo
       gl.uniform1f(u.uLw, (k.noteLine ?? 1.3) * dpr); gl.uniform1f(u.uMode, 1); gl.uniform1f(u.uZ, -1.2 * dpr); gl.uniform1f(u.uW, halo); gl.uniform4f(u.uC, 0, 1, 0, 1); draw(qi.length); gl.uniform1f(u.uZ, -.5 * dpr); gl.uniform1f(u.uW, (k.noteOutline ?? 2.4) * big * dpr); gl.uniform4f(u.uC, 1, 1, 0, 1); draw(qi.length);
       gl.uniform1f(u.uMode, 0); gl.uniform1f(u.uW, 0); draw(qi.length / 2);
     }
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, RT.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, RT.full.b); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(null);
-    // ripples
-    const rip = canFloat ? (k.ripples ?? 1) : 0;
-    if (rip > 0) {
-      pass(P.seed, [["uT", RT.full]], RT.a, (u) => gl.uniform1f(u.uS, RT.scale)); let a = RT.a, b = RT.b, s = 1; while (s * 2 < Math.max(a.w, a.h)) s *= 2;
-      for (; ; s >>= 1) { pass(P.jump, [["uT", a]], b, (u) => gl.uniform1i(u.uS, s)); [a, b] = [b, a]; if (s === 1) break; }
-      pass(P.jump, [["uT", a]], b, (u) => gl.uniform1i(u.uS, 1)); [a, b] = [b, a];
-      pass(P.dist, [["uT", a]], RT.c); pass(P.soft, [["uT", RT.c]], RT.d, (u) => gl.uniform1f(u.uA, 0)); pass(P.soft, [["uT", RT.d]], RT.c, (u) => gl.uniform1f(u.uA, 1.3));
-    }
-    const hit = k.hit || [0, 0, 0, 0];
-    pass(P.comp, [["uT", RT.full], ["uD", rip > 0 ? RT.c : RT.full]], null, (u) => { gl.uniform3fv(u.uBg, bg); gl.uniform3fv(u.uInk, ink); gl.uniform2f(u.uR, w, h); gl.uniform1f(u.uS, RT.scale); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uRip, rip); gl.uniform1f(u.uHill, k.hills ?? 1.6); gl.uniform1f(u.uPh, k.flow ?? 0); gl.uniform1f(u.uTime, k.time ?? 0); gl.uniform4f(u.uHit, w / 2 + hit[0] * h / 2, h / 2 + hit[1] * h / 2, hit[2] * ch / 2, hit[3]); gl.uniform3f(u.uLens, c.f, sx, 0); const L = look; gl.uniformMatrix3fv(u.uCam, false, [L[0], L[4], L[8], L[1], L[5], L[9], L[2], L[6], L[10]]); });
-  }
-  gl.disable(gl.DITHER); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT);      // plain colour until the first frame
-  return { render, ready };
+    };
+  },
 };
+})();
 
 /* Salary advance: "The catch". You don't wait for the money to land, you take it out of the air.
    Notes whip past the lens. A hand springs up through the whirl, grabs left and misses, grabs right and misses, crouches
    and leaps; time slows down while the camera swings round the open hand and a note drops into it. Snap. A tug, a flick,
    and one note is a fan of five under a rain of money. The camera dives into a rosette, and it all starts again. */
-const STORIES3 = {};
 STORIES3.advance = (() => {
-  const { M, V, RAD, FING, TH } = LQ3, { sin, cos, exp, PI, max, min, sqrt, abs, log, hypot } = Math;
-  const cl = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, s5 = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
-  // a damped spring's answer to a step: every pose change overshoots and settles like a real one
-  const step = (t, w, z) => { if (t <= 0) return 0; if (z >= 1) return 1 - exp(-w * t) * (1 + w * t); const d = w * sqrt(1 - z * z); return 1 - exp(-z * w * t) * (cos(d * t) + z * w / d * sin(d * t)); };
-  // a channel: [[time, value, speed, damping], …]
-  const ch = (t, k, w0 = 10, z0 = .62) => { let v = k[0][1]; for (let i = 1; i < k.length; i++) v += (k[i][1] - k[i - 1][1]) * step(t - k[i][0], k[i][2] || w0, k[i][3] || z0); return v; };
-  // smooth camera keys: monotone cubic through [time, …values]
-  const track = (keys) => { const n = keys.length, m = keys[0].length, T = keys.map((k) => k[0]), tan = keys.map(() => new Array(m).fill(0));
-    for (let c = 1; c < m; c++) { const d = []; for (let i = 0; i < n - 1; i++) d.push((keys[i + 1][c] - keys[i][c]) / (T[i + 1] - T[i])); for (let i = 1; i < n - 1; i++) tan[i][c] = d[i - 1] * d[i] <= 0 ? 0 : 3 * (T[i + 1] - T[i - 1]) / ((2 * T[i + 1] - T[i] - T[i - 1]) / d[i - 1] + (T[i + 1] + T[i] - 2 * T[i - 1]) / d[i]); tan[0][c] = 0; tan[n - 1][c] = 0; }
-    return (t) => { if (t <= T[0]) return keys[0].slice(1); if (t >= T[n - 1]) return keys[n - 1].slice(1); let i = 0; while (t > T[i + 1]) i++; const h = T[i + 1] - T[i], u = (t - T[i]) / h, a = u * u * (3 - 2 * u), b = u * (1 - u) * (1 - u), q = u * u * (1 - u); return keys[i].map((v, c) => c ? v + (keys[i + 1][c] - v) * a + h * (b * tan[i][c] - q * tan[i + 1][c]) : 0).slice(1); }; };
-  // rotations as quaternions, to hand a note over from the wind to the fingers
-  const toQ = (m) => { const k = hypot(m[0], m[1], m[2]), a = m.map((v) => v / k), tr = a[0] + a[5] + a[10]; let q; if (tr > 0) { const s = sqrt(tr + 1) * 2; q = [(a[6] - a[9]) / s, (a[8] - a[2]) / s, (a[1] - a[4]) / s, s / 4]; } else if (a[0] > a[5] && a[0] > a[10]) { const s = sqrt(1 + a[0] - a[5] - a[10]) * 2; q = [s / 4, (a[4] + a[1]) / s, (a[8] + a[2]) / s, (a[6] - a[9]) / s]; } else if (a[5] > a[10]) { const s = sqrt(1 + a[5] - a[0] - a[10]) * 2; q = [(a[4] + a[1]) / s, s / 4, (a[9] + a[6]) / s, (a[8] - a[2]) / s]; } else { const s = sqrt(1 + a[10] - a[0] - a[5]) * 2; q = [(a[8] + a[2]) / s, (a[9] + a[6]) / s, s / 4, (a[1] - a[4]) / s]; } return q; };
-  const blend = (A, B, k) => { if (k <= 0) return A; if (k >= 1) return B; const a = toQ(A); let b = toQ(B); if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0) b = b.map((v) => -v); let q = a.map((v, i) => mix(v, b[i], k)); const l = hypot(...q); q = q.map((v) => v / l); const [x, y, z, w] = q;
-    return [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0, 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0, 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, mix(A[12], B[12], k), mix(A[13], B[13], k), mix(A[14], B[14], k), 1]; };
+  const { M, V, RAD } = LQ3, { sin, cos, exp, PI, max, min, abs, log, hypot } = Math;
+  const { cl, mix, ss, s5, step, ch, track, blend } = LQ3.T;
 
   // ---------- time: the whole world slows to a crawl while the fingers close ----------
   const DUR = 10.4, B0 = 4.34, B1 = 6.3, SLOW = .075, N = 2080, TAU = new Float32Array(N + 1);
@@ -1088,7 +1114,283 @@ STORIES3.advance = (() => {
     return { cam: { eye, at, f, roll: roll * RAD }, hand: s > .9 ? { M: H, pose: p, hairs: hairs(B, H, s) } : null, notes: [...notes(s, H), ...rain(s, HH * asp, HH, shift), ...openers(t, eye, at, roll * RAD, f, asp)],
       style: { flow: 1.5 * s + .22 * t, time: s * .9 + t * .1, ripples: ss(.02, .5, t) * (1 - ss(.72, .94, z)), hills: 1.7, phase: -.45 * s, hit: h > 0 && h < 2.2 ? [hx, hy, 3.6 * (1 - exp(-2 * h)), 4.6 * exp(-1.6 * h)] : [0, 0, 0, 0] } };
   }
-  return { dur: DUR, poster: S0 + 1.9, frame, marks: { SNAP: S0, OPEN: wall(OPEN), ZIP } };
+  return { kits: ["hand"], dur: DUR, poster: S0 + 1.9, frame, marks: { SNAP: S0, OPEN: wall(OPEN), ZIP } };
+})();
+
+/* The moon, the coin and the sea, for scenes that name the "moon" kit.
+   The moon is a ball of slices. One piece of geometry is a slice, a coin or a drop, and anything in between.
+     state.pieces [{ M, coin, drop, seed, lon, front, back, ink, home }]   state.ghost { c, r, ink, solid }
+     state.sea { y, t, swell, ink, reveal, taps, moon }        state.rings [{ p, r, h, w }]   state.drops [{ p, v, r }] */
+LQ3.kit.moon = (() => {
+  // a shared look for the ball: big plains and rims first, small ones on top. [longitude, latitude, radius] in degrees
+  const CRATERS = [[-38, 30, 20], [75, -9, 14.5], [128, 24, 19], [-104, -20, 18], [-158, 28, 15], [178, -32, 17], [16, -36, 14], [95, 42, 11], [-72, 50, 9], [-56, -46, 13], [24, 40, 10.5], [108, -48, 12], [-122, 34, 10], [150, 60, 10], [-14, -66, 11], [-140, -52, 11],
+    [20, 6, 7.5], [48, 22, 5], [-61, -6, 9], [44, -30, 6], [-24, -16, 5.5], [104, 4, 6], [146, -6, 7.5], [-90, 16, 6], [-128, 2, 5], [0, 64, 6], [56, 54, 7], [62, -56, 7], [134, -26, 4.5], [-172, -4, 6], [-26, 62, 4.5], [-36, -30, 3.5], [8, 22, 3.5], [36, -8, 3.5], [-66, 24, 4], [88, 18, 4], [116, -10, 3.5], [160, 14, 4], [-148, 4, 3.5], [-76, -44, 4], [-6, -44, 3.5]];
+  // The moon's lines run level and part around every crater like a stream around a stone; each rim lies halfway between two
+  // lines, so none ever touches it. LV: the level at each rim. NEAR: the craters whose lines reach each slice, packed in threes
+  const { sin, cos, min, max, hypot, floor } = Math, CR = CRATERS.map(([lo, la, r]) => { const a = lo * LQ3.RAD, b = la * LQ3.RAD; return [sin(a) * cos(b), sin(b), cos(a) * cos(b), 2 * sin(r * LQ3.RAD / 2)]; }), LV = [], deep = (r) => (r < .15 ? 1.47 : r < .26 ? 2.45 : 3.45);
+  const level = (q, n) => { let v = 16 * q[1]; for (let i = 0; i < n; i++) { const [x, y, z, r] = CR[i], d = hypot(q[0] - x, q[1] - y, q[2] - z) / r; if (d < 2.6) { const f = min(1, max(0, d - 1.6)); v = LV[i][0] + (d < 1 ? (1 - d) * deep(r) : (v - LV[i][0]) * (1 - (1 - f * f * (3 - 2 * f)) / (d * d * d))); } } return v; };
+  CR.forEach((c, i) => { LV[i] = [floor(level(c, i)) + .5, deep(c[3])]; });
+  const reach = (slot) => { const L = []; CR.forEach(([x, y, z, r], i) => { let m = 9; for (let la = -90; la <= 90; la += 3) for (let lo = slot * 30; lo <= slot * 30 + 30; lo += 3) { const a = lo * LQ3.RAD, b = la * LQ3.RAD; m = min(m, hypot(sin(a) * cos(b) - x, sin(b) - y, cos(a) * cos(b) - z)); } if (m < 2.6 * r + .05) L.push(i); }); return L; };
+  const NEAR = [...Array(12)].map((_, s) => { const L = reach(s); while (L.length < 15) L.push(63); return [0, 5, 10].map((o) => L.slice(o, o + 5).reduce((v, i, k) => v + i * 64 ** k, 0)); });
+
+  const src = ({ LINES, GROW }) => {
+    const NOISE = `vec3 h3(vec3 p){ p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return -1. + 2.*fract(sin(p)*43758.5453); }
+float ns(vec3 p){ vec3 i = floor(p), f = fract(p), u = f*f*f*(f*(f*6. - 15.) + 10.); vec2 e = vec2(0., 1.);
+  #define Q(a) dot(h3(i + a), f - a)
+  return mix(mix(mix(Q(e.xxx), Q(e.yxx), u.x), mix(Q(e.xyx), Q(e.yyx), u.x), u.y), mix(mix(Q(e.xxy), Q(e.yxy), u.x), mix(Q(e.xyy), Q(e.yyy), u.x), u.y), u.z); }\n`;
+    // lines at whole values of v; far away every second one goes, then every second one of those, so they never crowd (gap: pixels between two)
+    const LOD = `float ln(float v, float f, float w){ return (1. - smoothstep(w*.5 - .5, w*.5 + .5, abs(fract(v - .5) - .5)/max(f, 1e-6)))*(1. - smoothstep(.3, .6, f)); }
+float lines(float v, float w, float gap){ float f = fwidth(v), L = max(0., log2(max(f*gap, 1e-5))), l = floor(L), s = exp2(-l); return max(ln(v*s*.5, f*s*.5, w), ln(v*s, f*s, w)*(1. - (L - l))); }\n`;
+    // is this point hidden by the moon, full or empty? (v: from the point to the eye)
+    const HID = `uniform vec4 uBall; uniform vec3 uEye; bool hid(vec3 v){ float L = length(v); vec3 d = -v/L, c = uBall.xyz - uEye; float b = dot(c, d), h = uBall.w*uBall.w - dot(c, c) + b*b; return uBall.w > 0. && h > 0. && b > 0. && b - sqrt(h) < L; }\n`;
+    // the water's height and slope: four long waves, and rings spreading from up to twelve places where something hit it
+    const SEA = `uniform float uT, uSw, uY; uniform vec4 uTap[12];
+vec3 wave(vec2 p, vec2 d, float k, float w, float a){ float f = dot(p, d)*k + uT*w; return a*vec3(sin(f), k*d*cos(f)); }
+vec3 water(vec2 p){ vec3 o = (wave(p, vec2(.8, .6), .17, .9, .5) + wave(p, vec2(-.5, .866), .26, 1.2, .3) + wave(p, vec2(.17, -.985), .41, 1.7, .17) + wave(p, vec2(-.95, -.31), .63, 2.2, .1))*uSw;
+  for (int i = 0; i < 12; i++) { vec4 q = uTap[i]; if (q.w <= 0.) continue; vec2 e = p - q.xy; float d = length(e) + 1e-3, F = 2. + 17.*q.z/(1. + .35*q.z), x = F - d; if (x < 0. || x > 26.) continue; float l = 3. + 3.*q.z, g = .2*q.w*exp(-1.3*q.z)*exp(-x/l)*smoothstep(0., 1.6, x), k = 2.1; o += g*vec3(sin(k*x), -k*cos(k*x)*e/d); } return o; }
+// how far the water has travelled from the nearest source: the point below the moon, or wherever something hit
+float field(vec2 p, vec2 mid){ float f = distance(p, mid); for (int i = 0; i < 12; i++) { vec4 q = uTap[i]; if (q.w <= 0.) continue; float g = distance(q.xy, mid) - q.w*17.*(1. - exp(-3.2*q.z))*exp(-.42*q.z) + distance(p, q.xy)*1.16, h = max(5. - abs(f - g), 0.)/5.; f = min(f, g) - h*h*1.25; } return f; }\n`;
+    // a piece: a slice, a coin, a drop, and anything in between
+    const PIECE = GROW + `layout(location=0) in vec3 aL; layout(location=1) in vec4 aR; layout(location=2) in vec4 i0; layout(location=3) in vec4 i1; layout(location=4) in vec4 i2; layout(location=5) in vec4 iX; layout(location=6) in vec4 iY;
+const float AL = ${(Math.PI / 12).toFixed(6)}, EP = .013; const uvec3 LS[12] = uvec3[](${NEAR.map((v) => `uvec3(${v.map((q) => q + "u").join(",")})`).join(", ")});
+out vec3 vN, vV, vB, vC, vZ; out float vD; flat out vec4 fX, fY; flat out uvec3 fL; flat out float fM;
+void main(){ float k = aR.x, a = aR.y, m = aR.z, h = aR.w*3.14159265, c = cos(aL.x), s = sin(aL.x), sg = a < 0. ? -1. : 1.;
+  // a slice of the ball: axis along y, crust towards z, the rim rounded off
+  float cx = sqrt(max(0., 1. - aL.y*aL.y)), e0 = EP*smoothstep(0., .15, cx), R = 1. - e0, r0 = e0/sin(AL), y = R*aL.y, an = a*(AL - .0004), rh = aL.z > 0. ? 0. : -r0*cos(an) + sqrt(max(0., R*R - y*y - r0*r0*sin(an)*sin(an)));
+  vec2 b = mix(vec2(.44, 0.), vec2(rh, y), k); float ep = EP*smoothstep(0., .15, b.x + r0*k); r0 = ep/sin(AL);
+  vec3 p = vec3(b.x*sin(an), b.y, r0 + b.x*cos(an)), n = normalize(mix(vec3(sg*cos(AL), 0., -sin(AL)), normalize(mix(p, vec3(0., 0., -1.), aL.z)), m)); p += n*ep; vB = p;
+  // a coin lying in the same plane, and a drop
+  vec3 nc = normalize(mix(vec3(sg, 0., 0.), vec3(0., s, c), m)), q = vec3(a*.085, k*.93*s, k*.93*c) + nc*.07; vC = vec3(q.x, q.y, q.z); vec3 d = vec3(cos(h), sin(h)*s, sin(h)*c), dz = mix(vec3(1.), vec3(.25, .97, .5), iX.w); vD = d.y;
+  p = mix(mix(p, q, iX.x), d*dz + vec3(0., 0., .52*iX.w), iX.y); n = normalize(mix(mix(n, nc, iX.x), normalize(d/dz), iX.y));
+  mat4x3 T = transpose(mat3x4(i0, i1, i2)); vec3 w = T*vec4(p, 1.); n = normalize(mat3(T)*n); vN = n; vV = uEye - w; vZ = vec3(m, a, aL.z); fX = iX; fY = iY;
+  fM = m < .5 || (m < .51 && a > 0.) ? 1. : 0.; fL = LS[int(mod(floor(iX.z*1.9098593), 12.))];      // on a cut face or not; the craters to look at
+  float lo = iX.z; vB = vec3(cos(lo)*vB.x + sin(lo)*vB.z, vB.y, cos(lo)*vB.z - sin(lo)*vB.x);
+  gl_Position = uW > 0. ? growz(w, side(w, n), uZ*mix(.03, 1., iY.w)) : uVP*vec4(w, 1.); }`;
+    return {
+      rim: [PIECE, `in vec3 vN, vV; layout(location=0) out vec4 o; uniform vec4 uC; void main(){ float nv = dot(normalize(vN), normalize(vV)); if (nv > max(0., 3.*fwidth(nv))) discard; o = uC; }`],
+      piece: [PIECE,
+        LINES + NOISE + `in vec3 vN, vV, vB, vC, vZ; in float vD; flat in vec4 fX, fY; flat in uvec3 fL; flat in float fM; layout(location=0) out vec4 o; uniform float uLw, uDpr; uniform vec3 uSun; uniform vec4 uCr[${CR.length}]; uniform vec2 uLv[${CR.length}];
+${LOD}// the crust: x counts the lines, y is their ink, z the ink of the crater rims
+vec3 crust(vec3 p, float w){ vec3 q = p + .022*vec3(ns(p*3.1), ns(p*3.1 + 7.), ns(p*3.1 + 13.)), qx = dFdx(q), qy = dFdy(q); float v = 16.*q.y, m = 1., k = 0., a = 1.;
+  for (int j = 0; j < 15; j++) { int i = int(((j < 5 ? fL.x : j < 10 ? fL.y : fL.z) >> uint(6*(j % 5))) & 63u); if (i == 63) break; vec4 C = uCr[i]; vec2 L = uLv[i]; vec3 e = q - C.xyz; float D = length(e) + 1e-5, r = C.w, d = D/r; if (d > 2.6) continue; float f = (abs(dot(e, qx)) + abs(dot(e, qy)))/(D*r) + 1e-6;
+    if (d < 1.) { v = L.x + (1. - d)*L.y; m = k = 0.; a = smoothstep(-.35, .45, (e.y - .5*e.x*C.z + .5*e.z*C.x)/r); } else { v = mix(L.x, v, 1. - (1. - smoothstep(1.6, 2.6, d))/(d*d*d)); m *= smoothstep(1., 2., d); k *= smoothstep(1., 1.15, d); }
+    k = max(k, (1. - smoothstep(w*.5 - .5, w*.5 + .5, abs(d - 1.)/f))*smoothstep(3.5, 7., 1./(f*uDpr))); }
+  return vec3(v + m*(1.1*ns(p*1.6 + 4.) + .7*ns(p*3.4)), a, k); }
+void main(){ float co = fX.x, dr = fX.y, drop = vD*2.2 + .5, G = 5.*uDpr, k;
+  if (fM < .5) {      // the crust of a slice, the edge of a coin, a drop
+    float lw = uLw*(1.05 - .4*dot(normalize(vN), uSun)); vec3 K = co < .6 && dr < 1. ? crust(normalize(vB), lw) : vec3(0., 1., 0.);
+    k = max(lines(mix(K.x, drop, dr), lw, G)*mix(K.y, 1., dr)*(1. - smoothstep(.2, .6, co)), max(K.z*(1. - smoothstep(.1, .5, dr))*(1. - smoothstep(.1, .4, co)), iso(atan(vC.y, vC.z)*9.549, uLw)*smoothstep(.4, .75, co)));
+  } else {            // a cut face, the face of a coin
+    float rc = length(vC.yz), r = length(vB), a = r + .055*ns(vB*2.3 + 2.) + .02*ns(vB*5.1);
+    k = lines(mix(mix(7.*pow(max(a, 0.), 1.6) + .5, (vC.y + .035*sin(vC.z*9. + 1.))/.155 + .5, smoothstep(.1, .9, co)), drop, dr), uLw, G)*mix(1., smoothstep(.65, .6, rc), smoothstep(.55, .95, co))*mix(1., smoothstep(.05, .16, r), 1. - max(co, dr));
+    k = max(mix(k, k*smoothstep(.9, .87, r), 1. - max(co, dr)), at0(r - .925, uLw*1.5)*(1. - smoothstep(0., .4, max(co, dr))));
+    k = max(k, max(at0(rc - .84, uLw*1.2), at0(rc - .7, uLw))*smoothstep(.5, .9, co));
+  }
+  float edge = at0(vZ.x - .5, 1.9*uDpr)*(vZ.y > 0. ? fY.x : fY.y)*(1. - vZ.z*step(vZ.y, 0.))*(1. - smoothstep(.45, .85, dr));
+  o = vec4(max(k, edge)*fY.z, 1., 0., 1.); }`],
+      // the sea: a fan of water around the eye, out to the horizon. Its lines are rings around the point below the moon, bent
+      // into contour lines by every wave; they thin out with distance, and grow bold where the moon is mirrored
+      sea: [GROW + SEA + `layout(location=0) in vec2 aQ; uniform vec2 uFan; out vec3 vW;
+void main(){ float h = max(.4, uEye.y - uY), r = aQ.y < .001 ? 0. : exp(mix(log(.03*h), log(2e4), aQ.y)), a = uFan.x + (aQ.x*2. - 1.)*uFan.y; vec2 p = uEye.xz + r*vec2(sin(a), cos(a)); vW = vec3(p.x, uY + water(p).x*exp(-r*.006), p.y); vec4 c = uVP*vec4(vW, 1.); c.z = min(c.z, c.w*.99999); gl_Position = c; }`,
+        LINES + LOD + SEA + `in vec3 vW; layout(location=0) out vec4 o; uniform vec3 uEye, uMid; uniform vec2 uR; uniform vec4 uMoon, uCoin; uniform float uF, uLw, uDpr, uInk, uRev, uLit[12], uSpin, uHor, uGain, uRings, uFlow, uClr;
+void main(){ vec2 p = vW.xz; vec3 w = water(p); float h = max(.4, uEye.y - uY), D = distance(p, uEye.xz), sc = uF*uR.y*.5, below = h/sqrt(D*D + h*h)*sc, rho = length(p - uMid.xy);
+  float gap = uDpr*clamp(4. + 1.1*sqrt(below/uDpr), 4., 24.), px = (D*D + h*h)/(h*sc), v = uRings*(field(p, uMid.xy) - uFlow) + uGain*w.x*(1. - smoothstep(.35, 2.2, px*3.)), L = log2(max(uRings*px*gap, 1e-5)), l = floor(L), fr = L - l;
+  // the mirror: follow the ray up from the water and see what it meets
+  vec3 I = normalize(vW - uEye), N = normalize(vec3(-w.y, 1., -w.z)), Q = reflect(I, N), C = uMoon.xyz - vW; float bo = 0., b = dot(C, Q), d2 = dot(C, C) - b*b, r2 = uMoon.w*uMoon.w;
+  if (b > 0. && d2 < r2) { vec3 q = Q*(b - sqrt(r2 - d2)) - C; bo = uLit[int(mod(floor((atan(q.x, q.z) - uSpin)*1.9098593), 12.))]; }
+  C = uCoin.xyz - vW; b = dot(C, Q); if (uCoin.w > 0. && b > 0. && dot(C, C) - b*b < uCoin.w*uCoin.w) bo = 1.;
+  float lw = uLw*(1. + 1.5*bo), fv = fwidth(v), k = max(ln(v*exp2(-l - 1.), fv*exp2(-l - 1.), lw), ln(v*exp2(-l), fv*exp2(-l), lw)*(1. - fr)), rev = (uRev > 1e3 ? 1. : smoothstep(uRev, uRev*.55, rho))*(uClr > 0. ? smoothstep(uClr*.72, uClr, rho) : 1.);
+  k *= rev*mix(.78, 1., bo)*smoothstep(1., 5., below/uDpr);
+  o = vec4(max(k, uHor*(1. - smoothstep(-.5, .5, below - 2.2*uDpr)))*uInk, 1., 0., 1.); }`],
+      // a ring of water, thrown up where something goes in or comes out: a low wall that leans outwards, drawn with level lines
+      ring: [GROW + SEA + `layout(location=0) in vec2 aQ; uniform vec4 uP, uK; out vec3 vN, vV; out float vH;
+vec3 S(vec2 q){ float a = q.x*6.2831853, s = q.y*2. - 1., y = uK.y*pow(.5 + .5*cos(3.14159265*s), 1.4)*(1. + .16*sin(4.*a + uP.w) + .1*sin(7.*a - uP.w*2.)), r = uK.x + uK.z*s + .3*y; return vec3(r*cos(a), y, r*sin(a)); }
+void main(){ vec3 p = S(aQ), n = normalize(cross(S(aQ + vec2(.002, 0.)) - S(aQ - vec2(.002, 0.)), S(aQ + vec2(0., .004)) - S(aQ - vec2(0., .004)))), w = uP.xyz + p; w.y += water(w.xz).x; vN = n; vV = uEye - w; vH = p.y; gl_Position = uW > 0. ? grow(w, side(w, n)) : uVP*vec4(w, 1.); }`,
+        LINES + LOD + HID + `in vec3 vN, vV; in float vH; layout(location=0) out vec4 o; uniform vec4 uC; uniform float uMode, uLw, uDpr; void main(){ if (vH < .12 || hid(vV)) discard; if (uMode > .5) { float nv = dot(normalize(vN), normalize(vV)); if (nv > max(0., 3.*fwidth(nv))) discard; o = uC; return; } o = vec4(lines(vH*1.9, uLw, 5.*uDpr), 1., 0., 1.); }`],
+      // drops: little balls, stretched along the way they fly, with an outline and one arc of shade
+      drop: [GROW + `layout(location=0) in vec3 aP; layout(location=1) in vec4 iP; layout(location=2) in vec4 iV; out vec3 vN, vV; out vec2 vS;
+void main(){ vec3 z = normalize(iV.xyz + vec3(0., 1e-4, 0.)), x = normalize(cross(abs(z.y) > .9 ? vec3(1., 0., 0.) : vec3(0., 1., 0.), z)), y = cross(z, x); float s = iV.w, g = 1./sqrt(s); vec3 q = aP*iP.w*vec3(g, g, s), n = normalize(aP/vec3(g, g, s)), w = iP.xyz + x*q.x + y*q.y + z*q.z; n = normalize(x*n.x + y*n.y + z*n.z); vN = n; vV = uEye - w; vS = vec2(dot(n, normalize(vec3(uVP[0][0], uVP[1][0], uVP[2][0]))), dot(n, normalize(vec3(uVP[0][1], uVP[1][1], uVP[2][1])))); gl_Position = uW > 0. ? grow(w, side(w, n)) : uVP*vec4(w, 1.); }`,
+        LINES + HID + `in vec3 vN, vV; in vec2 vS; layout(location=0) out vec4 o; uniform vec4 uC; uniform float uMode, uLw; void main(){ if (hid(vV)) discard; if (uMode > .5) { float nv = dot(normalize(vN), normalize(vV)); if (nv > max(0., 3.*fwidth(nv))) discard; o = uC; return; } float r = length(vS); o = vec4(at0(r - .68, uLw)*smoothstep(.62, .82, dot(vS/max(r, 1e-3), vec2(.6, -.8))), 1., 0., 1.); }`],
+      ghost: [`uniform mat4 uVP; uniform vec4 uS; uniform vec3 uEye; uniform float uW, uF; uniform vec2 uR; out float vD; out float vPx;
+void main(){ float a = float(gl_VertexID)*6.2831853/3. + .5; vec3 z = uS.xyz - uEye; float D = length(z); z /= D; vec3 x = normalize(cross(z, abs(z.y) > .95 ? vec3(1., 0., 0.) : vec3(0., 1., 0.))), y = cross(x, z); float r = uS.w*sqrt(max(.01, 1. - uS.w*uS.w/(D*D))), px = 2.*(D - uS.w*uS.w/D)/(uF*uR.y); vec3 c = uS.xyz - z*uS.w*uS.w/D; float g = (r + 8.*px)*2.1; vD = 0.; vPx = r/px;
+  vec3 w = c + (x*cos(a) + y*sin(a))*g; gl_Position = uVP*vec4(w, 1.); vD = g/r; }`.replace("out float vD;", "out float vD; out vec2 vQ;").replace("vD = g/r; }", "vD = g/r; vQ = vec2(cos(a), sin(a))*g/r; }"),
+        `in vec2 vQ; in float vD, vPx; layout(location=0) out vec4 o; uniform float uLw, uInk; void main(){ float d = (length(vQ) - 1.)*vPx; if (d > uLw) discard; o = vec4(uInk*(1. - smoothstep(uLw*.5 - .5, uLw*.5 + .5, abs(d))), 1., 0., 1.); }`],
+    };
+  };
+  const make = ({ gl, P, buf, vao, attr }) => {
+    // round the rim: up the crust, then back down the axis, with the two tips rounded
+    const loop = [], rows = [], C = .44, tip = Math.atan2(1, -C), A = 60, B = 22;
+    for (let i = 0; i <= A; i++) { const t = (i / A - .5) * Math.PI; loop.push([Math.atan2(Math.sin(t), Math.cos(t) - C), Math.sin(t), 0]); }
+    for (const k of [.3, .5, .7]) loop.push([tip, 1, k]);
+    for (let i = 0; i <= B; i++) { const a = tip + (2 * Math.PI - 2 * tip) * i / B; loop.push([a, Math.max(-1, Math.min(1, C * Math.tan(Math.PI - a))), 1]); }
+    for (const k of [.7, .5, .3, 0]) loop.push([2 * Math.PI - tip, -1, k]);
+    // across: out from the middle of one face, over the rim, back to the middle of the other
+    for (const k of [0, .2, .4, .6, .8, .92, 1]) rows.push([k, 1, 0, .34 * k]);
+    for (const [m, h] of [[.18, .355], [.36, .37], [.5, .385], [.64, .4], [.82, .415]]) rows.push([1, 1, m, h]);
+    for (let i = 0; i <= 8; i++) rows.push([1, 1 - i / 4, 1, .43 + .14 * i / 8]);
+    for (let i = 11; i >= 0; i--) { const q = rows[i]; rows.push([q[0], -1, q[2], 1 - q[3]]); }
+    const V = [], I = [], L = loop.length; rows.forEach((r) => loop.forEach((l) => V.push(...l, ...r)));
+    for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < L - 1; i++) { const a = j * L + i; I.push(a, a + 1, a + L + 1, a, a + L + 1, a + L); }
+    const crs = new Float32Array(CR.flat()), lvs = new Float32Array(LV.flat()), inst = gl.createBuffer(), ST = 80, vaPiece = vao(() => { buf(new Float32Array(V)); attr(0, 3, 28, 0); attr(1, 4, 28, 12); gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (let k = 0; k < 5; k++) attr(2 + k, 4, ST, k * 16, 1); buf(new Uint16Array(I), gl.ELEMENT_ARRAY_BUFFER); });
+    const sheet = (nx, ny) => { const v = [], ix = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.push(i / nx, j / ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1); } return [v, ix]; };
+    const [sv, si] = sheet(200, 150), vaSea = vao(() => { buf(new Float32Array(sv)); attr(0, 2, 8, 0); buf(new Uint16Array(si), gl.ELEMENT_ARRAY_BUFFER); });
+    const [cv, ci] = sheet(96, 16), vaRing = vao(() => { buf(new Float32Array(cv)); attr(0, 2, 8, 0); buf(new Uint16Array(ci), gl.ELEMENT_ARRAY_BUFFER); });
+    const [bv, bi] = sheet(24, 15), bp = []; for (let i = 0; i < bv.length; i += 2) { const a = bv[i] * 2 * Math.PI, q = bv[i + 1] * Math.PI; bp.push(Math.sin(q) * Math.cos(a), Math.sin(q) * Math.sin(a), Math.cos(q)); }
+    const dinst = gl.createBuffer(), vaDrop = vao(() => { buf(new Float32Array(bp)); attr(0, 3, 12, 0); gl.bindBuffer(gl.ARRAY_BUFFER, dinst); attr(1, 4, 32, 0, 1); attr(2, 4, 32, 16, 1); buf(new Uint16Array(bi), gl.ELEMENT_ARRAY_BUFFER); });
+    const water = (u, q) => { const T = new Float32Array(48); (q.taps || []).slice(-12).forEach((v, i) => T.set(v, i * 4)); gl.uniform4fv(u.uTap, T); gl.uniform1f(u.uT, q.t || 0); gl.uniform1f(u.uSw, q.swell ?? 1); gl.uniform1f(u.uY, q.y || 0); };
+    return (st, { w, h, dpr, c, VP, k, big, lw, halo, common }) => {
+      if (st.sea && st.sea.ink > 0) {
+        const u = P.sea.u, q = st.sea, dx = c.at[0] - c.eye[0], dy = c.at[1] - c.eye[1], dz = c.at[2] - c.eye[2], el = Math.atan2(Math.abs(dy), Math.hypot(dx, dz)), half = Math.atan(Math.hypot(1, w / h) / c.f);
+        gl.useProgram(P.sea.p); common(u); water(u, q); gl.uniform2f(u.uFan, Math.atan2(dx, dz), el + half > 1.2 ? Math.PI : Math.min(Math.PI, half * 1.25 + .5 * el + .15)); gl.uniform4f(u.uMoon, ...(q.moon || [0, -999, 0, 1])); gl.uniform4f(u.uCoin, ...(q.coin || [0, 0, 0, 0]));
+        gl.uniform1fv(u.uLit, new Float32Array(q.lit || 12)); gl.uniform1f(u.uSpin, q.spin || 0); gl.uniform1f(u.uLw, (k.line ?? 1.3) * dpr); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uInk, q.ink); gl.uniform1f(u.uRev, q.reveal ?? 1e4); gl.uniform1f(u.uHor, q.horizon ?? 1); gl.uniform1f(u.uGain, q.gain ?? 1.6); gl.uniform1f(u.uRings, q.rings ?? .5); gl.uniform1f(u.uFlow, q.flow ?? 0); gl.uniform1f(u.uClr, q.clear ?? 0); gl.uniform3f(u.uMid, ...(q.mid || [0, 0]), 0);
+        gl.bindVertexArray(vaSea); gl.drawElements(gl.TRIANGLES, si.length, gl.UNSIGNED_SHORT, 0);
+      }
+      if (st.ghost) {                                                               // the whole ball, as a clean disc: what is still to come
+        const u = P.ghost.u, g = st.ghost; gl.useProgram(P.ghost.p); common(u); gl.uniform4f(u.uS, ...g.c, g.r); gl.uniform1f(u.uLw, (g.w ?? 1.6) * dpr); gl.uniform1f(u.uInk, g.ink ?? 1); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
+      }
+      const ball = st.ghost && st.ghost.solid ? [...st.ghost.c, st.ghost.r] : [0, 0, 0, 0], skins = (u, n, draw, back = 0) => { gl.uniform4fv(u.uBall, ball); gl.uniform1f(u.uMode, 1); gl.uniform1f(u.uZ, (-back - 1.2) * dpr); gl.uniform1f(u.uW, halo); gl.uniform4f(u.uC, 0, 1, 0, 1); draw(); gl.uniform1f(u.uZ, (-back + .8) * dpr); gl.uniform1f(u.uW, lw * n); gl.uniform4f(u.uC, 1, 1, 0, 1); draw(); gl.uniform1f(u.uMode, 0); gl.uniform1f(u.uW, 0); gl.uniform1f(u.uLw, (k.line ?? 1.3) * dpr); draw(); };
+      for (const q of st.rings || []) { const u = P.ring.u; gl.useProgram(P.ring.p); common(u); gl.uniform4f(u.uP, ...q.p, q.a || 0); gl.uniform4f(u.uK, q.r, q.h, q.w, 0); water(u, st.sea); gl.uniform1f(u.uDpr, dpr); gl.bindVertexArray(vaRing); skins(u, .9, () => gl.drawElements(gl.TRIANGLES, ci.length, gl.UNSIGNED_SHORT, 0)); }
+      if (st.drops && st.drops.length) { const u = P.drop.u, n = st.drops.length, d = new Float32Array(n * 8); st.drops.forEach((q, i) => d.set([...q.p, q.r, ...(q.v || [0, 1, 0]), q.s ?? 1], i * 8)); gl.useProgram(P.drop.p); common(u); gl.bindVertexArray(vaDrop); gl.bindBuffer(gl.ARRAY_BUFFER, dinst); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); skins(u, .8, () => gl.drawElementsInstanced(gl.TRIANGLES, bi.length, gl.UNSIGNED_SHORT, 0, n)); }
+      if (st.pieces && st.pieces.length) {
+        const far = (q) => { const m = q.M; return hypot(m[8] * .6 + m[12] - c.eye[0], m[9] * .6 + m[13] - c.eye[1], m[10] * .6 + m[14] - c.eye[2]); }, list = st.pieces.map((q) => [far(q), q]).sort((a, b) => a[0] - b[0]);
+        const n = list.length, d = new Float32Array(n * 20); list.forEach(([, q], i) => { const m = q.M; d.set([m[0], m[4], m[8], m[12], m[1], m[5], m[9], m[13], m[2], m[6], m[10], m[14], q.coin || 0, q.drop || 0, q.lon || 0, q.seed || 0, q.front ?? 1, q.back ?? 1, q.ink ?? 1, q.home ?? 1], i * 20); });
+        const draw = () => gl.drawElementsInstanced(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0, n); gl.bindVertexArray(vaPiece); gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
+        // where slices sit side by side (home) outlines hang back, so they share one
+        let u = P.rim.u; const back = k.back ?? 64; gl.useProgram(P.rim.p); common(u); gl.uniform1f(u.uZ, -back * dpr); gl.uniform1f(u.uW, halo); gl.uniform4f(u.uC, 0, 1, 0, 1); draw(); gl.uniform1f(u.uZ, (4 - back) * dpr); gl.uniform1f(u.uW, lw); gl.uniform4f(u.uC, 1, 1, 0, 1); draw();
+        // the surfaces: nearest first and without their far sides, so nothing hidden is worked out
+        u = P.piece.u; gl.useProgram(P.piece.p); common(u); gl.uniform1f(u.uW, 0); gl.uniform1f(u.uLw, (k.line ?? 1.3) * dpr); gl.uniform1f(u.uDpr, dpr); gl.uniform3fv(u.uSun, k.sun || [-.5, .7, .5]); gl.uniform4fv(u.uCr, crs); gl.uniform2fv(u.uLv, lvs);
+        gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); draw(); gl.disable(gl.CULL_FACE);
+      }
+    };
+  };
+  return { N: 12, src, make };
+})();
+
+/* Earned wage access: "The moon". Every day you work adds a slice to it, and you don't have to wait for the full moon.
+   A drop falls into still water and an empty moon rises out of the rings. One by one drops leap from the sea, swell into
+   slices and lock into place. At half moon one slice slides out towards us: it falls, turns into a coin and skips across the
+   water straight into the lens. Out of its face comes the moon again, filling up with the rest: payday is the full moon minus
+   the slice you already took. Then it opens like a flower, every slice a coin, they rush past, and the water is still again. */
+STORIES3.earned = (() => {
+  const { M, V, RAD } = LQ3, { cl, mix, ss, s5, step, track, blend } = LQ3.T, { sin, cos, exp, PI, max, min, abs, log, hypot, pow, sqrt } = Math;
+  const R = 10, G = 57, IN = .5, OUT = 4.05, FALL = 4.85, HIT = [5.6, 6.07, 6.49], CUT = 6.95, OPEN = 9.75, DUR = 11.85;
+  const rnd = (i, k) => { const v = sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const kick = (u, w, z) => (u <= 0 ? 0 : exp(-z * u) * sin(w * u));
+
+  // ---------- the slices, in the order they are earned: round the front from the right edge, then round the back to meet up again ----------
+  const slot = (k) => (k < 6 ? 5 - k : k), lon = (k) => (slot(k) * 30 + 15) * RAD, dir = (k) => [sin(lon(k)), 0, cos(lon(k))], TAKEN = 5, OFF = dir(TAKEN);
+  const LAND = [1.85, 2.34, 2.74, 3.07, 3.34, 3.56, 7.85, 8.14, 8.4, 8.62, 8.8, 8.95], FLY = .74;
+  // the moon floats; every slice that lands pushes it a little, and it recoils when one leaves
+  const middle = (t) => { let p = [0, 16 + .35 * sin(t * 1.3), 0]; for (let k = 0; k < 12; k++) if (t > LAND[k] && t < LAND[k] + 1.2) p = V.add(p, V.mul(dir(k), -.75 * kick(t - LAND[k], 19, 7))); return V.add(p, V.mul(OFF, -.9 * kick(t - OUT - .06, 8, 4))); };
+  // a drop leaves the sea beside the moon as the camera sees it, left and right in turn, and flies up and round; it hangs for a
+  // moment in front of its place, then slams in
+  const HANG = .76, start = (k) => { const a = lon(k) + (k < 6 ? 24 : -22) * RAD + (k % 2 ? -1 : 1) * (56 + 20 * rnd(k, 1)) * RAD, r = 13.6 + 2 * rnd(k, 2); return [r * sin(a), -1.3, r * cos(a)]; };
+  const bez = (a, b, c, d, u) => { const v = 1 - u; return [0, 1, 2].map((i) => v * v * v * a[i] + 3 * v * v * u * b[i] + 3 * v * u * u * c[i] + u * u * u * d[i]); };
+  const path = (k, u, mid) => {
+    const a = start(k), n = dir(k), e = V.add(mid, V.mul(n, 15.2));
+    if (u >= HANG) { const w = (u - HANG) / (1 - HANG); return V.add(mid, V.mul(n, 15.2 - 9.7 * w * w * (2.1 * w - 1.1))); }
+    const v = u / HANG, s = mix(1 - (1 - v) * (1 - v), v, .35); return bez(a, [a[0] * 1.3, 24, a[2] * 1.3], V.add(e, [n[0] * 7, 4, n[2] * 7]), e, 1 - (1 - s) * (1 - s) * (1 + .4 * s));
+  };
+  // a piece by the place of its middle, its turn and its size
+  const piece = (q, rot, size, mid) => M.chain(M.t(...q), rot, M.s(size), M.t(0, 0, -mid));
+
+  // ---------- the slice that is taken: out of the moon, over, down, and off across the water ----------
+  const FAR = [26, 39.5, 52], CR = 3.3, shiver = (t) => .13 * sin(t * 75) * ss(OUT - .36, OUT - .02, t);
+  const taken = (t, mid, eye) => {
+    const L = M.ry(lon(TAKEN)), flat = (th, sp) => M.chain(L, M.rx(th), M.rz(PI / 2), M.rx(sp));
+    if (t < HIT[0]) {
+      const o = s5(OUT, FALL + .1, t), u = max(0, t - FALL) / (HIT[0] - FALL), r = 5.8 + shiver(t) * (1 - ss(OUT, OUT + .12, t)) + 14.6 * o + 5.6 * u, y = mix(mid[1] + 1.6 * o * (1 - u), .35, u * u), w = s5(OUT + .2, FALL + .15, t);
+      // it shows its cut face, then tumbles twice and comes down flat
+      const m = s5(.12, .72, u), rot = M.chain(L, M.rz(mix(-.32 * o, PI / 2, s5(.3, 1, u))), M.ry(1.15 * w + (4 * PI - 1.15) * pow(u, 1.9)));
+      return { q: [OFF[0] * r, y, OFF[2] * r], rot, size: mix(R, CR, s5(0, .8, u)), coin: m, mid: .58 * (1 - m) };
+    }
+    const i = t < HIT[1] ? 0 : t < HIT[2] ? 1 : 2;
+    if (i < 2) { const T = HIT[i + 1] - HIT[i], u = (t - HIT[i]) / T, r = mix(FAR[i], FAR[i + 1], u), y = .35 + G * .62 * T * T * 2 * u * (1 - u) * (i ? 1.25 : 1.35); return { q: [OFF[0] * r, y, OFF[2] * r], rot: flat(PI * (i + s5(-.1, 1.1, u)), PI / 4 * (i + u)), size: CR, coin: 1, mid: 0 }; }
+    // the last hop goes for the lens
+    const u = cl((t - HIT[2]) / (CUT - HIT[2])), a = [OFF[0] * FAR[2], .35, OFF[2] * FAR[2]], b = V.add(eye, V.mul(V.norm(V.sub(a, eye)), .3)), k = u * u * (1.5 - .5 * u), q = V.add(V.add(a, V.mul(V.sub(b, a), k)), [0, 22 * u * (1 - u) * (1 - u), 0]);
+    const n = V.norm(V.sub(eye, q)), up = V.norm(V.sub([0, 1, 0], V.mul(n, n[1]))), face = M.basis(n, up, V.cross(n, up), [0, 0, 0]);
+    return { q, rot: blend(flat(2 * PI + 1.9 * u, PI / 2), face, s5(.25, .85, u)), size: CR, coin: 1, mid: 0, ink: 1 - ss(.86, .97, u) };
+  };
+
+  // ---------- payday: the moon opens, every slice becomes a coin, they spread like seeds in a sunflower and rush past the lens ----------
+  const SEED = [0, 8, 3, 6, 1, 9, 4, 7, 2, 10, 5];
+  const bloom = (k, t, mid, eye) => {
+    const u = t - OPEN, i = SEED[slot(k) - 1], g = cl((u - .7 - .05 * i) / .62); if (g >= 1) return null;
+    const sq = -.5 * ss(-.16, -.04, u) * (1 - ss(-.04, .06, u)), o = u > 0 ? 1 - exp(-4.2 * u) * (1 + 1.2 * u) : 0; let to = (30 + 137.508 * i) * RAD; to += 2 * PI * Math.round((lon(k) - to) / (2 * PI));
+    const a = mix(lon(k), to, s5(.12, .95, u)) + .9 * s5(.05, 1.8, u), r = mix(5.8 + sq + 12 * o, 6.6 * sqrt(i + .55), s5(.22, .95, u)), m = s5(.2, .64, u), rush = g * g * (.4 + .6 * g), n = [sin(a), 0, cos(a)];
+    const lie = M.chain(M.ry(a), M.rx(.3 * sin(i * 2.3 + 5 * u) + 2 * PI * g * (i % 2 ? 1 : -1)), M.rz(PI / 2), M.rx(PI / 2 + .6 * sin(i)));
+    return { q: [n[0] * mix(r, 6.2, rush), mix(mid[1] + 1.3 * o * sin(i * 1.9 + u * 3), eye[1] + 9, rush), n[2] * mix(r, 6.2, rush)], rot: blend(M.ry(a), lie, s5(.1, .7, u)), size: mix(R, 3.6, s5(.12, .7, u)), coin: m, mid: .58 * (1 - m) };
+  };
+
+  // ---------- water thrown up: drops that leave from a ring, and the ring itself ----------
+  const spray = (out, t, T, o, n, up, wide, size, lean, seed, ring = 1.2) => { const u = t - T; if (u <= 0 || u > 1.3) return; for (let i = 0; i < n; i++) {
+    const a = 2 * PI * (i + .7 * rnd(i, seed)) / n, w = wide * (.55 + .75 * rnd(i, seed + 1)), v = [cos(a) * w + lean[0], up * (.6 + .6 * rnd(i, seed + 2)), sin(a) * w + lean[2]], y = o[1] + v[1] * u - G * u * u / 2; if (y < -.3) continue;
+    const vy = v[1] - G * u; out.push({ p: [o[0] + v[0] * u + cos(a) * ring, y, o[2] + v[2] * u + sin(a) * ring], v: [v[0], vy, v[2]], r: size * (.5 + .7 * rnd(i, seed + 3)) * ss(0, .05, u) * (1 - .35 * u), s: 1 + min(.9, hypot(v[0], vy, v[2]) * .02) }); } };
+  const splash = (out, t, T, p, z) => { const u = (t - T) / (.42 + .06 * z); if (u > 0 && u < 1) out.push({ p: [p[0], -.06, p[2]], a: p[0] + T, r: z * (.5 + 2.4 * (1 - exp(-2.6 * u))), h: 1.05 * z * sin(PI * pow(u, .6)), w: z * (.42 + .4 * u) }); };
+
+  // ---------- the camera: where it looks, yaw, pitch, frame half-height, frame half-width it must show, roll, lens ----------
+  const far = (r, y) => [OFF[0] * r, y, OFF[2] * r], key = (t, p, yaw, pitch, hh, hw, roll, f) => [t, ...p, yaw, pitch, log(hh), log(hw), roll, f];
+  // down on the drop, a swoop to the water, once around the growing moon, a dolly zoom, then backwards ahead of the coin
+  const camA = track([
+    key(0, [0, 8, 0], 262, 86, 15, 12, 0, 1.6), key(IN, [0, 1, 0], 246, 82, 8.5, 7, 6, 1.6), key(.92, [0, 5, 0], 222, 26, 15, 12.5, -9, 1.7), key(1.4, [0, 13, 0], 202, -4, 18, 14.6, -6, 1.7),
+    key(LAND[0], [0, 13.6, 0], 188, -2, 17.4, 14.6, 4, 1.8), key(LAND[1], [0, 13.8, 0], 160, 6, 17, 14.6, -3, 2), key(LAND[2], [0, 14, 0], 128, 12, 16.8, 14.5, 3, 2.2), key(LAND[3], [0, 14.3, 0], 94, 12, 16.4, 14.3, 2, 2.3),
+    key(LAND[4], [0, 14.6, 0], 62, 8, 16, 14, -1, 2.4), key(LAND[5], [0, 15, 0], 34, 5, 15.4, 13.6, 0, 2.5), key(3.8, [0, 15, 0], 14, 4, 15, 13.4, 0, 2.6),
+    key(OUT, far(2.5, 15.5), 4, 2, 13.4, 12.5, 0, 1.05), key(OUT + .42, far(12, 15.5), -6, 3, 15.5, 14, 5, 1.4), key(FALL, far(17, 14.5), -20, 1, 15.5, 13.8, 9, 1.6), key(FALL + .4, far(21, 9), 6, 7, 13, 12, -6, 1.7),
+    key(HIT[0], far(26, 5), 30, 6, 9.6, 9.4, -3, 1.7), key(HIT[1], far(38, 5), 37, 5, 9.2, 8.8, 4, 1.7), key(HIT[2], far(49, 5), 35, 4, 8.8, 8.2, -4, 1.7), key(CUT, far(56, 5), 31, 3, 8.2, 7.5, 0, 1.7)]);
+  // out of a crater, the other way round the moon while it fills up, over the top as it opens
+  const PIT = [75, -9], pit = [sin(PIT[0] * RAD) * cos(PIT[1] * RAD), sin(PIT[1] * RAD), cos(PIT[0] * RAD) * cos(PIT[1] * RAD)];
+  const camB = track([
+    key(CUT, V.add([0, 16, 0], V.mul(pit, R)), 75, -9, .3, .1, -75, 2.4), key(CUT + .2, V.add([0, 16, 0], V.mul(pit, 9.4)), 84, -5, 2.4, 2, -52, 2.4), key(CUT + .46, V.add([0, 16, 0], V.mul(pit, 5)), 114, 0, 9, 8, -20, 2.3),
+    key(LAND[6], [0, 14.6, 0], 172, 6, 16.8, 14.5, -3, 2.1), key(LAND[7], [0, 14, 0], 205, 11, 17.4, 15, 3, 2.1), key(LAND[8], [0, 14, 0], 237, 11, 17.4, 15, -2, 2.1), key(LAND[9], [0, 14, 0], 266, 8, 17.2, 15, 2, 2.2), key(LAND[11], [0, 14, 0], 308, 4, 17, 14.8, -1, 2.2),
+    key(9.3, [0, 14.4, 0], 334, 14, 15.8, 13.8, 0, 2.2), key(OPEN - .05, [0, 14.7, 0], 347, 20, 15.2, 13.4, 0, 2.2), key(OPEN + .08, [0, 14.8, 0], 350, 26, 15.8, 14, 0, 2),
+    key(OPEN + .3, [0, 15, 0], 358, 48, 20, 18.6, 3, 1.85), key(OPEN + .64, [0, 15, 0], 372, 80, 24, 21, 8, 1.7), key(OPEN + 1.4, [0, 15, 0], 398, 86, 24, 21, 14, 1.6), key(DUR, [0, 15, 0], 414, 86, 24, 21, 16, 1.6)]);
+
+  function frame(t, asp, shift = 0) {
+    t = cl(t, 0, DUR - 1e-4); const wide = asp * (1 - min(.5, abs(shift))), mid = middle(t), late = t >= CUT;
+    let [tx, ty, tz, yaw, pitch, lh, lw, roll, f] = (late ? camB : camA)(t);
+    // narrow frames: lean towards the side the slices fly in from, and look more along the coin's path
+    const tight = ss(1.5, .85, wide), lean = tight * (ss(7.3, 7.7, t) * (1 - ss(8.75, 9.25, t)) - ss(1.05, 1.5, t) * (1 - ss(3.45, 3.95, t)));
+    if (!late) yaw += (15 - yaw) * cl(1.25 - wide, 0, .75) * .75 * ss(FALL + .2, HIT[0], t);
+    const hh = max(exp(lh), exp(lw) * (1 + .16 * abs(lean)) / wide); let at = [tx + 3.4 * lean * cos(yaw * RAD), ty, tz - 3.4 * lean * sin(yaw * RAD)];
+    // everything that lands gives the camera a knock
+    let shake = 0; for (let k = 0; k < 12; k++) shake += kick(t - LAND[k], 34, 8) * (k % 2 ? 1 : -1); for (const T of HIT) shake += .8 * kick(t - T, 30, 7); roll += 1.5 * shake; at = V.add(at, [0, .3 * shake, 0]);
+    const cy = yaw * RAD, cp = pitch * RAD, d = f * hh, eye = V.add(at, [d * sin(cy) * cos(cp), d * sin(cp), d * cos(cy) * cos(cp)]); eye[1] = max(1.6, eye[1]);
+    const VP = M.mul(M.persp(f, asp, .2, 600, -shift, 0), M.look(eye, at, roll * RAD)), see = (p) => { const w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; return [(VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12]) / w * asp, (VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13]) / w, w]; };
+    const pieces = [], drops = [], rings = [], taps = [], hits = [], lit = new Array(12).fill(0), home = (k) => t >= LAND[k] && t < (k === TAKEN ? OUT : OPEN - .04), here = new Array(12).fill(false); for (let k = 0; k < 12; k++) here[slot(k)] = home(k);
+    const pulse = (T, len, speed, push, fade) => { const a = t - T; if (a <= 0 || a > len) return; const h = see(mid); if (h[2] > 1) hits.push([h[0], h[1], R * f / h[2] + speed * a, push * exp(-fade * a)]); };
+
+    // the first drop falls away from us, and the empty moon rises where it went in
+    let ghost = null;
+    if (t < IN) { const u = t / IN, z = mix(1.5, eye[1] - .5, pow(u, 1.35)); ghost = { c: V.add(V.mul(V.norm(V.sub([0, 0, 0], eye)), z), V.add(eye, [.55 * (1 - u), 0, .4 * (1 - u)])), r: 1.6, ink: 1 }; }
+    else if (t < OPEN - .1) ghost = { c: [mid[0], mix(-R - 1, mid[1], step(t - IN - .14, 5, .74)), mid[2]], r: R, ink: 1, solid: true };
+    splash(rings, t, IN, [0, 0, 0], 4.3); spray(drops, t, IN + .02, [0, .4, 0], 9, 25, 17, .5, [0, 0, 0], 3, 3);
+
+    let coin = null;
+    for (let k = 0; k < 12; k++) {
+      const T = LAND[k], T0 = T - FLY, u = (t - T0) / FLY, s0 = start(k), nx = slot(k), n = dir(k);
+      if (k === TAKEN && t >= OUT) { if (!late) { const q = taken(t, mid, eye); coin = q; pieces.push({ M: piece(q.q, q.rot, q.size, q.mid), coin: q.coin, lon: lon(k), ink: q.ink ?? 1, home: 1 - ss(OUT, OUT + .16, t) }); } }
+      else if (u > 0 && u < 1) {                                                    // on its way: a drop that swells into a slice, turning once like a propeller
+        const q = path(k, u, mid), w = 1 - s5(.3, .52, u), seed = s5(.14, .38, u), sg = k % 2 ? 1 : -1, rot = M.chain(M.ry(lon(k)), M.rx(.55 * sin(PI * ss(.25, HANG, u))), M.rz(sg * 2 * PI * (1 - s5(.24, HANG + .02, u))));
+        pieces.push({ M: piece(q, rot, R * mix(mix(.13, .8, s5(.14, .7, u)), 1, ss(HANG, 1, u)), .55 * seed), drop: w, seed, lon: lon(k), home: 0 });
+        for (let i = 1; i < 5; i++) { const z = u - .05 * i; if (z > 0 && u < .75) { const a = path(k, z, mid), b = path(k, z + .01, mid), e = 1.5 * i * (rnd(k, 30 + i) - .5), g = 2 * PI * rnd(k, 40 + i); drops.push({ p: V.add(a, [e * cos(g), -.14 * i * i, e * sin(g)]), v: V.sub(b, a), r: (.6 - .1 * i) * ss(0, .1, z) * (1 - ss(.45, .75, u)), s: 1.4 }); } }
+      } else if (u >= 1 && t < OPEN - .16) {                                        // in its place; neighbours share one thin seam, open edges are bold
+        const e = .7 * abs(kick(t - T, 23, 10)) + (k === TAKEN ? shiver(t) : 0), loose = ss(OUT - .42, OUT - .2, t) * (t < OUT ? 1 : 0), leaves = k === TAKEN || nx + 1 === slot(TAKEN);
+        pieces.push({ M: piece([mid[0] + n[0] * e, mid[1], mid[2] + n[2] * e], M.ry(lon(k)), R, 0), lon: lon(k), front: here[(nx + 1) % 12] ? .4 + .8 * (leaves ? loose : 0) : 1, back: here[(nx + 11) % 12] ? 0 : 1, home: 1 });
+      } else if (t >= OPEN - .16) { const q = bloom(k, t, mid, eye), a = ss(-.1, .06, t - OPEN); if (q) pieces.push({ M: piece(q.q, q.rot, q.size, q.mid), coin: q.coin, lon: lon(k), front: mix(.4, 1, a), back: a, home: 1 - ss(0, .18, t - OPEN) }); }
+      if (home(k)) lit[nx] = 1;
+      splash(rings, t, T0, s0, 1.5); if (u > 0) { taps.push([s0[0], s0[2], t - T0, .42]); spray(drops, t, T0, [s0[0], .4, s0[2]], 4, 17, 9, .44, [0, 0, 0], k + 5, 1); }
+      pulse(T, .9, 2.1, 3.4, 3.4);
+    }
+    HIT.forEach((T, i) => { const p = far(FAR[i], .3); splash(rings, t, T, p, 1.9 + .15 * i); if (t > T) { taps.push([p[0], p[2], t - T, .85]); spray(drops, t, T, p, 9, 19, 8, .46, V.mul(OFF, 8), i + 40, 2.2); } });
+    // payday: the full moon rings like a bell
+    for (const T of [9.02, 9.24, 9.46]) pulse(T, 1, 1.7, 2.6, 2.4);
+
+    const tp = taps.filter((q) => q[2] > 0 && q[2] < 4.6).map((q) => [q[0], q[1], q[2], q[3] * (1 - ss(2.6, 4.6, q[2]))]).sort((a, b) => b[2] - a[2]), end = ss(OPEN + 1.2, OPEN + 2.1, t);
+    return { cam: { eye, at, f, roll: roll * RAD }, pieces, drops, rings, ghost,
+      sea: t > IN ? { t, ink: 1, swell: .4, flow: 3.2 * t, taps: tp, reveal: 3 * exp(9.5 * (t - IN)), clear: end > 0 ? end * 1.6 * eye[1] / f * hypot(1, asp * (1 + abs(shift))) : 0, horizon: ss(.7, 1, t), moon: [...mid, R], lit, coin: coin && t > FALL + .2 ? [...coin.q, CR * .8] : null } : null,
+      style: { flow: 1.35 * t, time: t, ripples: ss(.02, .3, t) * (1 - ss(OPEN + 1.58, OPEN + 1.98, t)), hills: 1.7, hits } };
+  }
+  return { kits: ["moon"], dur: DUR, poster: 9.5, frame, marks: { IN, OUT, FALL, HIT, CUT, OPEN } };
 })();
 
 const THEMES = { blue: { bg: "#004fff", ink: "#020818" }, night: { bg: "#050608", ink: "#3f7dff" }, stone: { bg: "#e9e6df", ink: "#004fff" } };
